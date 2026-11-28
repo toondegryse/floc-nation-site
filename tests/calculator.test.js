@@ -10,10 +10,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
+  ANNOUNCE_DELAY_MS,
   CUSTOM_BOTTLE,
   DEFAULT_STYLE_ID,
   DEFAULT_VALUES,
   NOTES,
+  announcement,
   computeView,
   styleGuideView,
   targetForStyle,
@@ -69,9 +71,10 @@ const MSG = {
   bottlePositive: 'Bottle size must be more than 0 ml.',
   bottleTooBig: "Bottle size can't be bigger than the whole batch.",
   sugar: 'Sugar type must be dextrose or table sugar.',
-  // Upper limits (T21)
-  litresMax: 'Beer volume must be 10,000 litres or less.',
-  bottleMax: 'Bottle size must be 20,000 ml or less.',
+  // Upper limits (T21). The figures are written the way the fields take
+  // them, with no comma (T22).
+  litresMax: 'Beer volume must be 10000 litres or less.',
+  bottleMax: 'Bottle size must be 20000 ml or less.',
   targetMax: 'Target CO2 must be 10 volumes or less.',
 };
 const PROMPT_FIX = 'Fix the marked fields to see the result.';
@@ -748,11 +751,42 @@ function makeElement(doc, tag, attrs = {}) {
   return lower === 'select' ? new FakeSelect(doc, lower, attrs) : new FakeElement(doc, lower, attrs);
 }
 
+/**
+ * A stand-in window clock (T22): setTimeout and clearTimeout that run only
+ * when the test moves time on with tick(ms), so no real timers run.
+ */
+function makeClock() {
+  let now = 0;
+  let nextId = 1;
+  const timers = new Map();
+  return {
+    setTimeout(fn, ms = 0) {
+      const id = nextId++;
+      timers.set(id, { at: now + ms, fn });
+      return id;
+    },
+    clearTimeout(id) { timers.delete(id); },
+    tick(ms) {
+      const end = now + ms;
+      for (;;) {
+        const [due] = [...timers].filter(([, x]) => x.at <= end).sort((a, b) => a[1].at - b[1].at || a[0] - b[0]);
+        if (!due) break;
+        timers.delete(due[0]);
+        now = due[1].at;
+        due[1].fn();
+      }
+      now = end;
+    },
+    pending: () => timers.size,
+  };
+}
+
 function buildDocument(html) {
   const all = [];
   const byId = new Map();
   const doc = {
     readyState: 'complete',
+    defaultView: makeClock(),
     getElementById: (id) => byId.get(id) ?? null,
     querySelectorAll: (selector) => all.filter((el) => matchesSelector(el, selector)),
     createElement: (tag) => makeElement(doc, tag),
@@ -801,6 +835,10 @@ async function openPage(html = CALCULATOR_HTML) {
     },
     shown: (id) => !el(id).hidden,
     text: (id) => el(id).textContent,
+    /** Moves the page's clock on by ms. */
+    wait(ms) { doc.defaultView.tick(ms); },
+    /** Timers the page has waiting. */
+    pendingTimers: () => doc.defaultView.pending(),
   };
 }
 
@@ -1342,10 +1380,10 @@ describe('page wiring: target at the residual, Thai page and big numbers (stand-
 // Upper limits (T21): 10,000 litres, a 20,000 ml bottle, 10 volumes
 // ==========================================================================
 
-// The Thai limit messages, with the figures filled in.
+// The Thai limit messages, with the figures filled in as the fields take them (T22).
 const TH_MAX = {
-  litres: 'ปริมาณเบียร์ต้องไม่เกิน 10,000 ลิตร',
-  bottle: 'ขนาดขวดต้องไม่เกิน 20,000 มล.',
+  litres: 'ปริมาณเบียร์ต้องไม่เกิน 10000 ลิตร',
+  bottle: 'ขนาดขวดต้องไม่เกิน 20000 มล.',
   target: 'CO2 เป้าหมายต้องไม่เกิน 10 วอลุ่ม',
 };
 const TH_PROMPT_FIX = 'แก้ช่องที่ทำเครื่องหมายไว้ เพื่อดูผลลัพธ์';
@@ -1721,5 +1759,316 @@ describe('random input never shows Infinity, NaN or an exponent (T21 tester)', (
       }
     }
     assert.deepEqual(wrong.slice(0, 10), []);
+  });
+});
+
+// ==========================================================================
+// Screen-reader line (T22): the visible results are not a live region; a
+// short line goes into the hidden live region #result-announce once the
+// brewer stops typing, and only when there is something new to say.
+// ==========================================================================
+
+const PAGES = { en: CALCULATOR_HTML, th: CALCULATOR_TH_HTML };
+const LANG_NAME = { en: 'English', th: 'Thai' };
+const ANNOUNCER = 'result-announce';
+
+/** The words each language uses, from i18n.js and the tests above. */
+const WORDS = {
+  en: {
+    tempRange: MSG.tempRange,
+    litresPositive: MSG.litresPositive,
+    litresEnter: MSG.litresEnter,
+    promptFix: PROMPT_FIX,
+    promptCheck: PROMPT_CHECK,
+    highPressure: HIGH_PRESSURE_TEXT,
+    noSugar: NO_SUGAR_TEXT,
+    fillTemp: 'Fill in the highest temperature to see how much sugar to add.',
+  },
+  th: {
+    tempRange: 'อุณหภูมิต้องอยู่ระหว่าง 0 ถึง 40 °C',
+    litresPositive: TEXT.th.errors['litres.not-positive'],
+    litresEnter: TEXT.th.errors['litres.empty'],
+    promptFix: TEXT.th.promptFix,
+    promptCheck: TEXT.th.promptCheck,
+    highPressure: TEXT.th.notes.highPressure,
+    noSugar: TEXT.th.notes.noSugarNeeded,
+    fillTemp: 'กรอกอุณหภูมิสูงสุด เพื่อดูว่าต้องใส่น้ำตาลเท่าไร',
+  },
+};
+
+/** The figures line, worked out from calculatePriming() and rounded the page's way. */
+function figuresLine(lang, inputs) {
+  const r = moduleResult(inputs);
+  const line = { en: '{b} grams for the whole batch, {p} grams per bottle.', th: '{b} กรัมสำหรับทั้งแบตช์ {p} กรัมต่อขวด' }[lang];
+  return line.replace('{b}', r.batchGrams.toFixed(1)).replace('{p}', r.perBottleGrams.toFixed(2));
+}
+
+/** Opens a page and records every line written into the live region. */
+async function openListening(lang, html = PAGES[lang]) {
+  const page = await openPage(html);
+  const lines = [];
+  const announcer = page.el(ANNOUNCER);
+  let current = announcer.textContent;
+  Object.defineProperty(announcer, 'textContent', {
+    get: () => current,
+    set: (v) => { current = v; lines.push(v); },
+    configurable: true,
+  });
+  /** Types text one key at a time, as a brewer does. */
+  const keyByKey = (id, text) => {
+    for (let i = 1; i <= text.length; i += 1) page.type(id, text.slice(0, i));
+  };
+  /** Waits out the pause. */
+  const pause = () => page.wait(ANNOUNCE_DELAY_MS);
+  return { ...page, lines, keyByKey, pause, spoken: () => current };
+}
+
+describe('announcement(): the screen-reader line (T22)', () => {
+  const opening = computeView({}, { touched: new Set() });
+
+  for (const lang of ['en', 'th']) {
+    const w = WORDS[lang];
+    const v = (overrides, touched) => computeView({ ...BASE, ...overrides }, { lang, ...(touched ? { touched } : {}) });
+
+    test(`${LANG_NAME[lang]}: figures give a short line with the batch and per-bottle grams`, () => {
+      const line = announcement(v({}), null, lang);
+      assert.equal(line, figuresLine(lang, BASE));
+      assert.ok(line.split(/\s+/).length <= 12, `"${line}" is short`);
+    });
+
+    test(`${LANG_NAME[lang]}: the three reference cases give their figures`, () => {
+      for (const c of REFERENCE_CASES) {
+        const line = announcement(v(c), opening, lang);
+        assert.ok(line.startsWith(figuresLine(lang, c)), `${label(c)}: ${line}`);
+      }
+    });
+
+    test(`${LANG_NAME[lang]}: the high-pressure note is added when it first shows, and not again while the figures change`, () => {
+      const first = announcement(v({ targetVols: '3.5' }), v({}), lang);
+      assert.equal(first, `${figuresLine(lang, { ...BASE, targetVols: '3.5' })} ${w.highPressure}`);
+      const next = announcement(v({ targetVols: '3.5', litres: '21' }), v({ targetVols: '3.5' }), lang);
+      assert.equal(next, figuresLine(lang, { ...BASE, targetVols: '3.5', litres: '21' }));
+      // Back from an error, the note is new again.
+      assert.ok(announcement(v({ targetVols: '3.5' }), v({ targetVols: '3.5', tempC: '45' }), lang).endsWith(w.highPressure));
+    });
+
+    test(`${LANG_NAME[lang]}: when no sugar is needed, only that note`, () => {
+      assert.equal(announcement(v({ targetVols: '0.5' }), v({}), lang), w.noSugar);
+    });
+
+    test(`${LANG_NAME[lang]}: a new field error is read out word for word`, () => {
+      assert.equal(announcement(v({ tempC: '45' }), v({}), lang), w.tempRange);
+      assert.equal(announcement(v({ tempC: '45' }), null, lang), w.tempRange);
+    });
+
+    test(`${LANG_NAME[lang]}: only the errors that are new are read out, in page order`, () => {
+      const before = v({ tempC: '45' });
+      assert.equal(announcement(v({ tempC: '45', litres: '0' }), before, lang), w.litresPositive);
+      assert.equal(announcement(v({ tempC: '45', litres: '0' }), v({}), lang), `${w.litresPositive} ${w.tempRange}`);
+    });
+
+    test(`${LANG_NAME[lang]}: the same error as before gives nothing new to say`, () => {
+      assert.equal(announcement(v({ tempC: '46' }), v({ tempC: '45' }), lang), '');
+    });
+
+    test(`${LANG_NAME[lang]}: fixing one marked field while another is still marked gives the "fix the marked fields" prompt`, () => {
+      assert.equal(announcement(v({ tempC: '45' }), v({ tempC: '45', litres: '0' }), lang), w.promptFix);
+    });
+
+    test(`${LANG_NAME[lang]}: with no figures and no errors, the prompt in the results area`, () => {
+      assert.equal(announcement(computeView({ litres: '20' }, { lang, touched: new Set(['litres']) }), opening, lang), w.fillTemp);
+      assert.equal(announcement(v({ bottleSize: CUSTOM_BOTTLE, customBottleMl: '1e-322' }), v({}), lang), w.promptCheck);
+    });
+
+    test(`${LANG_NAME[lang]}: every line is filled in, with no slots left and nothing in exponent form`, () => {
+      const views = [v({}), v({ targetVols: '3.5' }), v({ targetVols: '0.5' }), v({ tempC: '45' }), v({ litres: '20000' }), v({ litres: '10000', targetVols: '10' })];
+      for (const now of views) {
+        const line = announcement(now, null, lang);
+        assert.ok(line.length > 0);
+        assert.doesNotMatch(line, /[{}]|Infinity|NaN|\d[eE][+-]?\d/, line);
+        if (lang === 'th') assert.match(line, /[฀-๿]/, line);
+      }
+    });
+  }
+
+  test('the Thai line has the same figures as the English one', () => {
+    for (const c of REFERENCE_CASES) {
+      const figures = (lang) => announcement(view(c, { lang }), null, lang).match(/\d+\.\d+/g);
+      assert.deepEqual(figures('th'), figures('en'), label(c));
+    }
+  });
+
+  test('the figures line is in i18n.js in both languages, with the same slots', () => {
+    assert.equal(TEXT.en.announceResult, '{batch} grams for the whole batch, {perBottle} grams per bottle.');
+    assert.equal(TEXT.th.announceResult, '{batch} กรัมสำหรับทั้งแบตช์ {perBottle} กรัมต่อขวด');
+  });
+
+  test('announcement() does not change the views it is given', () => {
+    const now = view({ tempC: '45' });
+    const before = view({});
+    const copies = [JSON.stringify(now), JSON.stringify(before)];
+    announcement(now, before);
+    assert.deepEqual([JSON.stringify(now), JSON.stringify(before)], copies);
+  });
+});
+
+describe('page wiring: the screen-reader line (stand-in DOM, T22)', () => {
+  test(`the pause is ${ANNOUNCE_DELAY_MS} ms`, () => {
+    assert.equal(ANNOUNCE_DELAY_MS, 1000);
+  });
+
+  for (const lang of ['en', 'th']) {
+    const w = WORDS[lang];
+    const name = LANG_NAME[lang];
+
+    test(`${name} page: opening the page reads nothing out`, async () => {
+      const page = await openListening(lang);
+      page.wait(10 * ANNOUNCE_DELAY_MS);
+      assert.deepEqual(page.lines, []);
+      assert.equal(page.spoken(), '');
+      assert.equal(page.pendingTimers(), 0);
+    });
+
+    test(`${name} page: typing key by key updates the figures at once, and reads out one short line after the pause`, async () => {
+      const page = await openListening(lang);
+      const c = REFERENCE_CASES[0];
+      page.keyByKey('litres', c.litres);
+      page.keyByKey('temp-c', '2');
+      // The figures for 2 °C are on screen straight away...
+      assert.ok(page.shown('result-values'));
+      assert.equal(page.text('batch-grams'), moduleResult({ ...c, tempC: '2' }).batchGrams.toFixed(1));
+      page.keyByKey('temp-c', c.tempC);
+      assert.equal(page.text('batch-grams'), moduleResult(c).batchGrams.toFixed(1));
+      assert.equal(page.text('per-bottle-grams'), moduleResult(c).perBottleGrams.toFixed(2));
+      // ...but nothing is read out while the brewer types.
+      assert.deepEqual(page.lines, []);
+      page.wait(ANNOUNCE_DELAY_MS - 1);
+      assert.deepEqual(page.lines, [], 'nothing before the pause is over');
+      page.wait(1);
+      assert.deepEqual(page.lines, [figuresLine(lang, c)]);
+    });
+
+    test(`${name} page: each key press starts the pause again`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '2');
+      page.wait(ANNOUNCE_DELAY_MS - 100);
+      page.type('temp-c', '20');
+      page.wait(ANNOUNCE_DELAY_MS - 100);
+      assert.deepEqual(page.lines, []);
+      page.wait(100);
+      assert.deepEqual(page.lines, [figuresLine(lang, REFERENCE_CASES[0])]);
+      assert.equal(page.pendingTimers(), 0);
+    });
+
+    test(`${name} page: the same line is not read out twice`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '20');
+      page.pause();
+      page.type('temp-c', '20.'); // same figures
+      page.leave('temp-c');
+      page.pause();
+      page.type('litres', '20');
+      page.pause();
+      assert.deepEqual(page.lines, [figuresLine(lang, REFERENCE_CASES[0])]);
+    });
+
+    test(`${name} page: a field error is read out after the pause, and its message stays linked to the field`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '45');
+      assert.ok(page.shown('temp-c-error'), 'the error shows at once');
+      assert.equal(page.el('temp-c').getAttribute('aria-invalid'), 'true');
+      assert.equal(page.el('temp-c').getAttribute('aria-describedby'), 'temp-c-hint temp-c-error');
+      page.pause();
+      assert.equal(page.spoken(), w.tempRange);
+    });
+
+    test(`${name} page: leaving a field empty reads out its error`, async () => {
+      const page = await openListening(lang);
+      page.leave('litres');
+      page.pause();
+      assert.equal(page.spoken(), w.litresEnter);
+    });
+
+    test(`${name} page: only the new error is read out; fixing it reads out the prompt; fixing the last reads out the figures`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '45');
+      page.pause();
+      page.type('litres', '0');
+      page.pause();
+      page.type('litres', '20');
+      page.pause();
+      page.type('temp-c', '20');
+      page.pause();
+      assert.deepEqual(page.lines, [w.tempRange, w.litresPositive, w.promptFix, figuresLine(lang, REFERENCE_CASES[0])]);
+    });
+
+    test(`${name} page: picking a style, a bottle size and a sugar (keyboard or touch) reads out the new figures`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '20');
+      page.pause();
+      page.pick('style', 'wheat');
+      page.pause();
+      page.pick('bottle-size', '500');
+      page.pause();
+      page.pickSugar('table');
+      page.pause();
+      const wheat = { ...BASE, targetVols: '3.5' };
+      assert.deepEqual(page.lines, [
+        figuresLine(lang, BASE),
+        `${figuresLine(lang, wheat)} ${w.highPressure}`,
+        figuresLine(lang, { ...wheat, bottleMl: 500 }),
+        figuresLine(lang, { ...wheat, bottleMl: 500, sugar: 'table' }),
+      ]);
+    });
+
+    test(`${name} page: a target below the residual reads out the no-sugar note`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '20');
+      page.type('target-vols', '0.5');
+      page.pause();
+      assert.equal(page.spoken(), w.noSugar);
+    });
+
+    test(`${name} page: if working out the view fails, the "check the numbers" prompt is read out`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '20');
+      page.pause();
+      Object.defineProperty(page.el('temp-c'), 'value', { get() { throw new Error('test: field unreadable'); }, configurable: true });
+      assert.throws(() => page.el('litres').fire('input'), /field unreadable/);
+      page.pause();
+      assert.equal(page.spoken(), w.promptCheck);
+    });
+  }
+
+  test('the Thai page reads out the same figures as the English page', async () => {
+    const lines = {};
+    for (const lang of ['en', 'th']) {
+      const page = await openListening(lang);
+      for (const c of REFERENCE_CASES) {
+        page.type('litres', c.litres);
+        page.type('temp-c', c.tempC);
+        page.type('target-vols', c.targetVols);
+        page.pause();
+      }
+      lines[lang] = page.lines.map((l) => l.match(/\d+\.\d+/g).join(' '));
+    }
+    assert.equal(lines.en.length, 3);
+    assert.deepEqual(lines.th, lines.en);
+  });
+
+  test('a page without the hidden live region still works and reads nothing out', async () => {
+    const html = CALCULATOR_HTML.replace(/<div class="visually-hidden" id="result-announce"[^>]*><\/div>/, '');
+    assert.notEqual(html, CALCULATOR_HTML, 'removed the live region');
+    const page = await openPage(html);
+    assert.doesNotThrow(() => { page.type('litres', '20'); page.type('temp-c', '20'); });
+    assert.ok(page.shown('result-values'));
+    assert.equal(page.pendingTimers(), 0);
   });
 });

@@ -18,11 +18,14 @@ const TH_DIR = new URL('../docs/th/', import.meta.url);
 
 const slots = (template) => [...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-/** Every string in a nested object, with its path. */
+/**
+ * Every string in a nested object, with its path. keys is the path as a
+ * list, since some keys have a dot in them ('litres.over-limit').
+ */
 function strings(obj, path = []) {
   const out = [];
   for (const [key, value] of Object.entries(obj ?? {})) {
-    if (typeof value === 'string') out.push({ path: [...path, key].join('.'), value });
+    if (typeof value === 'string') out.push({ path: [...path, key].join('.'), keys: [...path, key], value });
     else if (value && typeof value === 'object') out.push(...strings(value, [...path, key]));
   }
   return out;
@@ -62,10 +65,11 @@ const BAD_INPUT = [
   { litres: '100', bottleSize: 'custom', customBottleMl: '20000.01' },
 ];
 
-// Input just over each upper limit (T21), and the field it marks.
+// Input just over each upper limit (T21), the field it marks, and the limit
+// as the message gives it: the way the field takes it, with no comma (T22).
 const OVER_LIMIT = [
-  { input: { litres: '10000.01' }, field: 'litres', figure: '10,000' },
-  { input: { litres: '100', bottleSize: 'custom', customBottleMl: '20000.01' }, field: 'customBottleMl', figure: '20,000' },
+  { input: { litres: '10000.01' }, field: 'litres', figure: '10000' },
+  { input: { litres: '100', bottleSize: 'custom', customBottleMl: '20000.01' }, field: 'customBottleMl', figure: '20000' },
   { input: { targetVols: '10.01' }, field: 'targetVols', figure: '10' },
 ];
 const GOOD = { litres: '20', tempC: '20', targetVols: '2.4' };
@@ -84,8 +88,8 @@ describe('i18n.js dictionary (T15)', () => {
   });
 
   test('each Thai template has the same {slots} as its English one', () => {
-    for (const { path, value } of strings(TEXT.en)) {
-      const th = path.split('.').reduce((o, k) => o?.[k], TEXT.th);
+    for (const { path, keys, value } of strings(TEXT.en)) {
+      const th = keys.reduce((o, k) => o?.[k], TEXT.th);
       assert.equal(typeof th, 'string', `th.${path} is missing`);
       assert.deepEqual(slots(th), slots(value), path);
     }
@@ -224,8 +228,8 @@ describe('every input error has its own Thai message (T15)', () => {
 
   test('the Thai over-limit messages come from i18n.js with {max} filled in (T21)', () => {
     const cases = [
-      ['litres', 'ปริมาณเบียร์ต้องไม่เกิน 10,000 ลิตร'],
-      ['bottleMl', 'ขนาดขวดต้องไม่เกิน 20,000 มล.'],
+      ['litres', 'ปริมาณเบียร์ต้องไม่เกิน 10000 ลิตร'],
+      ['bottleMl', 'ขนาดขวดต้องไม่เกิน 20000 มล.'],
       ['targetVols', 'CO2 เป้าหมายต้องไม่เกิน 10 วอลุ่ม'],
     ];
     for (const [field, message] of cases) {
@@ -233,6 +237,49 @@ describe('every input error has its own Thai message (T15)', () => {
       assert.equal(errorMessage(new PrimingInputError('', field, 'over-limit'), 'th'), message);
     }
   });
+
+  test('the English over-limit messages come from i18n.js with {max} filled in, with no comma (T22)', () => {
+    const cases = [
+      ['litres', 'Beer volume must be 10000 litres or less.'],
+      ['bottleMl', 'Bottle size must be 20000 ml or less.'],
+      ['targetVols', 'Target CO2 must be 10 volumes or less.'],
+    ];
+    for (const [field, message] of cases) {
+      assert.match(TEXT.en.errors[`${field}.over-limit`], /\{max\}/, field);
+      // The module's own message (with its comma) is not what the page shows.
+      assert.equal(errorMessage(new PrimingInputError('from priming.js', field, 'over-limit')), message);
+      assert.equal(errorMessage(new PrimingInputError('from priming.js', field, 'over-limit'), 'en'), message);
+    }
+  });
+
+  test('English has its own words for the upper limits only; every other error keeps the module message (T22)', () => {
+    assert.deepEqual(Object.keys(TEXT.en.errors).sort(), ['bottleMl.over-limit', 'litres.over-limit', 'targetVols.over-limit']);
+    for (const [field, code] of [['litres', 'empty'], ['tempC', 'out-of-range'], ['bottleMl', 'too-big'], ['batchGrams', 'over-limit']]) {
+      assert.equal(errorMessage(new PrimingInputError('module words', field, code), 'en'), 'module words', `${field}.${code}`);
+    }
+  });
+
+  for (const lang of ['en', 'th']) {
+    test(`${lang === 'en' ? 'English' : 'Thai'}: the limit each over-limit message gives can be typed into its field as it is, and gives figures (T22)`, () => {
+      for (const { input, field } of OVER_LIMIT) {
+        const message = computeView({ ...GOOD, ...input }, { lang }).errors[field];
+        const figures = message.replace(/CO2/g, '').match(/\d[\d.,]*/g);
+        assert.equal(figures.length, 1, `one figure in "${message}"`);
+        const v = computeView({ ...GOOD, ...input, [field]: figures[0] }, { lang });
+        assert.deepEqual(v.errors, {}, `typing "${figures[0]}" into ${field}`);
+        assert.equal(v.hasResult, true, `figures for ${field} = ${figures[0]}`);
+      }
+    });
+
+    test(`${lang === 'en' ? 'English' : 'Thai'}: no error message the page can show writes a number with a thousands comma (T22)`, () => {
+      const inputs = [...BAD_INPUT, ...OVER_LIMIT.map((o) => o.input), { litres: '1e308', targetVols: '1e307', bottleSize: 'custom', customBottleMl: '1e300' }];
+      for (const bad of inputs) {
+        for (const message of Object.values(computeView({ ...GOOD, ...bad }, { lang }).errors)) {
+          assert.doesNotMatch(message, /\d,\d/, `${JSON.stringify(bad)}: ${message}`);
+        }
+      }
+    });
+  }
 
   test('the Thai temperature message still gets 0 and 40 °C (T21 changed how {min} and {max} are filled)', () => {
     const err = new PrimingInputError('', 'tempC', 'out-of-range');

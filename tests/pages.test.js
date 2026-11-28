@@ -614,25 +614,62 @@ describe('calculator.html: page wiring', { skip: !pages.includes('calculator.htm
     assert.equal(attr(s, 'type'), 'module');
   });
 
-  test('results, safety notes and prompt sit inside one polite live region', () => {
-    const live = tags(html).filter((t) => attr(t, 'aria-live'));
-    assert.equal(live.length, 1, 'exactly one live region');
-    assert.equal(attr(live[0], 'aria-live'), 'polite');
-    // Take the live element through its matching closing tag.
-    const start = html.indexOf(live[0]);
-    const name = live[0].match(/^<([a-z]+)/i)[1];
-    const re = new RegExp(`<${name}\\b|</${name}>`, 'gi');
-    re.lastIndex = start;
-    let depth = 0;
-    let end = -1;
-    for (let m = re.exec(html); m; m = re.exec(html)) {
-      depth += m[0].startsWith('</') ? -1 : 1;
-      if (depth === 0) { end = re.lastIndex; break; }
-    }
-    const region = html.slice(start, end);
-    for (const id of ['result-prompt', 'note-high-pressure', 'note-no-sugar', 'batch-grams', 'per-bottle-grams']) {
-      assert.match(region, new RegExp(`\\sid="${id}"`), `#${id} is inside the live region`);
-    }
+  // T22: the visible results used to be the live region, so every key press
+  // re-read them. Now one hidden live region gets a short line after a pause.
+  for (const [file, page] of [['calculator.html', html], ['th/calculator.html', pages.includes('th/calculator.html') ? read(join(TH_DIR, 'calculator.html')) : '']]) {
+    /** An element from its start tag through its matching closing tag. */
+    const elementHtml = (startTag) => {
+      const start = page.indexOf(startTag);
+      const name = startTag.match(/^<([a-z]+)/i)[1];
+      const re = new RegExp(`<${name}\\b|</${name}>`, 'gi');
+      re.lastIndex = start;
+      let depth = 0;
+      for (let m = re.exec(page); m; m = re.exec(page)) {
+        depth += m[0].startsWith('</') ? -1 : 1;
+        if (depth === 0) return page.slice(start, re.lastIndex);
+      }
+      return page.slice(start);
+    };
+
+    test(`${file}: the only live region is the hidden screen-reader line, #result-announce, polite and atomic`, () => {
+      const live = tags(page).filter((t) => attr(t, 'aria-live') !== null || /\srole="(status|alert|log)"/.test(t));
+      assert.equal(live.length, 1, `live regions: ${live.join(' ')}`);
+      assert.equal(attr(live[0], 'id'), 'result-announce');
+      assert.equal(attr(live[0], 'aria-live'), 'polite');
+      assert.equal(attr(live[0], 'aria-atomic'), 'true');
+      assert.deepEqual((attr(live[0], 'class') ?? '').split(/\s+/), ['visually-hidden'], 'hidden on screen with .visually-hidden');
+      assert.doesNotMatch(live[0], /\shidden(\s|>|=)/, 'not hidden from screen readers');
+      assert.equal(elementHtml(live[0]), `${live[0]}</div>`, 'starts empty, so opening the page reads nothing out');
+    });
+
+    test(`${file}: the visible results, notes and prompt are not in a live region`, () => {
+      const result = tags(page).find((t) => attr(t, 'id') === 'result');
+      assert.ok(result, '#result is on the page');
+      assert.equal(attr(result, 'aria-live'), null, '#result is not a live region');
+      assert.equal(attr(result, 'aria-atomic'), null, '#result has no aria-atomic');
+      const region = elementHtml(tags(page).find((t) => attr(t, 'id') === 'result-announce'));
+      for (const id of ['result-prompt', 'note-high-pressure', 'note-no-sugar', 'batch-grams', 'per-bottle-grams', 'litres-error', 'temp-c-error']) {
+        assert.match(page, new RegExp(`\\sid="${id}"`), `#${id} is on the page`);
+        assert.doesNotMatch(region, new RegExp(`\\sid="${id}"`), `#${id} is not inside the live region`);
+      }
+    });
+
+    test(`${file}: the screen-reader line sits in the results section, after the results`, () => {
+      const section = page.match(/<section class="stack" aria-labelledby="result-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
+      assert.ok(section.indexOf('id="result"') >= 0, 'results in the section');
+      assert.ok(section.indexOf('id="result-announce"') > section.indexOf('id="result-residual"'), 'after the results');
+    });
+  }
+
+  test('site.css has the .visually-hidden rule the screen-reader line uses', () => {
+    const rule = ruleFor('.visually-hidden');
+    assert.ok(rule, '.visually-hidden rule present');
+    assert.match(rule.decls.position, /^absolute/);
+    assert.equal(rule.decls.overflow, 'hidden');
+    assert.equal(rule.decls.width, '1px');
+    assert.equal(rule.decls.height, '1px');
+    assert.equal(rule.decls.display, undefined, 'not display: none, which screen readers skip');
+    assert.equal(rule.decls.visibility, undefined, 'not visibility: hidden, which screen readers skip');
   });
 
   test('every inline error message starts hidden', () => {
@@ -949,24 +986,46 @@ describe('site.css: font weights (CLAUDE.md, Brand; T5, T7)', () => {
     }
   });
 
-  test(
-    'only headlines (h1, h2, h3) use ExtraBold (800)',
-    { todo: 'CLAUDE.md keeps 800 for headlines and 500/600 for everything else. The result figures (.result__value) and the footer tagline (.site-footer__tagline) use 800. Waiting on a decision: change them to 600, or note an exception in CLAUDE.md.' },
-    () => {
-      const offenders = [];
-      for (const r of weightRules.filter((x) => weightOf(x.decls['font-weight']) === 800)) {
-        for (const s of r.selectors) {
-          const last = s.split(/[\s>+~]+/).filter(Boolean).at(-1);
-          const tag = last.match(/^[a-z][a-z0-9]*/i)?.[0]?.toLowerCase();
-          const classes = [...last.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
-          const onTags = tag ? [tag] : classes.flatMap(tagsWithClass);
-          const notHeadings = [...new Set(onTags.filter((t) => !/^h[1-3]$/.test(t)))];
-          if (notHeadings.length) offenders.push(`${s} (on ${notHeadings.join(', ')})`);
-        }
-      }
-      assert.deepEqual(offenders, []);
-    },
-  );
+  // CLAUDE.md (Brand): 800 for headlines, 500 and 600 for everything else.
+  // Two exceptions also use 800 (Toon, Sat 28 Nov): the calculator's result
+  // figures and the footer tagline. T22 switched this test on.
+  const EXTRABOLD_EXCEPTIONS = ['result__value', 'site-footer__tagline'];
+  const lastCompound = (selector) => selector.split(/[\s>+~]+/).filter(Boolean).at(-1);
+  const classesOf = (compound) => [...compound.matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+  const extraBoldSelectors = () =>
+    weightRules.filter((x) => weightOf(x.decls['font-weight']) === 800).flatMap((r) => r.selectors);
+
+  test('only headlines (h1, h2, h3), the result figures and the footer tagline use ExtraBold (800)', () => {
+    const offenders = [];
+    for (const s of extraBoldSelectors()) {
+      const last = lastCompound(s);
+      const tag = last.match(/^[a-z][a-z0-9]*/i)?.[0]?.toLowerCase();
+      const classes = classesOf(last);
+      if (!tag && classes.length === 1 && EXTRABOLD_EXCEPTIONS.includes(classes[0])) continue;
+      const onTags = tag ? [tag] : classes.flatMap(tagsWithClass);
+      const notHeadings = [...new Set(onTags.filter((t) => !/^h[1-3]$/.test(t)))];
+      if (notHeadings.length) offenders.push(`${s} (on ${notHeadings.join(', ')})`);
+    }
+    assert.deepEqual(offenders, []);
+  });
+
+  test('the two ExtraBold exceptions are exactly the result figures and the footer tagline, and both are in use', () => {
+    // Exceptions set in 800 in site.css: one-class selectors on tags that are not headings.
+    const exceptions = new Set();
+    for (const s of extraBoldSelectors()) {
+      const last = lastCompound(s);
+      const classes = classesOf(last);
+      if (/^[a-z]/i.test(last) || classes.length !== 1) continue;
+      if (tagsWithClass(classes[0]).some((t) => !/^h[1-3]$/.test(t))) exceptions.add(classes[0]);
+    }
+    assert.deepEqual([...exceptions].sort(), [...EXTRABOLD_EXCEPTIONS].sort());
+    // The figures are on both calculator pages, the tagline on every page.
+    for (const p of pages) {
+      const classes = tags(read(join(DOCS, p))).flatMap((t) => (attr(t, 'class') ?? '').split(/\s+/));
+      assert.ok(classes.includes('site-footer__tagline'), `${p} has the footer tagline`);
+      if (p.endsWith('calculator.html')) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
+    }
+  });
 });
 
 describe('fonts', () => {

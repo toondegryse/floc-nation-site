@@ -20,11 +20,11 @@ Floc Nation brews beer at home in Bangkok and builds its own tools along the way
 
 *Page heading:* **What we work on**
 
-**Automation.** Tools that take the slow, error-prone steps out of brewing. One is a dextrose dispenser, because measuring priming sugar by hand is fiddly. We're still building it.
+**Automation** Tools that take the slow, error-prone steps out of brewing. One is a dextrose dispenser, because measuring priming sugar by hand is fiddly. We're still building it.
 
-**Merch.** A Floc Nation T-shirt for people who brew. It isn't available yet.
+**Merch** A Floc Nation T-shirt for people who brew. It isn't available yet.
 
-**Brew days.** A batch brewed from start to finish. This is where problems show up and fixes get tested. We share brew days online. They aren't open to visitors.
+**Brew days** A batch brewed from start to finish. This is where problems show up and fixes get tested. We share brew days online. They aren't open to visitors.
 
 *Automation, Merch and Brew days are placeholder names until you pick final ones.*
 
@@ -76,6 +76,7 @@ Floc Nation is **flocnationbrew** on:
 1. Hero line, option A or B? **A: "Home brewing in Bangkok, and the tools that make it easier."**
 2. Venture names? **Keep Automation, Merch and Brew days for now.**
 3. The three builder-picked headings (About Floc Nation, Priming-sugar calculator, Questions and fixes)? **Keep all three.**
+4. Full stops after the venture titles? **No: "Automation", "Merch", "Brew days".**
 
 **Still open (optional)**
 

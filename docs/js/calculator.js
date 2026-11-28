@@ -13,6 +13,12 @@
  * Languages: the page's <html lang> picks English or Thai. computeView()
  * takes the language as options.lang ('en' when left out). The numbers are
  * the same in both languages; only the words change.
+ *
+ * Screen readers: the visible results are not a live region, so they are
+ * not re-read on every key press. A short line goes into a hidden live
+ * region (#result-announce) instead, ANNOUNCE_DELAY_MS after the brewer
+ * stops typing, and only when there is something new to say. announcement()
+ * (pure) works out the line.
  */
 
 import {
@@ -76,13 +82,20 @@ const STAND_INS = Object.freeze({
   sugar: 'dextrose',
 });
 
-/** The {min} and {max} in each field's Thai range and limit messages. */
+/** The {min} and {max} in each field's range and limit messages (i18n.js). */
 const FIELD_LIMITS = Object.freeze({
   tempC: TEMP_RANGE_C,
   litres: Object.freeze({ max: MAX_LITRES }),
   targetVols: Object.freeze({ max: MAX_TARGET_VOLS }),
   bottleMl: Object.freeze({ max: MAX_BOTTLE_ML }),
 });
+
+/**
+ * How long the page waits after the last key press or pick before the
+ * screen-reader line is read out, in ms. Each key press starts the wait
+ * again, so typing "20" reads out once, not after each key.
+ */
+export const ANNOUNCE_DELAY_MS = 1000;
 
 /**
  * toFixed() writes numbers of 1e21 and up in exponent form ("1e+21"), so a
@@ -144,19 +157,26 @@ export function styleGuideView(styleId, lang = 'en') {
 
 /**
  * The words for an input error, in the page's language.
+ *
+ * Limits are filled in as plain digits (10000, not 10,000), the way the
+ * fields take them, so a brewer can type the figure the message gives.
+ *
  * @param {PrimingInputError} err From priming.js.
  * @param {'en'|'th'} [lang='en']
- * @returns {string} English: the module's own message. Thai: the Thai
- *   message for the error's field and code, with the field's limits filled in.
+ * @returns {string} The message for the error's field and code from
+ *   i18n.js, with the field's limits filled in. English has its own
+ *   messages for the upper limits only, and keeps the module's message for
+ *   everything else. Thai has a message for every error a field can get,
+ *   and a catch-all for the rest.
  */
 export function errorMessage(err, lang = 'en') {
-  if (lang !== 'th') return err.message;
-  const t = textFor('th');
+  const t = textFor(lang);
   const template = ownValue(t.errors, `${err.field}.${err.code}`) ?? t.errorFallback;
+  if (typeof template !== 'string') return err.message;
   const limits = ownValue(FIELD_LIMITS, err.field) ?? {};
   const values = {};
   for (const key of ['min', 'max']) {
-    if (typeof limits[key] === 'number') values[key] = groupThousands(limits[key]);
+    if (typeof limits[key] === 'number') values[key] = plainNumber(limits[key]);
   }
   return fill(template, values);
 }
@@ -285,6 +305,47 @@ export function computeView(raw = {}, options = {}) {
 }
 
 /**
+ * The short line a screen reader reads out once the brewer stops typing.
+ * It says only what changed since the last line was worked out:
+ *
+ *   - Field errors that are new or worded differently, word for word, in
+ *     page order. When a marked field was fixed and others are still
+ *     marked, the "fix the marked fields" prompt.
+ *   - With figures: "{batch} grams for the whole batch, {perBottle} grams
+ *     per bottle.", plus the high-pressure note when it has just appeared.
+ *     When no sugar is needed, only that note.
+ *   - Otherwise the prompt in the results area (fill in, or check the numbers).
+ *
+ * The page writes the line into its live region only when it differs from
+ * the line already there, so the same words are never read out twice in a row.
+ *
+ * @param {object} view computeView() for the page now.
+ * @param {object|null} [before] computeView() when the last line was worked
+ *   out (or when the page opened). null: nothing before.
+ * @param {'en'|'th'} [lang='en'] Language of the page.
+ * @returns {string} The line, or '' when there is nothing new to say.
+ */
+export function announcement(view, before = null, lang = 'en') {
+  const t = textFor(lang);
+  const errorsBefore = before?.errors ?? {};
+  const marked = ERROR_FIELDS.filter((key) => hasOwn(view.errors, key));
+  if (marked.length > 0) {
+    const fresh = marked.filter((key) => ownValue(errorsBefore, key) !== view.errors[key]);
+    if (fresh.length > 0) return fresh.map((key) => view.errors[key]).join(' ');
+    const fixed = Object.keys(errorsBefore).some((key) => !hasOwn(view.errors, key));
+    return fixed ? t.promptFix : '';
+  }
+  if (view.hasResult) {
+    if (view.notes.includes(t.notes.noSugarNeeded)) return t.notes.noSugarNeeded;
+    const line = fill(t.announceResult, { batch: view.batchText, perBottle: view.perBottleText });
+    const newHighPressure =
+      view.notes.includes(t.notes.highPressure) && !(before?.notes ?? []).includes(t.notes.highPressure);
+    return newHighPressure ? `${line} ${t.notes.highPressure}` : line;
+  }
+  return view.prompt;
+}
+
+/**
  * Runs calculatePriming() and collects one error per bad field. The module
  * stops at the first bad field, so each bad field is swapped for a stand-in
  * and the call is tried again.
@@ -382,11 +443,6 @@ function plainNumber(n) {
   return m ? `0.${'0'.repeat(Number(m[3]) - 1)}${m[1]}${m[2] ?? ''}` : String(n);
 }
 
-/** A whole number with a comma between each group of three digits: 10000 → '10,000'. */
-function groupThousands(n) {
-  return String(n).replace(/\B(?=(\d{3})+$)/g, ',');
-}
-
 function isEmpty(value) {
   return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
 }
@@ -462,6 +518,7 @@ function initPage(doc) {
     perBottleLabel: byId('per-bottle-label'),
     perBottleGrams: byId('per-bottle-grams'),
     residual: byId('result-residual'),
+    announcer: byId('result-announce'),
     guide: byId('style-guide'),
     guideLines: Array.from({ length: GUIDE_SLOTS }, (_, i) => ({
       line: byId(`style-guide-${i + 1}`),
@@ -544,19 +601,44 @@ function initPage(doc) {
     }
   };
 
+  // Screen-reader line: worked out ANNOUNCE_DELAY_MS after the last change,
+  // from what changed since the last time (announcement()). The page's own
+  // window runs the timer.
+  const win = doc.defaultView ?? globalThis;
+  let announced = null; // the view the last line was worked out from
+  let pending = null;
+  let timer = null;
+  const announceLater = (view) => {
+    if (!out.announcer) return;
+    pending = view;
+    if (timer !== null) win.clearTimeout(timer);
+    timer = win.setTimeout(() => {
+      timer = null;
+      const line = announcement(pending, announced, lang);
+      announced = pending;
+      if (line !== '') setText(out.announcer, line);
+    }, ANNOUNCE_DELAY_MS);
+  };
+
   // Last resort for a bug: hide the figures and notes rather than leave old
   // ones on screen, then let the error through so the browser logs it.
-  const render = () => {
+  // The opening render reads nothing out; it is what the first line compares with.
+  const render = (announce = true) => {
+    let view;
     try {
-      paint(computeView(readValues(), { touched, lang }));
+      view = computeView(readValues(), { touched, lang });
+      paint(view);
     } catch (err) {
       setHidden(out.values, true);
       setHidden(out.noteHighPressure, true);
       setHidden(out.noteNoSugar, true);
       setText(out.prompt, t.promptCheck);
       setHidden(out.prompt, false);
+      if (announce) announceLater({ hasResult: false, errors: {}, notes: [], prompt: t.promptCheck });
       throw err;
     }
+    if (announce) announceLater(view);
+    else announced = view;
   };
 
   for (const key of TEXT_FIELDS) {
@@ -568,7 +650,7 @@ function initPage(doc) {
     field(key).addEventListener('blur', markAndRender);
   }
 
-  bottleSelect.addEventListener('change', render);
+  bottleSelect.addEventListener('change', () => render());
 
   // Picking a style fills in its usual target. Custom leaves the target as is.
   styleSelect.addEventListener('change', () => {
@@ -580,9 +662,9 @@ function initPage(doc) {
     render();
   });
 
-  for (const radio of sugarRadios) radio.addEventListener('change', render);
+  for (const radio of sugarRadios) radio.addEventListener('change', () => render());
 
-  render();
+  render(false);
 }
 
 function addOption(select, value, text) {
@@ -592,8 +674,8 @@ function addOption(select, value, text) {
   select.append(option);
 }
 
-// Only touch the DOM when something changes, so screen readers don't
-// re-announce the results on every key press.
+// Only touch the DOM when something changes. In the live region this also
+// keeps a screen reader from reading the same line out twice in a row.
 function setText(el, text) {
   if (el.textContent !== text) el.textContent = text;
 }

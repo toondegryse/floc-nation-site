@@ -112,7 +112,7 @@
 
       <section class="stack" aria-labelledby="result-heading">
         <h2 class="card__title" id="result-heading">น้ำตาลที่ต้องใส่</h2>
-        <div id="result" aria-live="polite" aria-atomic="true">
+        <div id="result">
           <p class="note" id="result-prompt" hidden></p>
           <p class="note note--warning" id="note-high-pressure" hidden></p>
           <p class="note" id="note-no-sugar" hidden></p>
@@ -128,6 +128,7 @@
             <p class="small" id="result-residual"></p>
           </div>
         </div>
+        <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
         <p class="small muted">ถ้าผสมน้ำตาลลงในเบียร์ทั้งแบตช์ก่อนบรรจุ ให้ใช้ตัวเลขทั้งแบตช์ ถ้าใส่ทีละขวด ให้ใช้ตัวเลขต่อขวด</p>
         <p class="small muted">หลังหมักเสร็จ เบียร์ยังมี CO2 เหลืออยู่บ้าง ยิ่งเบียร์เคยอุ่นมากก็ยิ่งเหลือน้อย เครื่องคำนวณจะหาว่าเหลือเท่าไร แล้วคิดน้ำตาลที่ต้องใส่ให้ถึงเป้าหมาย</p>
       </section>

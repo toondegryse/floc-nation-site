@@ -7,7 +7,7 @@
 // COPY.md conventions (as in copy.test.js): English sections "## 1." to
 // "## 6." before "## Questions for you"; Thai sections "### 1." to "### 6."
 // after "## Thai version"; italic lines are notes, apart from
-// '*Page heading:* **X**' and '*Link text: "X"...*'; '**Name.** text' is a
+// '*Page heading:* **X**' and '*Link text: "X"...*'; '**Name** text' is a
 // bold venture name followed by its text; '- Platform: https://...' lines
 // in English section 6 are the account links.
 
@@ -147,6 +147,18 @@ describe('home page copy (T5)', () => {
     assert.equal(desc(HOME.en), enFirst);
     assert.ok(about(HOME.th).startsWith(`${desc(HOME.th)} `), `Thai About starts with the Thai description: ${desc(HOME.th)}`);
     assert.ok(THAI_MD.includes(`| ${desc(HOME.en)} | ${desc(HOME.th)} |`), 'THAI.md pairs the two descriptions');
+  });
+
+  test('the venture titles have no full stop, in English and Thai (Toon, Sat 28 Nov; T22)', () => {
+    for (const lang of ['en', 'th']) {
+      const titles = [...section(HOME[lang], 'main').matchAll(/<h3 class="card__title">([^<]*)<\/h3>/g)].map((m) => m[1]);
+      assert.equal(titles.length, 3, `${HOME_FILE[lang]}: three venture titles`);
+      for (const title of titles) assert.doesNotMatch(title, /\.\s*$/, `${HOME_FILE[lang]}: "${title}"`);
+    }
+    assert.deepEqual(
+      [...section(HOME.en, 'main').matchAll(/<h3 class="card__title">([^<]*)<\/h3>/g)].map((m) => m[1]),
+      ['Automation', 'Merch', 'Brew days'],
+    );
   });
 
   test('THAI.md\'s home page table lists only text that is still on the home pages', () => {

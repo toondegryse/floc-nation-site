@@ -37,6 +37,8 @@ export const TEXT = Object.freeze({
     batchLabel: '{sugar} for the whole batch',
     perBottleLabel: '{sugar} per {ml} ml bottle',
     residual: 'The beer already holds about {vols} volumes of CO2.',
+    // Not shown: screen readers read it out a moment after typing stops.
+    announceResult: '{batch} grams for the whole batch, {perBottle} grams per bottle.',
     customTargetHint: 'Type the CO2 level you want, in volumes.',
     targetHint: '{style}: usually {range}.',
     targetOutside: 'Your target is outside this range.',
@@ -49,8 +51,16 @@ export const TEXT = Object.freeze({
     customBottleOption: 'Custom size',
     // English style names come from STYLE_PRESETS in priming.js.
     styleNames: null,
-    // English error messages come from priming.js as they are.
-    errors: null,
+    // English error messages come from priming.js as they are, apart from
+    // the upper limits. priming.js writes those with a comma (10,000), which
+    // the field doesn't take, so the page writes the figure the way the field
+    // takes it (10000). Keys and {max} as in the Thai errors below.
+    errors: Object.freeze({
+      'litres.over-limit': 'Beer volume must be {max} litres or less.',
+      'targetVols.over-limit': 'Target CO2 must be {max} volumes or less.',
+      'bottleMl.over-limit': 'Bottle size must be {max} ml or less.',
+    }),
+    // Any other error: the priming.js message.
     errorFallback: null,
   }),
 
@@ -75,6 +85,7 @@ export const TEXT = Object.freeze({
     batchLabel: '{sugar}สำหรับทั้งแบตช์',
     perBottleLabel: '{sugar}ต่อขวด {ml} มล.',
     residual: 'เบียร์มี CO2 อยู่แล้วประมาณ {vols} วอลุ่ม',
+    announceResult: '{batch} กรัมสำหรับทั้งแบตช์ {perBottle} กรัมต่อขวด',
     customTargetHint: 'พิมพ์ระดับ CO2 ที่ต้องการ เป็นวอลุ่ม',
     targetHint: '{style}: ปกติ {range}',
     targetOutside: 'ค่าเป้าหมายของคุณอยู่นอกช่วงนี้',
@@ -94,7 +105,8 @@ export const TEXT = Object.freeze({
       custom: 'กำหนดเอง',
     }),
     // Keyed "<field>.<code>", from PrimingInputError (priming.js).
-    // {min} and {max} are the field's limits from priming.js.
+    // {min} and {max} are the field's limits from priming.js, written the
+    // way the field takes them: 10000, not 10,000.
     errors: Object.freeze({
       'litres.empty': 'ใส่ปริมาณเบียร์เป็นลิตร',
       'litres.not-number': 'ปริมาณเบียร์ต้องเป็นตัวเลข',

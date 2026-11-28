@@ -17,7 +17,8 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 - Home page copy (T16), points from the review: the hero ต้มเบียร์เองในกรุงเทพฯ กับเครื่องมือที่ช่วยให้ต้มง่ายขึ้น: does กับ read as "brewing *with* tools" rather than "brewing, *and* the tools"? The Automation line (เครื่องมือที่ทำแทนเรา… and the เพราะ… sentence about the dispenser) may follow the English word order too closely. Brew days: และได้ลองวิธีแก้ has no subject. Spoken words (ยังไง, โผล่) sit next to written ones (จึง, เท่าไร): is the mix OK? เมอร์ช or เมิร์ช?
 - Words in {curly brackets} are filled in by the page (a number, a style name or a sugar name). Keep them as they are.
 - Error messages are listed by the field and problem they cover, e.g. (tempC.out-of-range).
-- Upper limits (T21): "must be 10,000 litres or less" is written ต้องไม่เกิน {max} ลิตร ("must not be more than"). The page fills in the figure with a comma, e.g. 10,000. OK?
+- Screen-reader line (T22): {batch} กรัมสำหรับทั้งแบตช์ {perBottle} กรัมต่อขวด is not shown on the page. A screen reader reads it out a moment after the brewer stops typing, e.g. "123.1 กรัมสำหรับทั้งแบตช์ 2.03 กรัมต่อขวด". Does it sound natural read aloud? The error messages and notes are read out the same way, word for word.
+- Upper limits (T21): "must be 10000 litres or less" is written ต้องไม่เกิน {max} ลิตร ("must not be more than"). The page fills in the figure without a comma, e.g. 10000, because the field doesn't take "10,000" (T22). OK?
 
 ## Home page (`docs/th/index.html`)
 
@@ -42,11 +43,11 @@ The approved home page text from `COPY.md`, with a Thai draft. It is on the prev
 | About Floc Nation | เกี่ยวกับ Floc Nation |
 | Floc Nation brews beer at home in Bangkok and builds its own tools along the way. We share what goes wrong, why, and how it gets fixed. The name comes from flocculation: yeast clumping together and dropping out, so the beer clears. | Floc Nation ต้มเบียร์ที่บ้านในกรุงเทพฯ และสร้างเครื่องมือเองไปด้วย เราแชร์ปัญหาที่เจอ ว่าเกิดจากอะไร และแก้ยังไง ชื่อนี้มาจากคำว่า flocculation คือการที่ยีสต์จับตัวกันเป็นก้อนแล้วตกตะกอนลงก้นถัง เบียร์จึงใส |
 | What we work on | สิ่งที่เราทำอยู่ |
-| Automation. | ระบบอัตโนมัติ |
+| Automation | ระบบอัตโนมัติ |
 | Tools that take the slow, error-prone steps out of brewing. One is a dextrose dispenser, because measuring priming sugar by hand is fiddly. We're still building it. | เครื่องมือที่ทำแทนเราในขั้นตอนที่ช้าและพลาดง่ายตอนต้มเบียร์ หนึ่งในนั้นคือเครื่องจ่ายเดกซ์โทรส เพราะการตวงน้ำตาลไพรมิ่งด้วยมือเป็นงานจุกจิก ตัวนี้เรายังสร้างไม่เสร็จ |
-| Merch. | เมอร์ช |
+| Merch | เมอร์ช |
 | A Floc Nation T-shirt for people who brew. It isn't available yet. | เสื้อยืด Floc Nation สำหรับคนต้มเบียร์ ตอนนี้ยังไม่พร้อม |
-| Brew days. | วันต้มเบียร์ |
+| Brew days | วันต้มเบียร์ |
 | A batch brewed from start to finish. This is where problems show up and fixes get tested. We share brew days online. They aren't open to visitors. | ต้มเบียร์หนึ่งแบตช์ตั้งแต่ต้นจนจบ เป็นวันที่ปัญหาโผล่ออกมา และได้ลองวิธีแก้ เราแชร์วันต้มเบียร์ทางออนไลน์ แต่ไม่ได้เปิดให้คนแวะมาดู |
 | Priming-sugar calculator | คำนวณน้ำตาลไพรมิ่ง |
 | Bottling soon? The priming-sugar calculator tells you how much sugar to add, for the whole batch and per bottle. | ถ้าใกล้จะบรรจุขวดแล้ว เครื่องคำนวณน้ำตาลไพรมิ่งจะบอกว่าต้องใส่น้ำตาลเท่าไร ทั้งแบตช์และต่อขวด |
@@ -118,6 +119,7 @@ The approved home page text from `COPY.md`, with a Thai draft. It is on the prev
 | {sugar} for the whole batch | {sugar}สำหรับทั้งแบตช์ |
 | {sugar} per {ml} ml bottle | {sugar}ต่อขวด {ml} มล. |
 | The beer already holds about {vols} volumes of CO2. | เบียร์มี CO2 อยู่แล้วประมาณ {vols} วอลุ่ม |
+| {batch} grams for the whole batch, {perBottle} grams per bottle. | {batch} กรัมสำหรับทั้งแบตช์ {perBottle} กรัมต่อขวด |
 | Type the CO2 level you want, in volumes. | พิมพ์ระดับ CO2 ที่ต้องการ เป็นวอลุ่ม |
 | {style}: usually {range}. | {style}: ปกติ {range} |
 | Your target is outside this range. | ค่าเป้าหมายของคุณอยู่นอกช่วงนี้ |

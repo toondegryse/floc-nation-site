@@ -7,7 +7,7 @@
 // COPY.md conventions these rely on: English sections "## 1." to "## 6."
 // before "## Questions for you"; Thai sections "### 1." to "### 6." after
 // "## Thai version"; lines in italics are notes, apart from
-// '*Page heading:* **X**' and '*Link text: "X"...*'; '**Name.** text' is a
+// '*Page heading:* **X**' and '*Link text: "X"...*'; '**Name** text' is a
 // bold venture name followed by its text.
 
 import { describe, test } from 'node:test';
