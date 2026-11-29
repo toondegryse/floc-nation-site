@@ -31,6 +31,9 @@ const NAV_LABELS = {
   en: ['Home', 'Priming', 'ABV'],
   th: ['หน้าแรก', 'ไพรมิ่ง', 'ABV'],
 };
+// The pages the header links to. Other pages (the keg calculator, T32) keep
+// the same menu but mark no link as current: a later ticket adds a Tools page.
+const NAV_PAGES = ['index.html', 'calculator.html', 'abv.html'];
 const read = (p) => readFileSync(p, 'utf8');
 const css = read(CSS_PATH);
 const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -520,9 +523,10 @@ for (const page of pages) {
       assert.match(nav, /<\/li>\s*<li class="site-nav__lang">[\s\S]*<\/li>\s*<\/ul>\s*$/, 'the language switch is the last item');
     });
 
-    test('header nav marks this page, and only this page, as current', () => {
+    test('header nav marks this page, and only this page, as current (none when the page is not in the menu, T32)', () => {
       const current = navLinks.filter((l) => attr(l.tag, 'aria-current') === 'page').map((l) => pageOf(l.href));
-      assert.deepEqual(current, [baseName]);
+      assert.deepEqual(current, NAV_PAGES.includes(baseName) ? [baseName] : []);
+      assert.equal((nav.match(/aria-current=/g) ?? []).length, current.length, 'no other aria-current in the menu');
     });
   });
 
@@ -585,7 +589,8 @@ const bodyTexts = (html) =>
 const THAI_CHAR = /[\u0E00-\u0E7F]/;
 // Words that stay as they are on a Thai page.
 // ABV is the header link to the ABV calculator (T28): Thai homebrewers write it in Latin letters too.
-const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C', 'ABV']);
+// psi is the unit on the keg calculator's second figure (T32), as pressure gauges print it.
+const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C', 'ABV', 'psi']);
 
 for (const page of pages.filter((p) => p.startsWith('th/'))) {
   const html = read(join(DOCS, page));
@@ -766,6 +771,134 @@ describe('abv.html and th/abv.html: page wiring (T28)', () => {
     test(`${file}: has no settings link, print card or share buttons (not in T28)`, () => {
       for (const id of ['share', 'copy-link', 'print-card', 'bottling-card', 'lang-switch']) assert.equal(byId(id), undefined, `#${id}`);
       assert.doesNotMatch(page, /<button\b/i);
+    });
+  }
+});
+
+// ==========================================================================
+// Keg carbonation calculator page (T32)
+// ==========================================================================
+
+describe('keg.html and th/keg.html: page wiring (T32)', () => {
+  const KEG_PAGES = [
+    ['keg.html', 'js/keg-page.js', 'en'],
+    ['th/keg.html', '../js/keg-page.js', 'th'],
+  ];
+  // The text fields, each with a hint and an error slot, in page order.
+  const FIELD_IDS = ['target-vols', 'temp-c'];
+
+  test('both keg pages exist', () => {
+    for (const [file] of KEG_PAGES) assert.ok(pages.includes(file), `${file} is missing`);
+  });
+
+  for (const [file, script, lang] of KEG_PAGES) {
+    const page = pages.includes(file) ? read(join(DOCS, file)) : '';
+    const allTags = tags(page);
+    const byId = (id) => allTags.find((t) => attr(t, 'id') === id);
+    const main = section(page, 'main') ?? '';
+
+    test(`${file}: loads ${script} as an ES module, and no other script`, () => {
+      const scripts = allTags.filter((t) => /^<script\b/i.test(t));
+      assert.deepEqual(scripts.map((t) => attr(t, 'src')), [script]);
+      assert.equal(attr(scripts[0], 'type'), 'module');
+    });
+
+    test(`${file}: has the same CSP, word for word, as the priming calculator page`, () => {
+      const cspTag = (h) => tags(h).find((t) => (attr(t, 'http-equiv') ?? '').toLowerCase() === 'content-security-policy');
+      assert.equal(cspTag(page), cspTag(read(join(DOCS, file.replace('keg.html', 'calculator.html')))));
+    });
+
+    test(`${file}: the header menu is the one the other pages have, Home · Priming · ABV, then the language switch`, () => {
+      const nav = (h) => h.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1].replace(/\s+aria-current="page"/g, '').replace(/href="[^"]*" hreflang/, 'hreflang');
+      assert.equal(nav(page), nav(read(join(DOCS, file.replace('keg.html', 'abv.html')))));
+    });
+
+    test(`${file}: the beer style menu has a label and the hint it is described by, and the options come from the script`, () => {
+      const select = byId('style');
+      assert.match(select ?? '', /^<select\b/);
+      assert.ok(allTags.some((t) => /^<label\b/.test(t) && attr(t, 'for') === 'style'), '#style has a label');
+      assert.equal(attr(select, 'aria-describedby'), 'style-hint');
+      assert.ok(byId('style-hint'));
+      assert.match(page, /<select id="style" aria-describedby="style-hint"><\/select>/, 'empty in the HTML: keg-page.js adds STYLE_PRESETS');
+    });
+
+    test(`${file}: each number field is a text field with a label, a hint it is described by, and an error slot that starts hidden`, () => {
+      for (const id of FIELD_IDS) {
+        const input = byId(id);
+        assert.ok(input && /^<input\b/.test(input), `#${id} is an input`);
+        assert.equal(attr(input, 'type'), 'text', `#${id} type`);
+        assert.equal(attr(input, 'inputmode'), 'decimal', `#${id} inputmode`);
+        assert.ok(allTags.some((t) => /^<label\b/.test(t) && attr(t, 'for') === id), `#${id} has a label`);
+        assert.equal(attr(input, 'aria-describedby'), `${id}-hint`, `#${id} is described by its hint`);
+        assert.ok(byId(`${id}-hint`), `#${id}-hint`);
+        const error = byId(`${id}-error`);
+        assert.ok(error, `#${id}-error`);
+        assert.match(error, /\bclass="field-error"/);
+        assert.match(error, /\shidden(\s|>|=)/, `#${id}-error starts hidden`);
+      }
+    });
+
+    test(`${file}: the only live region is the hidden screen-reader line, #result-announce, polite, atomic and empty`, () => {
+      const live = allTags.filter((t) => attr(t, 'aria-live') !== null || /\srole="(status|alert|log)"/.test(t));
+      assert.equal(live.length, 1, `live regions: ${live.join(' ')}`);
+      assert.equal(attr(live[0], 'id'), 'result-announce');
+      assert.equal(attr(live[0], 'aria-live'), 'polite');
+      assert.equal(attr(live[0], 'aria-atomic'), 'true');
+      assert.deepEqual((attr(live[0], 'class') ?? '').split(/\s+/), ['visually-hidden']);
+      assert.doesNotMatch(live[0], /\shidden(\s|>|=)/, 'not hidden from screen readers');
+      assert.ok(page.includes(`${live[0]}</div>`), 'starts empty, so opening the page reads nothing out');
+    });
+
+    test(`${file}: the prompt, the no-pressure line and the figures sit in #result before the screen-reader line, and start hidden; bar comes before psi`, () => {
+      const results = page.match(/<section class="stack" aria-labelledby="result-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
+      for (const id of ['result-prompt', 'note-no-pressure', 'result-values']) {
+        assert.ok(results.includes(`id="${id}"`), `#${id} in the results section`);
+        assert.match(byId(id), /\shidden(\s|>|=)/, `#${id} starts hidden`);
+        assert.ok(results.indexOf(`id="${id}"`) < results.indexOf('id="result-announce"'), `#${id} comes before the screen-reader line`);
+      }
+      assert.ok(results.indexOf('id="pressure-bar"') > 0, '#pressure-bar');
+      assert.ok(results.indexOf('id="pressure-bar"') < results.indexOf('id="pressure-psi"'), 'bar first, psi second');
+      assert.equal(attr(byId('result'), 'aria-live'), null, '#result is not a live region');
+      const figures = results.match(/<div class="card card--dark" id="result-values" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
+      assert.equal((figures.match(/class="result__value"/g) ?? []).length, 2, 'two big figures, like the priming results');
+      const units = [...figures.matchAll(/<span class="result__unit" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
+      assert.deepEqual(units, lang === 'en' ? ['bar', 'psi'] : ['บาร์', 'psi']);
+    });
+
+    test(`${file}: the note says to set the regulator, keep the keg at that temperature and give it about a week`, () => {
+      const note = text(main).toLowerCase();
+      if (lang === 'en') {
+        assert.match(note, /set the regulator, keep the keg at this temperature and give it about a week/);
+        assert.match(note, /colder beer takes up co2 faster/);
+      } else {
+        assert.match(note, /เก็บถังเคกไว้ที่อุณหภูมินี้ แล้วรอประมาณหนึ่งสัปดาห์/);
+      }
+    });
+
+    test(`${file}: links back to the priming calculator in the same language, for bottling`, () => {
+      const hrefs = links(main).map((l) => l.href);
+      assert.deepEqual(hrefs, ['calculator.html']);
+      assert.ok(existsSync(join(DOCS, dirname(file), 'calculator.html')));
+    });
+
+    test(`${file}: has no settings link, print card or share buttons (not in T32)`, () => {
+      for (const id of ['share', 'copy-link', 'print-card', 'bottling-card', 'lang-switch']) assert.equal(byId(id), undefined, `#${id}`);
+      assert.doesNotMatch(page, /<button\b/i);
+    });
+  }
+
+  for (const [file, lang] of [['calculator.html', 'en'], ['th/calculator.html', 'th']]) {
+    test(`${file}: one short line links to the keg calculator in the same language, hidden in print (T32)`, () => {
+      const html = read(join(DOCS, file));
+      const main = section(html, 'main') ?? '';
+      const toKeg = links(main).filter((l) => l.href === 'keg.html');
+      assert.equal(toKeg.length, 1, 'one link to keg.html');
+      const line = main.match(/<p class="no-print">([^<]*<a href="keg\.html">[^<]*<\/a>[^<]*)<\/p>/)?.[1];
+      assert.ok(line, 'the link sits in its own no-print paragraph');
+      assert.equal(text(line), lang === 'en'
+        ? 'Kegging instead? The keg carbonation calculator gives the regulator pressure.'
+        : 'ถ้าจะใส่ถังเคกแทน เครื่องคำนวณแรงดันอัดแก๊สถังเคก จะบอกว่าต้องตั้งแรงดันเท่าไร');
+      assert.ok(main.indexOf('href="keg.html"') < main.indexOf('<div class="grid">'), 'in the intro, before the form');
     });
   }
 });
@@ -1110,11 +1243,11 @@ describe('site.css: font weights (CLAUDE.md, Brand; T5, T7)', () => {
       if (tagsWithClass(classes[0]).some((t) => !/^h[1-3]$/.test(t))) exceptions.add(classes[0]);
     }
     assert.deepEqual([...exceptions].sort(), [...EXTRABOLD_EXCEPTIONS].sort());
-    // The figures are on the calculator pages (priming and ABV), the tagline on every page.
+    // The figures are on the calculator pages (priming, ABV and keg, T32), the tagline on every page.
     for (const p of pages) {
       const classes = tags(read(join(DOCS, p))).flatMap((t) => (attr(t, 'class') ?? '').split(/\s+/));
       assert.ok(classes.includes('site-footer__tagline'), `${p} has the footer tagline`);
-      if (/(^|\/)(calculator|abv)\.html$/.test(p)) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
+      if (/(^|\/)(calculator|abv|keg)\.html$/.test(p)) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
     }
   });
 });

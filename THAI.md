@@ -4,7 +4,7 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 
 **How to check:** read the Thai column. Change any Thai that sounds unnatural, too formal or wrong for Bangkok homebrewers. Write the fix next to it (a comment on the Trello card is fine). The builder copies the changes into the site.
 
-**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/calculator.html` and `docs/th/abv.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
+**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/calculator.html`, `docs/th/abv.html` and `docs/th/keg.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
 
 **Choices worth a second look:**
 - *Volumes* (the unit for CO2) is written วอลุ่ม. Decided: Toon keeps วอลุ่ม rather than the English word (Sat 21 Nov).
@@ -311,3 +311,58 @@ The new line is also in the home page copy table above, in page order. "ABV calc
 | (fgTempC.out-of-range) | อุณหภูมิตอนวัด FG ต้องอยู่ระหว่าง {min} ถึง {max} °C |
 | (calibrationTempC.not-number) | อุณหภูมิสอบเทียบต้องเป็นตัวเลข |
 | (calibrationTempC.out-of-range) | อุณหภูมิสอบเทียบต้องอยู่ระหว่าง {min} ถึง {max} °C |
+
+## Added Sun 29 Nov (T32)
+
+The keg carbonation calculator (`docs/th/keg.html`) and one new line on the priming calculator that links to it. Draft Thai, for the same check as the rest of this list. The keg page's skip link, home link, menu, JavaScript note and footer are the same as on the calculator page, and so are the beer style menu, its hint, the target CO2 field (label, hint, วอลุ่ม) and the style names, so they aren't listed again.
+
+**Choices worth a second look:**
+- *Keg* is ถังเคก and *force carbonating in the keg* is อัดแก๊ส, so the page title is คำนวณแรงดันอัดแก๊สถังเคก. Clear, or a little long for a title?
+- *Regulator* (the CO2 regulator on the gas bottle) is ตัวปรับแรงดัน, and *gauge* is เกจ. Do Bangkok homebrewers and shops say เรกกูเลเตอร์ or หัวปรับแรงดัน instead?
+- Units: *bar* is บาร์ and *psi* stays psi, as gauges print it.
+- "The beer carbonates as it sits" is เบียร์จะค่อยๆ ซ่าขึ้นระหว่างที่พักไว้, using ซ่า as the priming page does. OK?
+- Screen-reader line: ตั้งตัวปรับแรงดันไว้ที่ {bar} บาร์ หรือ {psi} psi is read out a moment after typing stops, e.g. "ตั้งตัวปรับแรงดันไว้ที่ 0.74 บาร์ หรือ 10.8 psi". Does it sound natural read aloud?
+- In the "fill in" prompt the target is ค่า CO2 เป้าหมาย (with ค่า, as ค่า OG on the ABV page), so the prompt doesn't run กรอก straight into CO2.
+
+### Keg carbonation page (`docs/th/keg.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Keg carbonation calculator · Floc Nation | คำนวณแรงดันอัดแก๊สถังเคก · Floc Nation |
+| Work out the regulator pressure that carbonates your beer in the keg, from the target CO2 and the keg temperature. | คำนวณแรงดันที่ต้องตั้งที่ตัวปรับแรงดัน เพื่ออัดแก๊สเบียร์ในถังเคก จากค่า CO2 เป้าหมายและอุณหภูมิถังเคก |
+| Keg carbonation calculator | คำนวณแรงดันอัดแก๊สถังเคก |
+| What to set the regulator to, so the beer in your keg reaches the CO2 level you want. | ตั้งตัวปรับแรงดันไว้เท่าไร เบียร์ในถังเคกถึงจะได้ระดับ CO2 ที่ต้องการ |
+| Beer in a keg takes up CO2 from the gas above it until the two balance. Colder beer holds more CO2 at the same pressure, so the setting depends on the keg temperature as well as the target. | เบียร์ในถังเคกจะค่อยๆ ดูดซับ CO2 จากแก๊สเหนือผิวเบียร์ จนกว่าทั้งสองจะสมดุลกัน เบียร์ที่เย็นกว่าเก็บ CO2 ได้มากกว่าที่แรงดันเท่ากัน ค่าที่ต้องตั้งจึงขึ้นอยู่กับอุณหภูมิถังเคกด้วย ไม่ใช่แค่ค่าเป้าหมาย |
+| Bottling instead? The priming-sugar calculator works out how much sugar to add. | ถ้าจะบรรจุขวดแทน เครื่องคำนวณน้ำตาลไพรมิ่ง จะบอกว่าต้องใส่น้ำตาลเท่าไร |
+| priming-sugar calculator (the link) | เครื่องคำนวณน้ำตาลไพรมิ่ง |
+| Keg temperature in °C | อุณหภูมิถังเคก เป็น °C |
+| How cold the beer in the keg is. Usually your fridge setting. | เบียร์ในถังเคกเย็นแค่ไหน ส่วนใหญ่คืออุณหภูมิที่ตั้งตู้เย็นไว้ |
+| Regulator setting | แรงดันที่ต้องตั้ง |
+| Set the regulator to | ตั้งตัวปรับแรงดันไว้ที่ |
+| bar | บาร์ |
+| On a psi gauge | ถ้าเกจเป็น psi |
+| Set the regulator, keep the keg at this temperature and give it about a week. The beer carbonates as it sits. Colder beer takes up CO2 faster. | ตั้งตัวปรับแรงดันตามนี้ เก็บถังเคกไว้ที่อุณหภูมินี้ แล้วรอประมาณหนึ่งสัปดาห์ เบียร์จะค่อยๆ ซ่าขึ้นระหว่างที่พักไว้ เบียร์ที่เย็นกว่าจะรับ CO2 ได้เร็วกว่า |
+| The pressure comes from the formula behind the usual keg carbonation charts. 1 psi is 0.0689 bar. | แรงดันคิดจากสูตรเดียวกับตารางอัดแก๊สถังเคกที่ใช้กันทั่วไป 1 psi เท่ากับ 0.0689 บาร์ |
+
+### Calculator page, the line to the keg calculator (`docs/th/calculator.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Kegging instead? The keg carbonation calculator gives the regulator pressure. | ถ้าจะใส่ถังเคกแทน เครื่องคำนวณแรงดันอัดแก๊สถังเคก จะบอกว่าต้องตั้งแรงดันเท่าไร |
+| keg carbonation calculator (the link) | เครื่องคำนวณแรงดันอัดแก๊สถังเคก |
+
+### Text the keg calculator writes while you type (`docs/js/i18n.js`)
+
+| English | ไทย (Thai) |
+|---|---|
+| target CO2 | ค่า CO2 เป้าหมาย |
+| keg temperature | อุณหภูมิถังเคก |
+| Fill in the {fields} to see the regulator pressure. | กรอก{fields} เพื่อดูแรงดันที่ต้องตั้ง |
+| No extra pressure needed: at this temperature the beer already holds this much CO2. | ไม่ต้องเพิ่มแรงดัน ที่อุณหภูมินี้เบียร์มี CO2 ถึงระดับนี้อยู่แล้ว |
+| Set the regulator to {bar} bar, or {psi} psi. | ตั้งตัวปรับแรงดันไว้ที่ {bar} บาร์ หรือ {psi} psi |
+| (targetVols.empty) | ใส่ระดับ CO2 ที่ต้องการ เป็นวอลุ่ม |
+| (targetVols.not-number) | CO2 เป้าหมายต้องเป็นตัวเลข |
+| (targetVols.out-of-range) | CO2 เป้าหมายต้องอยู่ระหว่าง {min} ถึง {max} วอลุ่ม ซึ่งเป็นช่วงที่สูตรนี้ใช้ได้ |
+| (tempC.empty) | ใส่อุณหภูมิถังเคก เป็น °C |
+| (tempC.not-number) | อุณหภูมิถังเคกต้องเป็นตัวเลข |
+| (tempC.out-of-range) | อุณหภูมิถังเคกต้องอยู่ระหว่าง {min} ถึง {max} °C |

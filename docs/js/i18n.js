@@ -3,10 +3,11 @@
  *
  * Plain data and two small helpers: no DOM code and no imports. The page's
  * own HTML holds its fixed text (labels, hints, headings); this file holds
- * the text calculator.js and abv-page.js write while the brewer types. The
- * ABV calculator's words are under `abv` (T28); the shared prompts
- * (promptFix, promptCheck, the list words and errorFallback) serve both
- * calculators. The style guides live in styles.js.
+ * the text calculator.js, abv-page.js and keg-page.js write while the brewer
+ * types. The ABV calculator's words are under `abv` (T28), the keg
+ * carbonation calculator's under `keg` (T32); the shared prompts (promptFix,
+ * promptCheck, the list words and errorFallback) serve every calculator. The
+ * style guides live in styles.js.
  *
  * Templates use {name} slots, filled by fill(). Thai sentences don't end
  * with a full stop, so the Thai templates have none.
@@ -73,6 +74,18 @@ export const TEXT = Object.freeze({
       // Not shown: screen readers read it out a moment after typing stops.
       announceResult: '{abv} % ABV, {attenuation} % apparent attenuation.',
       // English error messages come from abv.js as they are.
+      errors: null,
+    }),
+    // The keg carbonation calculator (docs/keg.html, T32). Its style menu
+    // and target hint use the shared words above (styleNames, targetHint,
+    // range, targetOutside, customTargetHint), as the priming calculator does.
+    keg: Object.freeze({
+      fieldNames: Object.freeze({ targetVols: 'target CO2', tempC: 'keg temperature' }),
+      promptFill: 'Fill in the {fields} to see the regulator pressure.',
+      noPressureNeeded: 'No extra pressure needed: at this temperature the beer already holds this much CO2.',
+      // Not shown: screen readers read it out a moment after typing stops.
+      announceResult: 'Set the regulator to {bar} bar, or {psi} psi.',
+      // English error messages come from keg.js as they are.
       errors: null,
     }),
   }),
@@ -172,6 +185,22 @@ export const TEXT = Object.freeze({
         'fgTempC.out-of-range': 'อุณหภูมิตอนวัด FG ต้องอยู่ระหว่าง {min} ถึง {max} °C',
         'calibrationTempC.not-number': 'อุณหภูมิสอบเทียบต้องเป็นตัวเลข',
         'calibrationTempC.out-of-range': 'อุณหภูมิสอบเทียบต้องอยู่ระหว่าง {min} ถึง {max} °C',
+      }),
+    }),
+    keg: Object.freeze({
+      fieldNames: Object.freeze({ targetVols: 'ค่า CO2 เป้าหมาย', tempC: 'อุณหภูมิถังเคก' }),
+      promptFill: 'กรอก{fields} เพื่อดูแรงดันที่ต้องตั้ง',
+      noPressureNeeded: 'ไม่ต้องเพิ่มแรงดัน ที่อุณหภูมินี้เบียร์มี CO2 ถึงระดับนี้อยู่แล้ว',
+      announceResult: 'ตั้งตัวปรับแรงดันไว้ที่ {bar} บาร์ หรือ {psi} psi',
+      // Keyed "<field>.<code>", from KegInputError (keg.js), filled with the
+      // error's values: {min} and {max} for out-of-range.
+      errors: Object.freeze({
+        'targetVols.empty': 'ใส่ระดับ CO2 ที่ต้องการ เป็นวอลุ่ม',
+        'targetVols.not-number': 'CO2 เป้าหมายต้องเป็นตัวเลข',
+        'targetVols.out-of-range': 'CO2 เป้าหมายต้องอยู่ระหว่าง {min} ถึง {max} วอลุ่ม ซึ่งเป็นช่วงที่สูตรนี้ใช้ได้',
+        'tempC.empty': 'ใส่อุณหภูมิถังเคก เป็น °C',
+        'tempC.not-number': 'อุณหภูมิถังเคกต้องเป็นตัวเลข',
+        'tempC.out-of-range': 'อุณหภูมิถังเคกต้องอยู่ระหว่าง {min} ถึง {max} °C',
       }),
     }),
   }),
