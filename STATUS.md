@@ -2,6 +2,7 @@
 
 ## Sun 29 Nov 2026 · Day 9 · afternoon, with Toon
 - **Decided (Toon):** build out the site before go-live with four additions: a fixes library, an ABV calculator, calculator extras (settings link, bottling card, offline) and a dextrose dispenser page. G3 waits on them. They're in `PROJECT.md` under "Added by Toon (Sun 29 Nov 2026)", and the board has T24–T30 plus gates G4 (fixes copy) and G5 (dispenser notes).
+- **Decided later (Toon, after comparing with Brewer's Friend):** four more tools before go-live: keg carbonation, refractometer, unit converter and a printable brew day sheet (T32–T35), with reference formulas in `PROJECT.md`. To make room, the menu becomes Home · Tools · Fixes · ไทย, with a Tools page listing every tool (T31, first in line after T28).
 - **Done:**
   - T24: `FIXES.md`, five short fixes in English: gushing bottles, flat beer after two weeks, fermenting in Bangkok heat, cloudy beer, measuring priming sugar by hand. Failed review once (six wording points, three about safety), fixed, then passed. G4 raised.
   - T26: the ABV maths (`docs/js/abv.js`): ABV, apparent attenuation, hydrometer temperature correction and strict input checks. Tester and security pass.
