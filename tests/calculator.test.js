@@ -2072,3 +2072,165 @@ describe('page wiring: the screen-reader line (stand-in DOM, T22)', () => {
     assert.equal(page.pendingTimers(), 0);
   });
 });
+
+// ==========================================================================
+// T22 tester: the screen-reader line for every checklist case, and the
+// limits as the messages give them. The figures are copied from PROJECT.md,
+// not worked out from priming.js, so a change to the maths shows here too.
+// ==========================================================================
+
+describe('screen-reader line and limits on the page (T22 tester)', () => {
+  // PROJECT.md reference cases, as the page reads them out.
+  const SPOKEN_REFERENCE = {
+    en: [
+      '123.1 grams for the whole batch, 2.03 grams per bottle.',
+      '73.7 grams for the whole batch, 2.43 grams per bottle.',
+      `257.9 grams for the whole batch, 3.70 grams per bottle. ${HIGH_PRESSURE_TEXT}`,
+    ],
+    th: [
+      '123.1 กรัมสำหรับทั้งแบตช์ 2.03 กรัมต่อขวด',
+      '73.7 กรัมสำหรับทั้งแบตช์ 2.43 กรัมต่อขวด',
+      `257.9 กรัมสำหรับทั้งแบตช์ 3.70 กรัมต่อขวด ${TEXT.th.notes.highPressure}`,
+    ],
+  };
+
+  // Each limit as the message gives it, the message, and one above it.
+  const LIMITS = {
+    en: [
+      { field: 'litres', id: 'litres', at: '10000', above: '10001', message: MSG.litresMax },
+      { field: 'customBottleMl', id: 'custom-bottle-ml', at: '20000', above: '20001', message: MSG.bottleMax, custom: true },
+      { field: 'targetVols', id: 'target-vols', at: '10', above: '11', message: MSG.targetMax },
+    ],
+    th: [
+      { field: 'litres', id: 'litres', at: '10000', above: '10001', message: TH_MAX.litres },
+      { field: 'customBottleMl', id: 'custom-bottle-ml', at: '20000', above: '20001', message: TH_MAX.bottle, custom: true },
+      { field: 'targetVols', id: 'target-vols', at: '10', above: '11', message: TH_MAX.target },
+    ],
+  };
+
+  for (const lang of ['en', 'th']) {
+    const name = LANG_NAME[lang];
+    const w = WORDS[lang];
+
+    test(`${name} page: each PROJECT.md reference case typed in reads out its figures (123.1 / 2.03, 73.7 / 2.43, 257.9 / 3.70 g)`, async () => {
+      const page = await openListening(lang);
+      for (const c of REFERENCE_CASES) {
+        page.type('litres', c.litres);
+        page.type('temp-c', c.tempC);
+        page.type('target-vols', c.targetVols);
+        page.pause();
+      }
+      assert.deepEqual(page.lines, SPOKEN_REFERENCE[lang]);
+    });
+
+    test(`${name} page: a target of 0.8 volumes at 20 °C reads out only the no-sugar note`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '20');
+      page.keyByKey('target-vols', '0.8');
+      page.pause();
+      assert.ok(page.shown('note-no-sugar'));
+      assert.equal(page.text('batch-grams'), '0.0');
+      assert.deepEqual(page.lines, [w.noSugar]);
+    });
+
+    test(`${name} page: switching to table sugar reads out the table-sugar figures (117.5 / 1.94 g for 20 L, 20 °C, 2.4 vols)`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '20');
+      page.type('temp-c', '20');
+      page.pickSugar('table');
+      page.pause();
+      assert.deepEqual(page.lines, [figuresLine(lang, { ...BASE, sugar: 'table' })]);
+      assert.match(page.lines[0], /^117\.5 .* 1\.94 /);
+    });
+
+    test(`${name} page: each bad input is read out word for word after the pause (0 litres, negative, outside 0-40 °C, empty)`, async () => {
+      const th = TEXT.th.errors;
+      const cases = lang === 'en'
+        ? [['litres', '0', MSG.litresPositive], ['litres', '-5', MSG.litresPositive], ['target-vols', '-2', MSG.targetPositive],
+          ['temp-c', '-1', MSG.tempRange], ['temp-c', '41', MSG.tempRange], ['litres', '', MSG.litresEnter],
+          ['temp-c', '', MSG.tempEnter], ['target-vols', '', MSG.targetEnter]]
+        : [['litres', '0', th['litres.not-positive']], ['litres', '-5', th['litres.not-positive']], ['target-vols', '-2', th['targetVols.not-positive']],
+          ['temp-c', '-1', w.tempRange], ['temp-c', '41', w.tempRange], ['litres', '', th['litres.empty']],
+          ['temp-c', '', th['tempC.empty']], ['target-vols', '', th['targetVols.empty']]];
+      for (const [id, value, message] of cases) {
+        const page = await openListening(lang);
+        page.type('litres', '20');
+        page.type('temp-c', '20');
+        page.type('target-vols', '2.4');
+        page.pause();
+        page.type(id, value);
+        page.leave(id);
+        page.pause();
+        assert.equal(page.spoken(), message, `${id} = "${value}"`);
+        assert.equal(page.shown('result-values'), false, `${id} = "${value}": no figures`);
+      }
+    });
+
+    test(`${name} page: one above each limit (10001 litres, 20001 ml, 11 volumes) shows and reads out the message with the limit in plain digits`, async () => {
+      for (const c of LIMITS[lang]) {
+        const page = await openListening(lang);
+        page.type('litres', '100');
+        page.type('temp-c', '20');
+        if (c.custom) page.pick('bottle-size', CUSTOM_BOTTLE);
+        page.type(c.id, c.above);
+        assert.equal(page.text(`${c.id}-error`), c.message, c.id);
+        assert.ok(page.shown(`${c.id}-error`), `${c.id}: message shown`);
+        assert.equal(page.shown('result-values'), false, `${c.id}: no figures`);
+        page.pause();
+        assert.equal(page.spoken(), c.message, `${c.id}: read out`);
+        assert.ok(c.message.includes(` ${c.at} `), `"${c.message}" gives ${c.at}`);
+      }
+    });
+
+    test(`${name} page: typing the limit a message gives (10000 litres, 20000 ml, 10 volumes) clears the message and reads out figures`, async () => {
+      for (const c of LIMITS[lang]) {
+        const page = await openListening(lang);
+        page.type('litres', '100');
+        page.type('temp-c', '20');
+        if (c.custom) page.pick('bottle-size', CUSTOM_BOTTLE);
+        page.type(c.id, c.above);
+        page.pause();
+        page.type(c.id, c.at);
+        assert.equal(page.shown(`${c.id}-error`), false, `${c.id} = ${c.at}: no message`);
+        assert.ok(page.shown('result-values'), `${c.id} = ${c.at}: figures`);
+        page.pause();
+        assert.match(page.spoken(), /^\d+\.\d /, `${c.id} = ${c.at}: figures read out`);
+      }
+    });
+
+    test(`${name}: one above each limit gives the same message as just over it, in computeView`, () => {
+      for (const c of LIMITS[lang]) {
+        const extra = c.custom ? { bottleSize: CUSTOM_BOTTLE } : {};
+        const v = computeView({ ...BASE, litres: '100', ...extra, [c.field]: c.above }, { lang });
+        assert.deepEqual(v.errors, { [c.field]: c.message }, `${c.field} = ${c.above}`);
+        assert.equal(v.hasResult, false);
+      }
+    });
+
+    test(`${name}: no message shown or read out writes a number with a thousands comma, for 3,000 random field sets`, () => {
+      let seed = 20261129;
+      const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+      const pick = (list) => list[Math.floor(rnd() * list.length)];
+      const num = () => {
+        const r = rnd();
+        if (r < 0.25) return pick(['', '0', '-1', 'x', '10000', '10001', '20000', '20001', '10', '11', '1e5', '1e308', '-1e6', '40.5']);
+        if (r < 0.6) return String(Math.round(rnd() * 10 ** Math.floor(rnd() * 9)) * (rnd() < 0.2 ? -1 : 1));
+        return (rnd() * 10 ** Math.floor(rnd() * 7)).toFixed(Math.floor(rnd() * 3));
+      };
+      const wrong = [];
+      let before = null;
+      for (let i = 0; i < 3000; i += 1) {
+        const raw = {
+          litres: num(), bottleSize: pick([...PAGE_BOTTLE_SIZES, CUSTOM_BOTTLE]), customBottleMl: num(),
+          style: pick(['american-ale-ipa', 'wheat', 'custom']), targetVols: num(), tempC: pick([num(), '20']), sugar: pick(['dextrose', 'table']),
+        };
+        const v = computeView(raw, { lang });
+        const said = [announcement(v, null, lang), announcement(v, before, lang), v.prompt, ...Object.values(v.errors)];
+        for (const s of said) if (/\d,\d/.test(s)) wrong.push(`${JSON.stringify(raw)}: ${s}`);
+        before = v;
+      }
+      assert.deepEqual(wrong.slice(0, 5), []);
+    });
+  }
+});

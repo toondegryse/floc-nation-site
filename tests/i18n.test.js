@@ -378,3 +378,48 @@ describe('THAI.md lists every Thai string (T15)', () => {
     }
   });
 });
+
+// ==========================================================================
+// T22 tester: each Thai string sits next to its own English one in THAI.md,
+// not just somewhere in the file. Error rows give the field and problem,
+// e.g. (litres.over-limit), and the catch-all reads (any other input
+// problem), as THAI.md's notes say. English style names are STYLE_PRESETS'.
+// ==========================================================================
+
+describe('THAI.md pairs each Thai string in i18n.js with its English one (T22 tester)', () => {
+  const I18N_HEADING = '## Text the calculator writes while you type (`docs/js/i18n.js`)';
+  const i18nTable = () => {
+    const from = THAI_MD.indexOf(I18N_HEADING);
+    assert.ok(from >= 0, `THAI.md has "${I18N_HEADING}"`);
+    const next = THAI_MD.indexOf('\n## ', from + 1);
+    return THAI_MD.slice(from, next < 0 ? undefined : next).split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| English |'));
+  };
+  /** The English THAI.md lists next to a Thai string at this path in TEXT.th. */
+  const englishFor = (keys) => {
+    if (keys[0] === 'errors') return `(${keys[1]})`;
+    if (keys[0] === 'errorFallback') return '(any other input problem)';
+    if (keys[0] === 'styleNames') return STYLE_PRESETS.find((p) => p.id === keys[1])?.name;
+    return keys.reduce((o, k) => o?.[k], TEXT.en);
+  };
+
+  test('every Thai string in i18n.js has its English partner on the same row of THAI.md\'s i18n.js table', () => {
+    const rows = new Set(i18nTable());
+    const missing = [];
+    for (const { path, keys, value } of strings(TEXT.th)) {
+      const en = englishFor(keys);
+      assert.equal(typeof en, 'string', `${path}: no English partner in i18n.js`);
+      if (!rows.has(`| ${en} | ${value} |`)) missing.push(`${path}: | ${en} | ${value} |`);
+    }
+    assert.deepEqual(missing, []);
+  });
+
+  test('the screen-reader line (announceResult) is in THAI.md next to its English one', () => {
+    assert.ok(i18nTable().includes(`| ${TEXT.en.announceResult} | ${TEXT.th.announceResult} |`));
+  });
+
+  test('every row of THAI.md\'s i18n.js table is still a Thai string in i18n.js', () => {
+    const thai = new Set(strings(TEXT.th).map((s) => s.value));
+    const stale = i18nTable().filter((row) => !thai.has(row.slice(2, -2).split(' | ').slice(1).join(' | ')));
+    assert.deepEqual(stale, []);
+  });
+});
