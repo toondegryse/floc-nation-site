@@ -2,7 +2,7 @@
 
 *English draft (T24), for you to sign off at gate G4, the same way as the home page copy. It is in page order: the library's index page first, then the five fixes, one page each. The Thai version follows after G4 and goes through the Thai check. Lines in italics are notes, not page text. The questions for you are at the end.*
 
-*How the file is laid out, for the builder and the tests. It follows `COPY.md`. Each "## N." section is one page. The labelled italic lines hold page text: `*Page heading:* **X**` is the page's main heading, `*Summary:* **X**` is the line under the fix's title in the library index, `*Section heading:* **X**` is a heading inside a fix, and `*Link text: "X" (page)*` is a link to that page. Lines that start with `- ` are list items on the page. Other lines are paragraphs. Bold marks are not page text.*
+*How the file is laid out, for the builder and the tests. It follows `COPY.md`. Each "## N." section is one page. The labelled italic lines hold page text: `*Page heading:* **X**` is the page's main heading, `*Summary:* **X**` is the line under the fix's title in the library index, `*Section heading:* **X**` is a heading inside a fix, and `*Link text: "X" (page).*` is a link to that page. Lines that start with `- ` are list items on the page. Other lines are paragraphs. Bold marks are not page text.*
 
 ## 1. Library index
 
@@ -18,7 +18,7 @@ Common home-brewing problems, why they happen and how to fix them. If yours isn'
 
 *Summary:* **Why beer foams out of the bottle as soon as you open it, and how to stop it.**
 
-You open a bottle and foam rushes out of the neck. Sometimes half the beer ends up in the sink.
+You open a bottle and foam rushes out of the neck.
 
 *Section heading:* **Why it happens**
 
@@ -31,11 +31,11 @@ You open a bottle and foam rushes out of the neck. Sometimes half the beer ends 
 
 Over-carbonated glass bottles can burst. Keep them in a closed box or crate, and wear safety glasses when you handle them.
 
-Chill all the bottles, and open them over the sink. Cold beer foams less, and the yeast slows down. If the whole batch gushes, lift each cold bottle's cap until the gas hisses out. Then fit a new cap.
+Chill all the bottles, and open them over the sink. Cold beer foams less, and the yeast slows down. If the whole batch gushes, lift each cold bottle's cap until the gas hisses out. Then fit a new cap. Keep them cold after that, or the pressure builds again.
 
 *Section heading:* **Next time**
 
-- Bottle only when fermentation has finished: the hydrometer reading stays the same two or three days apart.
+- Bottle only when fermentation has finished: two hydrometer readings, two or three days apart, match.
 - Measure the beer you're bottling, not the recipe volume. Weigh the sugar.
 - Mix the sugar into the whole batch.
 - Clean and sanitise everything the beer touches.
@@ -60,7 +60,7 @@ After two weeks, a bottle opens with no hiss. The beer has little or no head and
 *Section heading:* **Why it happens**
 
 - The bottles were kept cold. Yeast barely works in the fridge.
-- It needs more time. Strong beers, and beers kept cold for weeks before bottling, often take longer.
+- Not enough time, or not enough yeast. Strong beers, and beers kept cold for weeks before bottling, have less live yeast left and take longer.
 - Too little priming sugar. A common slip: entering the temperature at bottling, after the beer was chilled, not the warmest it got after fermentation. Chilling doesn't put back the CO2 the beer lost while it was warm. So the sugar figure comes out too low.
 - A cap isn't sealing, so the gas leaks out.
 
@@ -76,6 +76,8 @@ If only a few bottles are flat, look at their caps.
 - Mix the sugar into the whole batch, so every bottle gets the same.
 - Check each cap after you crimp it. If it turns, crimp it again. Twist-off bottles don't seal well with crown caps.
 - For a strong beer, or one kept cold for weeks, some brewers add a little fresh yeast at bottling.
+
+The priming calculator works out how much sugar the beer needs.
 
 *Link text: "Open the priming calculator" (calculator.html).*
 
@@ -102,9 +104,9 @@ Once these flavours are in the beer, they're hard to shift. Some fruitiness fade
 - Measure the beer, not the room. A stick-on thermometer strip on the fermenter is enough.
 - Keep it coolest in the first few days, when the yeast makes most of its flavour.
 - Stand the fermenter in a tub of water, with frozen plastic bottles of water in it. Swap them morning and night.
-- Or use a yeast that copes with heat. Kveik, a family of Norwegian farmhouse yeasts, has many strains that work well at 30 °C and above. Saison yeast likes it warm too, and its fruity, peppery flavour is part of the style.
+- Or use a yeast that copes with heat. Kveik, a family of Norwegian farmhouse yeasts, has many strains that work well at 30 °C and above. Saison yeast likes heat too. Its fruity, peppery flavour suits the style, but many strains keep fermenting for weeks. Wait for steady hydrometer readings before bottling.
 
-Warm beer holds less CO2, so it needs more priming sugar. Enter the warmest temperature it reached in the priming calculator.
+Warm beer holds less CO2, so it needs more priming sugar. Give the priming calculator the warmest temperature after fermentation.
 
 *Link text: "Open the priming calculator" (calculator.html).*
 
@@ -112,7 +114,7 @@ Warm beer holds less CO2, so it needs more priming sugar. Enter the warmest temp
 
 *Page heading:* **Cloudy beer**
 
-*Summary:* **Why beer that should be clear comes out hazy, and how yeast clears it.**
+*Summary:* **Why beer that should be clear comes out hazy, and how to clear it.**
 
 A pale ale or lager that should be clear looks hazy. Or it's clear at room temperature and turns cloudy in the fridge.
 
@@ -126,13 +128,15 @@ A pale ale or lager that should be clear looks hazy. Or it's clear at room tempe
 
 Stand the bottles upright in the fridge for a few days, so the yeast settles. Pour slowly, in one go, and leave the last centimetre in the bottle.
 
+Chill haze often drops out after a few weeks in the fridge.
+
 *Section heading:* **Next time**
 
 - For clear beer, pick a yeast that flocculates well. Yeast makers rate it as low, medium or high.
 - Add Irish moss, a seaweed fining, near the end of the boil, then cool the wort fast. Both help proteins drop out.
 - If the fermenter fits in the fridge, chill it for a day or two before bottling. This cold crash drops most of the yeast, and leaves enough to carbonate the bottles.
 
-After a cold crash, give the priming calculator the warmest temperature the beer reached, not the cold one.
+After a cold crash, give the priming calculator the warmest temperature after fermentation, not the cold one.
 
 *Link text: "Open the priming calculator" (calculator.html).*
 
@@ -148,7 +152,7 @@ Priming bottle by bottle means a small dose in each one. For a pale ale, that's 
 
 - Kitchen scales often weigh in whole grams. At 2 g, one gram either way is half the dose.
 - Spoons measure volume, not weight. How much sugar fits on a spoon depends on the sugar and how it's packed.
-- Sixty bottles, one dose at a time. It's easy to lose count, miss a bottle or dose one twice. A missed bottle stays flat. A double dose can gush.
+- Sixty bottles, one dose at a time. It's easy to lose count, miss a bottle or dose one twice. A missed bottle stays flat. A double dose can gush, or burst the bottle.
 
 *Section heading:* **How to fix it**
 
