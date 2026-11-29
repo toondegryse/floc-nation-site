@@ -59,6 +59,7 @@ These ship before go-live: G3 waits on them.
 - ABV % = `(OG − FG) × 131.25` (the standard formula most homebrew calculators show by default)
 - Apparent attenuation % = `(OG − FG) ÷ (OG − 1) × 100`
 - Temperature correction (optional; the hydrometer is calibrated at 20 °C unless the brewer changes it). Temperatures in °F: `corrected = reading × k(sample) ÷ k(calibration)`, where `k(F) = 1.00130346 − 0.000134722124·F + 0.00000204052596·F² − 0.00000000232820948·F³`
+- Each reading has its own sample temperature, because OG is read on brew day and FG weeks later. The page asks for both; each one is optional.
 - Readings are specific gravity, written like 1.050. A final gravity above the starting gravity is a clear inline error. Equal readings give 0 %.
 
 Reference cases (the tester checks ABV to ±0.05, attenuation to ±0.1 and corrected gravity to ±0.0005):
@@ -70,6 +71,7 @@ Reference cases (the tester checks ABV to ±0.05, attenuation to ±0.1 and corre
 | 1.080 | 1.016 | 20 °C | 20 °C | 1.0800 / 1.0160 | 8.40 | 80.0 |
 | 1.050 | 1.010 | 30 °C | 20 °C | 1.0526 / 1.0125 | 5.26 | 76.2 |
 | 1.060 | 1.012 | 15.6 °C | 20 °C | 1.0592 / 1.0112 | 6.30 | 81.1 |
+| 1.050 | 1.010 | OG at 30 °C, FG at 20 °C | 20 °C | 1.0526 / 1.0100 | 5.59 | 81.0 |
 
 ## Out of scope for v1
 
