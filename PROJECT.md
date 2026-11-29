@@ -85,7 +85,8 @@ After comparing the site with the tools on Brewer's Friend, Toon picked four mor
 ### Keg carbonation reference
 
 - Pressure (psi, gauge) = `−16.6999 − 0.0101059·T + 0.00116512·T² + 0.173354·T·V + 4.24267·V − 0.0684226·V²`, with T in °F and V in volumes of CO2. bar = psi × 0.0689476.
-- If the result is 0 or less, the beer already holds that much CO2 at that temperature: say so plainly, no pressure figure.
+- If the result is 0 or less, beer this cold takes up at least the target with the gauge at 0. Say so plainly, with no pressure figure: set the regulator as low as it goes, and the beer ends a little above the target. (It does not mean the beer already holds that CO2: it still needs gas connected.)
+- Warm kegs need high pressure (30 °C at 3.5 volumes is about 3.9 bar). Above about 2 bar, add a plain note to check that the keg, regulator and fittings are rated for it, and that a colder keg needs far less pressure.
 
 | Keg °C | Volumes | psi | bar |
 |---|---|---|---|
