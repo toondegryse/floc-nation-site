@@ -1,5 +1,25 @@
 # Status
 
+## Sun 29 Nov 2026 · Day 9 · afternoon, with Toon
+- **Decided (Toon):** build out the site before go-live with four additions: a fixes library, an ABV calculator, calculator extras (settings link, bottling card, offline) and a dextrose dispenser page. G3 waits on them. They're in `PROJECT.md` under "Added by Toon (Sun 29 Nov 2026)", and the board has T24–T30 plus gates G4 (fixes copy) and G5 (dispenser notes).
+- **Done:**
+  - T24: `FIXES.md`, five short fixes in English: gushing bottles, flat beer after two weeks, fermenting in Bangkok heat, cloudy beer, measuring priming sugar by hand. Failed review once (six wording points, three about safety), fixed, then passed. G4 raised.
+  - T26: the ABV maths (`docs/js/abv.js`): ABV, apparent attenuation, hydrometer temperature correction and strict input checks. Tester and security pass.
+  - T27: the priming calculator keeps its settings in the address after #, so a calculation can be bookmarked or shared (nothing stored or sent). Copy link and Print bottling card buttons; the print view is one clean page with the badge. Failed review once (a footer line printed pale on the home page), fixed, then passed. Security pass.
+  - T10's card is corrected: the favicon comes from the badge, not the retired cap, and a branded "page not found" page is added.
+  - Tests: 1514, 0 fail, 2 todo.
+- **Doing:** T28, the ABV page in English and Thai with the new menu (Home · Priming · ABV · ไทย), is built and waits for review in the next run. This session used its 12 worker tasks.
+- **Needs you:**
+  - G4: read `FIXES.md` and tick, or comment `no:`. It also asks about one new home page line, the menu labels and the saison advice.
+  - G5: dispenser notes and photos (five questions on the card).
+  - Still open from this morning: tick the preview-link card if the site loads, G2 on your phone, the Thai check, the font files and the domain.
+- **Try it:** after the next push reaches Pages, https://toondegryse.github.io/floc-nation-site/calculator.html#l=20&t=20&s=american&v=2.4&b=330&sugar=dextrose opens with 123.1 g and 2.03 g filled in; tap Print bottling card. The ABV page (`abv.html`) is up too but not reviewed yet.
+- **Risks:**
+  - More Thai for the native speaker: T27 and T28 added sections to `THAI.md`, with more to come from the fixes and dispenser pages.
+  - With five menu links (after T25), the Thai header wraps to three rows at 320 px. It fits, but the next ticket should look at it.
+  - The preview link still hasn't been opened from here.
+  - Three testers were cut off by the usage limit mid-review and resumed after it reset; two of their worktrees were lost, and their checks were rebuilt and merged.
+
 ## Sun 29 Nov 2026 · Day 9
 - **Done:**
   - T22: the venture titles have no full stops. The weight test is on: ExtraBold only for headlines, the result figures and the footer tagline. A screen reader no longer re-reads the whole results area on every key. It hears one short line about a second after typing stops, saying only what changed. The limit messages say 10000, 20000 and 10, the way the fields take them. Tester and security pass.
