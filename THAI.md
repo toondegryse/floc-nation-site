@@ -439,3 +439,11 @@ The refractometer calculator (`docs/th/refractometer.html`) and one new line on 
 | (finalBrix.fg-above-og) | ค่าที่วัดได้ทั้งสองค่าให้ค่า FG สูงกว่าค่า OG ลองตรวจค่าบริกซ์ทั้งสองอีกครั้ง |
 | (correctionFactor.not-number) | ค่าปรับแก้เวิร์ตต้องเป็นตัวเลข เช่น 1.04 |
 | (correctionFactor.out-of-range) | ค่าปรับแก้เวิร์ตต้องอยู่ระหว่าง {min} ถึง {max} |
+
+## Added Mon 30 Nov (T36)
+
+No new Thai. With a final reading, the refractometer page (`docs/th/refractometer.html`) now shows the ABV page's two attenuation notes, word for word, when the attenuation shown is below 50 % or above 100 %. They are the "Attenuation is below {percent} %" and "Attenuation is above {percent} %" rows in the T28 table for `docs/js/i18n.js` above, so they aren't listed again.
+
+**Worth a second look:**
+- The notes now also follow Brix readings. Does ลองตรวจค่าที่วัดอีกครั้ง read as well for a refractometer reading as for a hydrometer reading?
+- On the refractometer page the screen reader reads a note once, when it first shows, after the four figures, e.g. "ค่า OG 1.0485 ค่า FG 0.9805 แอลกอฮอล์ 8.92 % ค่าการย่อยน้ำตาล 140.3 % ค่าการย่อยน้ำตาลเกิน 100 % …". Does it sound natural read aloud?

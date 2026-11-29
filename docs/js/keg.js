@@ -125,9 +125,12 @@ export function regulatorPsi(targetVols, tempC) {
  *   noPressureNeeded: boolean
  * }} tempF is the keg temperature in °F, the figure the formula uses.
  *    psi and bar are the regulator setting, both more than 0, or both null
- *    when noPressureNeeded is true: the formula gives 0 psi or less, so the
- *    beer already holds that much CO2 at that temperature. Never negative,
- *    never -0, never Infinity or NaN.
+ *    when noPressureNeeded is true: the formula gives 0 psi or less, so beer
+ *    this cold takes up at least the target with the gauge at 0. Set the
+ *    regulator as low as it goes and the beer ends a little above the
+ *    target. It does not mean the beer already holds that CO2: it still
+ *    needs gas connected (PROJECT.md, "Keg carbonation reference"). Never
+ *    negative, never -0, never Infinity or NaN.
  */
 export function calculateKeg(inputs) {
   const { targetVols, tempC } = readInputs(inputs);
