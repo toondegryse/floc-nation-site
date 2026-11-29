@@ -590,7 +590,8 @@ const THAI_CHAR = /[\u0E00-\u0E7F]/;
 // Words that stay as they are on a Thai page.
 // ABV is the header link to the ABV calculator (T28): Thai homebrewers write it in Latin letters too.
 // psi is the unit on the keg calculator's second figure (T32), as pressure gauges print it.
-const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C', 'ABV', 'psi']);
+// °Bx is the unit after the refractometer calculator's Brix fields (T33), as refractometers print it.
+const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C', 'ABV', 'psi', '°Bx']);
 
 for (const page of pages.filter((p) => p.startsWith('th/'))) {
   const html = read(join(DOCS, page));

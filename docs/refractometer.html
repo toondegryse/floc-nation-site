@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Google Fonts entries in style-src and font-src are for the preview only. Remove them once Manrope and Noto Sans Thai are self-hosted (before gate G3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Refractometer calculator · Floc Nation</title>
+<meta name="description" content="Turn refractometer Brix readings into gravity, and correct the final reading for alcohol to work out the ABV.">
+<meta name="theme-color" content="#FDFDFD">
+<link rel="alternate" hreflang="en" href="refractometer.html">
+<link rel="alternate" hreflang="th" href="th/refractometer.html">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/refractometer-page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="./" aria-label="Floc Nation, home">
+      <img src="assets/floc-nation-badge.svg" alt="Floc Nation" width="173" height="123">
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="calculator.html">Priming</a></li>
+        <li><a href="abv.html">ABV</a></li>
+        <li class="site-nav__lang"><a href="th/refractometer.html" hreflang="th" lang="th">ไทย</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <div class="container">
+    <h1>Refractometer calculator</h1>
+    <p class="lead">Gravity from your refractometer's Brix readings, and the ABV once the beer has fermented.</p>
+    <p>A refractometer needs only a few drops, so a reading takes seconds. Before fermentation the Brix converts straight to a gravity. After fermentation the alcohol throws the reading off, so the final reading needs a correction, worked out from both readings.</p>
+    <p class="no-print">Using a hydrometer? The <a href="abv.html">ABV calculator</a> takes gravity readings.</p>
+    <noscript><p class="note note--warning">The calculator needs JavaScript. Turn it on to see the results.</p></noscript>
+
+    <div class="grid">
+      <section class="card card--accent" aria-labelledby="readings-heading">
+        <h2 class="card__title" id="readings-heading">Your readings</h2>
+
+        <div class="field">
+          <label for="original-brix">Original Brix</label>
+          <p class="hint" id="original-brix-hint">Read it on brew day, once the wort is cooled and mixed, before the yeast goes in.</p>
+          <div class="input-unit">
+            <input type="text" id="original-brix" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="original-brix-hint">
+            <span class="input-unit__unit" aria-hidden="true">°Bx</span>
+          </div>
+          <p class="field-error" id="original-brix-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="final-brix">Final Brix</label>
+          <p class="hint" id="final-brix-hint">Optional. Leave it blank until the beer has fermented: with equal readings the formula shows a small ABV that isn't there.</p>
+          <div class="input-unit">
+            <input type="text" id="final-brix" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="final-brix-hint">
+            <span class="input-unit__unit" aria-hidden="true">°Bx</span>
+          </div>
+          <p class="field-error" id="final-brix-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="correction-factor">Wort correction factor</label>
+          <p class="hint" id="correction-factor-hint">Usually between 1.02 and 1.06. 1.04 is a common starting point.</p>
+          <input type="text" id="correction-factor" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="correction-factor-hint">
+          <p class="field-error" id="correction-factor-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="stack" aria-labelledby="result-heading">
+        <h2 class="card__title" id="result-heading">Your beer</h2>
+        <div id="result">
+          <p class="note" id="result-prompt" hidden></p>
+          <div class="card card--dark" id="result-values" hidden>
+            <p class="result" id="result-og">
+              <span class="result__label" id="og-label">Starting gravity (OG)</span>
+              <span class="result__value" id="og-value"></span>
+            </p>
+            <p class="result" id="result-fg" hidden>
+              <span class="result__label" id="fg-label">Final gravity (FG)</span>
+              <span class="result__value" id="fg-value"></span>
+            </p>
+            <p class="result" id="result-abv" hidden>
+              <span class="result__label" id="abv-label">Alcohol by volume (ABV)</span>
+              <span class="result__value"><span id="abv-percent"></span><span class="result__unit" aria-hidden="true">%</span><span class="visually-hidden"> percent</span></span>
+            </p>
+            <p class="result" id="result-attenuation" hidden>
+              <span class="result__label" id="attenuation-label">Apparent attenuation</span>
+              <span class="result__value"><span id="attenuation-percent"></span><span class="result__unit" aria-hidden="true">%</span><span class="visually-hidden"> percent</span></span>
+            </p>
+          </div>
+        </div>
+        <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
+        <p class="small muted">The final reading is corrected for alcohol from both readings, with the formula most refractometer calculators use. ABV is (OG − FG) × 131.25, as on the ABV calculator.</p>
+        <p class="small muted">Wort isn't plain sugar water, so a refractometer reads it a little high. The correction factor makes up the difference: each Brix reading is divided by it.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__tagline">Brewed and built in Bangkok</p>
+    <p class="site-footer__label" id="social-label">Find us as flocnationbrew on</p>
+    <nav aria-labelledby="social-label">
+      <ul class="social-links">
+        <li><a href="https://www.instagram.com/flocnationbrew/">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@flocnationbrew">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@flocnationbrew">TikTok</a></li>
+        <li><a href="https://www.facebook.com/flocnationbrew">Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
