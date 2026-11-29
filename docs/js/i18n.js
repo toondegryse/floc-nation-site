@@ -51,16 +51,9 @@ export const TEXT = Object.freeze({
     customBottleOption: 'Custom size',
     // English style names come from STYLE_PRESETS in priming.js.
     styleNames: null,
-    // English error messages come from priming.js as they are, apart from
-    // the upper limits. priming.js writes those with a comma (10,000), which
-    // the field doesn't take, so the page writes the figure the way the field
-    // takes it (10000). Keys and {max} as in the Thai errors below.
-    errors: Object.freeze({
-      'litres.over-limit': 'Beer volume must be {max} litres or less.',
-      'targetVols.over-limit': 'Target CO2 must be {max} volumes or less.',
-      'bottleMl.over-limit': 'Bottle size must be {max} ml or less.',
-    }),
-    // Any other error: the priming.js message.
+    // English error messages come from priming.js as they are. Its limits
+    // are written the way the field takes them: 10000, not 10,000.
+    errors: null,
     errorFallback: null,
   }),
 

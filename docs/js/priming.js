@@ -288,18 +288,17 @@ function readPositive(value, field) {
   return checkMax(n, field);
 }
 
-/** n as it is, or an 'over-limit' error when it is more than the input's max. */
+/**
+ * n as it is, or an 'over-limit' error when it is more than the input's max.
+ * The message gives the max in plain digits (10000, not 10,000), the way the
+ * page's number fields take it, so a brewer can type the figure it gives.
+ */
 function checkMax(n, field) {
   const { name, unit, max } = INPUTS[field];
   if (n > max) {
-    throw new PrimingInputError(`${name} must be ${groupThousands(max)} ${unit} or less.`, field, 'over-limit');
+    throw new PrimingInputError(`${name} must be ${max} ${unit} or less.`, field, 'over-limit');
   }
   return n;
-}
-
-/** A whole number with a comma between each group of three digits: 10000 → '10,000'. */
-function groupThousands(n) {
-  return String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 }
 
 function readTempC(value) {

@@ -10,7 +10,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { LANGS, TEXT, fill, langOf, textFor } from '../docs/js/i18n.js';
 import { STYLE_GUIDES, STYLE_GUIDES_TH, guideForStyle } from '../docs/js/styles.js';
 import { computeView, errorMessage, styleGuideView, styleName } from '../docs/js/calculator.js';
-import { ERROR_CODES, PrimingInputError, STYLE_PRESETS } from '../docs/js/priming.js';
+import { ERROR_CODES, PrimingInputError, STYLE_PRESETS, calculatePriming } from '../docs/js/priming.js';
 
 const THAI = /[฀-๿]/;
 const THAI_MD = readFileSync(new URL('../THAI.md', import.meta.url), 'utf8');
@@ -238,23 +238,39 @@ describe('every input error has its own Thai message (T15)', () => {
     }
   });
 
-  test('the English over-limit messages come from i18n.js with {max} filled in, with no comma (T22)', () => {
+  // T22 put the English limit messages in i18n.js, since priming.js wrote
+  // its limits with a comma. T23 moved the plain digits into priming.js,
+  // so the English page takes the module's message again.
+  test('the English over-limit messages are priming.js\'s own, with no comma (T22, T23)', () => {
     const cases = [
-      ['litres', 'Beer volume must be 10000 litres or less.'],
-      ['bottleMl', 'Bottle size must be 20000 ml or less.'],
-      ['targetVols', 'Target CO2 must be 10 volumes or less.'],
+      ['litres', { ...GOOD, litres: '10001' }, 'Beer volume must be 10000 litres or less.'],
+      ['bottleMl', { ...GOOD, litres: '100', bottleMl: '20001' }, 'Bottle size must be 20000 ml or less.'],
+      ['targetVols', { ...GOOD, targetVols: '11' }, 'Target CO2 must be 10 volumes or less.'],
     ];
-    for (const [field, message] of cases) {
-      assert.match(TEXT.en.errors[`${field}.over-limit`], /\{max\}/, field);
-      // The module's own message (with its comma) is not what the page shows.
-      assert.equal(errorMessage(new PrimingInputError('from priming.js', field, 'over-limit')), message);
-      assert.equal(errorMessage(new PrimingInputError('from priming.js', field, 'over-limit'), 'en'), message);
+    for (const [field, inputs, message] of cases) {
+      let err = null;
+      try {
+        calculatePriming(inputs);
+      } catch (e) {
+        err = e;
+      }
+      assert.ok(err instanceof PrimingInputError, field);
+      assert.equal(err.code, 'over-limit', field);
+      assert.equal(err.message, message, 'the module\'s message');
+      assert.doesNotMatch(err.message, /\d,\d/, field);
+      // The page shows the module's message as it is.
+      assert.equal(errorMessage(err), message);
+      assert.equal(errorMessage(err, 'en'), message);
+      assert.equal(errorMessage(new PrimingInputError('from priming.js', field, 'over-limit'), 'en'), 'from priming.js');
     }
   });
 
-  test('English has its own words for the upper limits only; every other error keeps the module message (T22)', () => {
-    assert.deepEqual(Object.keys(TEXT.en.errors).sort(), ['bottleMl.over-limit', 'litres.over-limit', 'targetVols.over-limit']);
-    for (const [field, code] of [['litres', 'empty'], ['tempC', 'out-of-range'], ['bottleMl', 'too-big'], ['batchGrams', 'over-limit']]) {
+  test('English has no error words of its own; every error keeps the module message (T22, T23)', () => {
+    assert.equal(TEXT.en.errors, null);
+    for (const [field, code] of [
+      ['litres', 'empty'], ['tempC', 'out-of-range'], ['bottleMl', 'too-big'],
+      ['litres', 'over-limit'], ['targetVols', 'over-limit'], ['bottleMl', 'over-limit'], ['batchGrams', 'over-limit'],
+    ]) {
       assert.equal(errorMessage(new PrimingInputError('module words', field, code), 'en'), 'module words', `${field}.${code}`);
     }
   });

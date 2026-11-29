@@ -163,11 +163,10 @@ export function styleGuideView(styleId, lang = 'en') {
  *
  * @param {PrimingInputError} err From priming.js.
  * @param {'en'|'th'} [lang='en']
- * @returns {string} The message for the error's field and code from
- *   i18n.js, with the field's limits filled in. English has its own
- *   messages for the upper limits only, and keeps the module's message for
- *   everything else. Thai has a message for every error a field can get,
- *   and a catch-all for the rest.
+ * @returns {string} English: the module's own message (i18n.js has no
+ *   English error words). Thai: the message for the error's field and code
+ *   from i18n.js, with the field's limits filled in, and a catch-all for any
+ *   other error.
  */
 export function errorMessage(err, lang = 'en') {
   const t = textFor(lang);

@@ -72,7 +72,7 @@ const MSG = {
   bottleTooBig: "Bottle size can't be bigger than the whole batch.",
   sugar: 'Sugar type must be dextrose or table sugar.',
   // Upper limits (T21). The figures are written the way the fields take
-  // them, with no comma (T22).
+  // them, with no comma (T22). These are priming.js's own words (T23).
   litresMax: 'Beer volume must be 10000 litres or less.',
   bottleMax: 'Bottle size must be 20000 ml or less.',
   targetMax: 'Target CO2 must be 10 volumes or less.',

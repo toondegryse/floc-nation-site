@@ -1089,12 +1089,14 @@ function assertOverLimit(fn, field, message) {
   });
 }
 
+// The limits are written in plain digits, the way the fields take them:
+// 10000, not 10,000 (T23).
 const OVER = {
-  litres: 'Beer volume must be 10,000 litres or less.',
-  bottleMl: 'Bottle size must be 20,000 ml or less.',
+  litres: 'Beer volume must be 10000 litres or less.',
+  bottleMl: 'Bottle size must be 20000 ml or less.',
   targetVols: 'Target CO2 must be 10 volumes or less.',
   bottleLitres: 'Bottle size must be 20 litres or less.',
-  batchGrams: 'Batch sugar must be 400,000 g or less.',
+  batchGrams: 'Batch sugar must be 400000 g or less.',
 };
 
 describe('upper limits (T21)', () => {
@@ -1229,6 +1231,35 @@ describe('upper limits typed in other forms (T21, tester)', () => {
       }
     }
   });
+});
+
+describe('limit messages write the limit in plain digits (T23)', () => {
+  // Each over-limit case, the limit as an exported figure, and a call that
+  // takes the limit itself as text, the way a field would pass it.
+  const CASES = [
+    { field: 'litres', max: MAX_LITRES, over: () => calc({ litres: '10001' }), at: (t) => calc({ litres: t }) },
+    { field: 'bottleMl', max: MAX_BOTTLE_ML, over: () => calc({ litres: 100, bottleMl: '20001' }), at: (t) => calc({ litres: 100, bottleMl: t }) },
+    { field: 'targetVols', max: MAX_TARGET_VOLS, over: () => calc({ targetVols: '11' }), at: (t) => calc({ targetVols: t }) },
+    { field: 'batchGrams', max: MAX_BATCH_GRAMS, over: () => gramsPerBottle('400001', 0.33, 20), at: (t) => gramsPerBottle(t, 0.33, 20) },
+    { field: 'bottleLitres', max: MAX_BOTTLE_ML / 1000, over: () => gramsPerBottle(100, '21', 10000), at: (t) => gramsPerBottle(100, t, 10000) },
+    { field: 'batchLitres', max: MAX_LITRES, over: () => gramsPerBottle(100, 0.33, '10001'), at: (t) => gramsPerBottle(100, 0.33, t) },
+  ];
+
+  for (const { field, max, over, at } of CASES) {
+    test(`${field}: the message gives ${max} with no comma, and that figure is allowed`, () => {
+      let message = '';
+      assert.throws(over, (err) => {
+        assert.equal(err.field, field);
+        assert.equal(err.code, 'over-limit');
+        message = err.message;
+        return true;
+      });
+      assert.doesNotMatch(message, /\d,\d/, message);
+      const figures = message.replace(/CO2/g, '').match(/\d[\d.,]*/g);
+      assert.deepEqual(figures, [String(max)], message);
+      assert.doesNotThrow(() => at(figures[0]), `${field} = ${figures[0]}`);
+    });
+  }
 });
 
 describe('module purity', () => {
