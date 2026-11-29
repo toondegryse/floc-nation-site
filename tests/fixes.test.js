@@ -311,3 +311,129 @@ describe('fixes library copy: facts that match the calculator (T24)', () => {
     assert.deepEqual(bad, []);
   });
 });
+
+// ==========================================================================
+// First-review findings, checked again (T24, round 2)
+// ==========================================================================
+
+/** The fix with this page heading. */
+function fixNamed(title) {
+  const fix = FIXES.find((f) => f.title === title);
+  assert.ok(fix, `FIXES.md has the fix "${title}"`);
+  return fix;
+}
+
+/** The running text under one section heading of a fix, up to the next section heading. */
+function sectionText(title, heading) {
+  const seen = shown(fixNamed(title));
+  const start = seen.findIndex((p) => p.kind === 'section' && p.text === heading);
+  assert.ok(start >= 0, `${title} has the section "${heading}"`);
+  const rest = seen.slice(start + 1);
+  const end = rest.findIndex((p) => p.kind === 'section');
+  return (end < 0 ? rest : rest.slice(0, end)).filter((p) => p.kind === 'paragraph' || p.kind === 'item').map((p) => p.text);
+}
+
+/** The sentences in some lines of page text. */
+const sentencesOf = (lines) => lines.flatMap((t) => t.split(/(?<=[.?!])\s+/));
+
+/** The line a reader sees right before a fix's link to a page. */
+function lineBeforeLink(title, href) {
+  const seen = shown(fixNamed(title));
+  const i = seen.findIndex((p) => p.kind === 'link' && p.href === href);
+  assert.ok(i > 0, `${title} links to ${href}`);
+  return seen[i - 1].text;
+}
+
+describe('fixes library copy: first-review findings stay fixed (T24 round 2)', () => {
+  test('Gushing: after re-capping, the fix says to keep the bottles cold or the pressure builds again', () => {
+    const sentences = sentencesOf(sectionText('Gushing bottles', 'How to fix it'));
+    const recap = sentences.findIndex((s) => /new cap/i.test(s));
+    assert.ok(recap >= 0, 'the fix tells the reader to fit a new cap');
+    const after = sentences.slice(recap + 1);
+    assert.ok(
+      after.some((s) => /\bcold\b/i.test(s) && /\bpressure\b/i.test(s)),
+      `a sentence after "${sentences[recap]}" says to keep them cold, or the pressure builds: ${JSON.stringify(after)}`,
+    );
+  });
+
+  test('Measuring by hand: the double-dose line warns it can gush or burst the bottle', () => {
+    const sentence = sentencesOf(sectionText('Measuring priming sugar by hand', 'Why it happens')).find((s) => /double dose/i.test(s));
+    assert.ok(sentence, 'the fix mentions a double dose');
+    assert.match(sentence, /\bgush/i);
+    assert.match(sentence, /\bburst/i);
+  });
+
+  test('Heat: the saison advice says many strains keep fermenting for weeks, and to wait for steady readings before bottling', () => {
+    const item = sectionText('Fermenting in Bangkok heat', 'Next time').find((t) => /saison/i.test(t));
+    assert.ok(item, 'the heat fix mentions saison yeast');
+    assert.match(item, /keep fermenting for weeks/i);
+    assert.match(item, /steady (hydrometer )?readings before bottling/i);
+  });
+
+  test('no page text names a commercial yeast product or yeast maker', () => {
+    const products = new RegExp(
+      [
+        "\\b(Lallemand|LalBrew|Fermentis|Saf(Ale|Lager|Brew)|Wyeast|White Labs|WLP ?\\d+|Imperial Yeast|Omega Yeast|Mangrove Jack'?s?",
+        'Belle Saison|Voss|Hornindal|Lutra|Escarpment|Bootleg Biology|Kveiking|CellarScience|Verdant|Nottingham|Windsor)\\b',
+        '\\b[A-Z]{1,2}-\\d{2,3}\\b', // US-05, S-04, T-58, BE-134
+        '\\b[A-Z]\\d{2}\\b', // M29, M44
+      ].join('|'),
+      'i',
+    );
+    const bad = ALL_TEXT.filter(({ text }) => products.test(text)).map(({ page, text }) => `${page}: ${text}`);
+    assert.deepEqual(bad, []);
+  });
+
+  test('Flat beer: the line right before the priming calculator link says it works out the sugar the beer needs', () => {
+    const line = lineBeforeLink('Flat beer after two weeks', 'calculator.html');
+    assert.match(line, /priming calculator/i, line);
+    assert.match(line, /\bsugar\b/i, line);
+  });
+
+  test('Heat and Cloudy: the line before the calculator link says "the warmest temperature after fermentation", like the calculator\'s label', () => {
+    const label = CALCULATOR_HTML.match(/<label for="temp-c">([^<]+)</)?.[1] ?? '';
+    assert.equal(label, 'Highest temperature after fermentation', 'calculator.html temperature label');
+    const phrase = `warmest ${label.replace(/^\S+\s/, '')}`; // "warmest temperature after fermentation"
+    for (const title of ['Fermenting in Bangkok heat', 'Cloudy beer']) {
+      const line = lineBeforeLink(title, 'calculator.html');
+      assert.ok(line.includes(`the ${phrase}`), `${title}: "${line}" says "the ${phrase}"`);
+    }
+  });
+
+  test('Cloudy: the summary does not say that yeast clears the haze', () => {
+    const summary = fixNamed('Cloudy beer').pieces.find((p) => p.kind === 'summary')?.text ?? '';
+    assert.ok(summary, 'the cloudy fix has a summary');
+    assert.doesNotMatch(summary, /yeast/i, summary);
+  });
+
+  test('Cloudy: How to fix it says chill haze often drops out after a few weeks in the fridge', () => {
+    const line = sectionText('Cloudy beer', 'How to fix it').find((t) => /chill haze/i.test(t));
+    assert.ok(line, 'How to fix it covers chill haze');
+    assert.match(line, /drops? out/i, line);
+    assert.match(line, /\bweeks\b/i, line);
+    assert.match(line, /\bfridge\b/i, line);
+  });
+
+  test('Gushing: the bottling rule says fermentation has finished when two hydrometer readings, days apart, match', () => {
+    const item = sectionText('Gushing bottles', 'Next time').find((t) => /fermentation has finished/i.test(t));
+    assert.ok(item, 'Next time says when fermentation has finished');
+    assert.match(item, /two hydrometer readings/i, item);
+    assert.match(item, /days apart/i, item);
+    assert.match(item, /\b(match|the same)\b/i, item);
+  });
+
+  test('Flat beer: the slow-carbonation cause names too little yeast, and Next time offers fresh yeast at bottling', () => {
+    const cause = sectionText('Flat beer after two weeks', 'Why it happens').find((t) => /not enough time/i.test(t));
+    assert.ok(cause, 'Why it happens has the not-enough-time cause');
+    assert.match(cause, /not enough yeast/i, cause);
+    assert.match(cause, /less live yeast/i, cause);
+    assert.ok(sectionText('Flat beer after two weeks', 'Next time').some((t) => /fresh yeast at bottling/i.test(t)), 'Next time offers fresh yeast');
+  });
+
+  test('the notes at the top show the link line the way the pages write it, ending ".*"', () => {
+    assert.ok(HEADER.includes('`*Link text: "X" (page).*`'), 'the top of FIXES.md shows *Link text: "X" (page).*');
+    const links = FIXES.flatMap((f) => f.pieces.filter((p) => p.raw.startsWith('*Link text:')));
+    assert.ok(links.length > 0, 'found the link lines');
+    for (const l of links) assert.match(l.raw, /^\*Link text: "[^"]+" \([^)\s]+\)\./, l.raw);
+  });
+});
