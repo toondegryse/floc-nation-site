@@ -31,8 +31,9 @@ const NAV_LABELS = {
   en: ['Home', 'Priming', 'ABV'],
   th: ['หน้าแรก', 'ไพรมิ่ง', 'ABV'],
 };
-// The pages the header links to. Other pages (the keg calculator, T32) keep
-// the same menu but mark no link as current: a later ticket adds a Tools page.
+// The pages the header links to. Other pages (the keg calculator, T32, and the
+// refractometer calculator, T33) keep the same menu but mark no link as
+// current: a later ticket adds a Tools page.
 const NAV_PAGES = ['index.html', 'calculator.html', 'abv.html'];
 const read = (p) => readFileSync(p, 'utf8');
 const css = read(CSS_PATH);
@@ -905,6 +906,146 @@ describe('keg.html and th/keg.html: page wiring (T32)', () => {
 });
 
 // ==========================================================================
+// Refractometer calculator page (T33)
+// ==========================================================================
+
+describe('refractometer.html and th/refractometer.html: page wiring (T33)', () => {
+  const REFRACTOMETER_PAGES = [
+    ['refractometer.html', 'js/refractometer-page.js', 'en'],
+    ['th/refractometer.html', '../js/refractometer-page.js', 'th'],
+  ];
+  // The text fields, each with a hint and an error slot, in page order.
+  const FIELD_IDS = ['original-brix', 'final-brix', 'correction-factor'];
+  const cspTag = (h) => tags(h).find((t) => (attr(t, 'http-equiv') ?? '').toLowerCase() === 'content-security-policy');
+
+  test('both refractometer pages exist', () => {
+    for (const [file] of REFRACTOMETER_PAGES) assert.ok(pages.includes(file), `${file} is missing`);
+  });
+
+  for (const [file, script, lang] of REFRACTOMETER_PAGES) {
+    const page = pages.includes(file) ? read(join(DOCS, file)) : '';
+    const allTags = tags(page);
+    const byId = (id) => allTags.find((t) => attr(t, 'id') === id);
+    const main = section(page, 'main') ?? '';
+    const results = page.match(/<section class="stack" aria-labelledby="result-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
+
+    test(`${file}: loads ${script} as an ES module, and no other script`, () => {
+      const scripts = allTags.filter((t) => /^<script\b/i.test(t));
+      assert.deepEqual(scripts.map((t) => attr(t, 'src')), [script]);
+      assert.equal(attr(scripts[0], 'type'), 'module');
+    });
+
+    test(`${file}: has the same CSP, word for word, as the priming calculator page`, () => {
+      assert.equal(cspTag(page), cspTag(read(join(DOCS, file.replace('refractometer.html', 'calculator.html')))));
+    });
+
+    test(`${file}: the header menu is the one the other pages have, Home · Priming · ABV, then the language switch, with no current item`, () => {
+      const nav = (h) => h.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1].replace(/\s+aria-current="page"/g, '').replace(/href="[^"]*" hreflang/, 'hreflang');
+      assert.equal(nav(page), nav(read(join(DOCS, file.replace('refractometer.html', 'abv.html')))));
+      assert.doesNotMatch(page, /aria-current=/);
+    });
+
+    test(`${file}: each field is a text field with a label, a hint it is described by, and an error slot that starts hidden`, () => {
+      for (const id of FIELD_IDS) {
+        const input = byId(id);
+        assert.ok(input && /^<input\b/.test(input), `#${id} is an input`);
+        assert.equal(attr(input, 'type'), 'text', `#${id} type`);
+        assert.equal(attr(input, 'inputmode'), 'decimal', `#${id} inputmode`);
+        assert.equal(attr(input, 'value'), null, `#${id} has no value in the HTML: the script fills in 1.04`);
+        assert.ok(allTags.some((t) => /^<label\b/.test(t) && attr(t, 'for') === id), `#${id} has a label`);
+        assert.equal(attr(input, 'aria-describedby'), `${id}-hint`, `#${id} is described by its hint`);
+        assert.ok(byId(`${id}-hint`), `#${id}-hint`);
+        const error = byId(`${id}-error`);
+        assert.ok(error, `#${id}-error`);
+        assert.match(error, /\bclass="field-error"/);
+        assert.match(error, /\shidden(\s|>|=)/, `#${id}-error starts hidden`);
+      }
+    });
+
+    test(`${file}: the final Brix hint says it is optional and to wait for fermentation; the factor hint gives 1.02 to 1.06 and 1.04`, () => {
+      const hint = (id) => text(page.match(new RegExp(`<p class="hint" id="${id}">([^<]*)</p>`))?.[1] ?? '');
+      if (lang === 'en') {
+        assert.match(hint('final-brix-hint'), /^Optional\. Leave it blank until the beer has fermented/);
+        assert.match(hint('final-brix-hint'), /equal readings .* small ABV/);
+        assert.equal(hint('correction-factor-hint'), 'Usually between 1.02 and 1.06. 1.04 is a common starting point.');
+      } else {
+        assert.match(hint('final-brix-hint'), /^ไม่ต้องใส่ก็ได้ ปล่อยว่างไว้จนกว่าเบียร์จะหมักเสร็จ/);
+        assert.match(hint('correction-factor-hint'), /1\.02 ถึง 1\.06 ค่า 1\.04/);
+      }
+    });
+
+    test(`${file}: the only live region is the hidden screen-reader line, #result-announce, polite, atomic and empty`, () => {
+      const live = allTags.filter((t) => attr(t, 'aria-live') !== null || /\srole="(status|alert|log)"/.test(t));
+      assert.equal(live.length, 1, `live regions: ${live.join(' ')}`);
+      assert.equal(attr(live[0], 'id'), 'result-announce');
+      assert.equal(attr(live[0], 'aria-live'), 'polite');
+      assert.equal(attr(live[0], 'aria-atomic'), 'true');
+      assert.deepEqual((attr(live[0], 'class') ?? '').split(/\s+/), ['visually-hidden']);
+      assert.doesNotMatch(live[0], /\shidden(\s|>|=)/, 'not hidden from screen readers');
+      assert.ok(page.includes(`${live[0]}</div>`), 'starts empty, so opening the page reads nothing out');
+    });
+
+    test(`${file}: the prompt and the figures sit in #result before the screen-reader line; OG first, then FG, ABV and attenuation, which start hidden`, () => {
+      for (const id of ['result-prompt', 'result-values']) {
+        assert.ok(results.includes(`id="${id}"`), `#${id} in the results section`);
+        assert.match(byId(id), /\shidden(\s|>|=)/, `#${id} starts hidden`);
+        assert.ok(results.indexOf(`id="${id}"`) < results.indexOf('id="result-announce"'), `#${id} comes before the screen-reader line`);
+      }
+      assert.equal(attr(byId('result'), 'aria-live'), null, '#result is not a live region');
+      const figures = results.match(/<div class="card card--dark" id="result-values" hidden>[\s\S]*?<\/div>/)?.[0] ?? '';
+      const rows = [...figures.matchAll(/<p class="result" id="([^"]+)"( hidden)?>/g)].map((m) => [m[1], Boolean(m[2])]);
+      assert.deepEqual(rows, [['result-og', false], ['result-fg', true], ['result-abv', true], ['result-attenuation', true]]);
+      assert.equal((figures.match(/class="result__value"/g) ?? []).length, 4, 'four big figures');
+      for (const id of ['og-value', 'fg-value', 'abv-percent', 'attenuation-percent']) assert.ok(figures.includes(`id="${id}"`), `#${id}`);
+      const units = [...figures.matchAll(/<span class="result__unit" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
+      assert.deepEqual(units, ['%', '%'], 'gravities have no unit; ABV and attenuation are percent');
+    });
+
+    test(`${file}: the notes say the final reading is corrected for alcohol and what the correction factor does`, () => {
+      const notes = [...results.matchAll(/<p class="small muted">([^<]*)<\/p>/g)].map((m) => m[1]);
+      assert.equal(notes.length, 2);
+      if (lang === 'en') {
+        assert.match(notes[0], /^The final reading is corrected for alcohol from both readings/);
+        assert.match(notes[1], /The correction factor makes up the difference: each Brix reading is divided by it\.$/);
+        assert.match(text(main), /After fermentation the alcohol throws the reading off, so the final reading needs a correction/);
+      } else {
+        assert.match(notes[0], /หักผลของแอลกอฮอล์/);
+        assert.match(notes[1], /หารด้วยค่านี้$/);
+      }
+    });
+
+    test(`${file}: links back to the ABV calculator in the same language, in the intro, hidden in print`, () => {
+      assert.deepEqual(links(main).map((l) => l.href), ['abv.html']);
+      const line = main.match(/<p class="no-print">([^<]*<a href="abv\.html">[^<]*<\/a>[^<]*)<\/p>/)?.[1];
+      assert.ok(line, 'the link sits in its own no-print paragraph');
+      assert.equal(text(line), lang === 'en' ? 'Using a hydrometer? The ABV calculator takes gravity readings.' : 'ถ้าวัดด้วยไฮโดรมิเตอร์ เครื่องคำนวณ ABV ใช้ค่าความถ่วงจำเพาะได้เลย');
+      assert.ok(main.indexOf('href="abv.html"') < main.indexOf('<div class="grid">'), 'before the form');
+    });
+
+    test(`${file}: has no settings link, print card or share buttons, and no form (not in T33)`, () => {
+      for (const id of ['share', 'copy-link', 'print-card', 'bottling-card', 'lang-switch']) assert.equal(byId(id), undefined, `#${id}`);
+      assert.doesNotMatch(page, /<button\b/i);
+      assert.doesNotMatch(page, /<form\b/i);
+    });
+  }
+
+  for (const [file, lang] of [['abv.html', 'en'], ['th/abv.html', 'th']]) {
+    test(`${file}: one short line links to the refractometer calculator in the same language, hidden in print (T33)`, () => {
+      const html = read(join(DOCS, file));
+      const main = section(html, 'main') ?? '';
+      assert.deepEqual(links(main).map((l) => l.href), ['refractometer.html'], 'the only link in the ABV page\'s main');
+      const line = main.match(/<p class="no-print">([^<]*<a href="refractometer\.html">[^<]*<\/a>[^<]*)<\/p>/)?.[1];
+      assert.ok(line, 'the link sits in its own no-print paragraph');
+      assert.equal(text(line), lang === 'en'
+        ? 'Using a refractometer? The refractometer calculator converts Brix and corrects the final reading.'
+        : 'ถ้าวัดด้วยรีแฟรกโตมิเตอร์ เครื่องคำนวณรีแฟรกโตมิเตอร์ จะแปลงค่าบริกซ์ และปรับแก้ค่าที่วัดหลังหมักให้');
+      assert.ok(main.indexOf('href="refractometer.html"') < main.indexOf('<div class="grid">'), 'in the intro, before the form');
+      assert.ok(existsSync(join(DOCS, dirname(file), 'refractometer.html')));
+    });
+  }
+});
+
+// ==========================================================================
 // Shared stylesheet
 // ==========================================================================
 
@@ -1244,11 +1385,12 @@ describe('site.css: font weights (CLAUDE.md, Brand; T5, T7)', () => {
       if (tagsWithClass(classes[0]).some((t) => !/^h[1-3]$/.test(t))) exceptions.add(classes[0]);
     }
     assert.deepEqual([...exceptions].sort(), [...EXTRABOLD_EXCEPTIONS].sort());
-    // The figures are on the calculator pages (priming, ABV and keg, T32), the tagline on every page.
+    // The figures are on the calculator pages (priming, ABV, keg (T32) and
+    // refractometer (T33)), the tagline on every page.
     for (const p of pages) {
       const classes = tags(read(join(DOCS, p))).flatMap((t) => (attr(t, 'class') ?? '').split(/\s+/));
       assert.ok(classes.includes('site-footer__tagline'), `${p} has the footer tagline`);
-      if (/(^|\/)(calculator|abv|keg)\.html$/.test(p)) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
+      if (/(^|\/)(calculator|abv|keg|refractometer)\.html$/.test(p)) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
     }
   });
 });

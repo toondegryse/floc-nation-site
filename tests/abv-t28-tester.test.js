@@ -343,15 +343,26 @@ describe('T28 tester: the ABV page in print', () => {
     for (const lang of LANGS) assert.match(ABV_HTML[lang], /<div class="card card--dark" id="result-values" hidden>/, lang);
   });
 
-  test(
-    'the results heading ("Your beer") stays on the same page as the figures',
-    { todo: 'Seen in Chromium on A4 paper (en and th, T28 tester): the readings fill page 1, "Your beer" is the last line on it and the figures start page 2. On US Letter the heading moves with them. No print rule keeps the heading with what follows.' },
-    () => {
-      const keepsHeading = rules.some(
-        (r) => r.selectors.some((s) => /(^|[\s>])(h2|\.card__title|#result-heading)$/.test(s)) && ['avoid', 'avoid-page'].includes(r.decls['break-after'] ?? r.decls['page-break-after']),
-      );
-      const keepsSection = rules.some((r) => r.selectors.some((s) => /\.stack$/.test(s)) && ['avoid', 'avoid-page'].includes(r.decls['break-inside'] ?? r.decls['page-break-inside']));
-      assert.ok(keepsHeading || keepsSection, 'a print rule keeps the results heading with the figures');
-    },
-  );
+  // Was a todo: seen in Chromium on A4 paper (en and th, T28 tester), the
+  // readings filled page 1, "Your beer" was the last line on it and the
+  // figures started page 2. T33 added a print rule that keeps headings with
+  // what follows; in Chromium on A4 "Your beer" now starts page 2 with the
+  // figures (T33 builder). npm test has no browser, so this checks the rule.
+  test('the results heading ("Your beer") stays on the same page as the figures', () => {
+    const keepsHeading = rules.some(
+      (r) => r.selectors.some((s) => /(^|[\s>])(h2|\.card__title|#result-heading)$/.test(s)) && ['avoid', 'avoid-page'].includes(r.decls['break-after'] ?? r.decls['page-break-after']),
+    );
+    const keepsSection = rules.some((r) => r.selectors.some((s) => /\.stack$/.test(s)) && ['avoid', 'avoid-page'].includes(r.decls['break-inside'] ?? r.decls['page-break-inside']));
+    assert.ok(keepsHeading || keepsSection, 'a print rule keeps the results heading with the figures');
+  });
+
+  test('the rule reaches the results heading on the ABV, keg and refractometer pages: an h2 straight before #result (T33)', () => {
+    const h2Rule = rules.find((r) => r.selectors.includes('h2') && r.decls['break-after'] === 'avoid');
+    assert.ok(h2Rule, 'a print rule sets break-after: avoid on h2');
+    assert.equal(h2Rule.decls['page-break-after'], 'avoid', 'and the older page-break-after, for older browsers');
+    for (const file of ['abv.html', 'th/abv.html', 'keg.html', 'th/keg.html', 'refractometer.html', 'th/refractometer.html']) {
+      const html = read(`../docs/${file}`);
+      assert.match(html, /<h2 class="card__title" id="result-heading">[^<]+<\/h2>\s*<div id="result">/, file);
+    }
+  });
 });
