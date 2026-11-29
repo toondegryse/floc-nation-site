@@ -479,6 +479,42 @@ describe('T33 tester: several bad fields at once each get their own message', ()
   });
 });
 
+describe('T33 tester: strict parsing of numbers and text', () => {
+  const codeOf = (inputs) => {
+    const err = errorOf(inputs);
+    return err ? `${err.field}.${err.code}` : 'ok';
+  };
+
+  test('Infinity, -Infinity and NaN as numbers are "not a number" in every field', () => {
+    for (const bad of [Infinity, -Infinity, NaN, 1e400]) {
+      assert.equal(codeOf({ originalBrix: bad }), 'originalBrix.not-number', String(bad));
+      assert.equal(codeOf({ originalBrix: 12.5, finalBrix: bad }), 'finalBrix.not-number', String(bad));
+      assert.equal(codeOf({ originalBrix: 12.5, correctionFactor: bad }), 'correctionFactor.not-number', String(bad));
+    }
+  });
+
+  test('exponents, hex and padded exponents in text are "not a number": "1.25e1", "125E-1", "0xC", "12.5e0", "1e400"', () => {
+    for (const bad of ['1.25e1', '125E-1', '0xC', '12.5e0', '1e400', '1_2']) {
+      assert.equal(codeOf({ originalBrix: bad }), 'originalBrix.not-number', bad);
+      assert.equal(codeOf({ originalBrix: '12.5', finalBrix: bad }), 'finalBrix.not-number', bad);
+      assert.equal(codeOf({ originalBrix: '12.5', correctionFactor: bad }), 'correctionFactor.not-number', bad);
+    }
+  });
+
+  test('-0 as a number is out of range for the original Brix and 0 for the final Brix', () => {
+    assert.equal(codeOf({ originalBrix: -0 }), 'originalBrix.out-of-range');
+    const got = calculateRefractometer({ originalBrix: 5, finalBrix: -0 });
+    assert.ok(Object.is(got.fg, calculateRefractometer({ originalBrix: 5, finalBrix: 0 }).fg));
+  });
+
+  test('"+12.5", "12.", ".5" and " 12.5 " are plain decimals and read as their value', () => {
+    assert.equal(view({ originalBrix: '+12.5' }).ogText, '1.0485');
+    assert.equal(view({ originalBrix: ' 12.5 ' }).ogText, '1.0485');
+    assert.equal(view({ originalBrix: '12.' }).ogText, sgFrom(12 / 1.04).toFixed(4));
+    assert.equal(view({ originalBrix: '12.5', finalBrix: '.5' }).errors.finalBrix, 'These readings give a final gravity below 0.980. Check both Brix readings.');
+  });
+});
+
 describe('T33 tester: fuzz, whatever is typed the page matches the rules and shows plain figures or messages', () => {
   // A small seeded generator, so a failure can be repeated.
   function rng(seed) {
