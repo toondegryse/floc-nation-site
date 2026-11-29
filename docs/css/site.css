@@ -791,6 +791,61 @@ button:hover {
 
 
 /* --------------------------------------------------------------------------
+   Copy link and Print bottling card (calculator, T27)
+   -------------------------------------------------------------------------- */
+.share__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.share p {
+  margin: var(--space-3) 0 0;
+}
+
+.share__status {
+  font-weight: var(--weight-strong);
+}
+
+.share__fallback {
+  margin-top: var(--space-3);
+}
+
+.share__fallback label {
+  display: block;
+}
+
+.share__fallback p {
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+/* The link is long: let the field take the column's full width. */
+.share__fallback input {
+  max-width: none;
+}
+
+/* Copy link and Print need a result. Until there is one they stay
+   focusable (aria-disabled, not disabled), so a keyboard or screen-reader
+   user still finds them and hears why. A dashed muted outline shows they
+   are unavailable without relying on colour alone. */
+button[aria-disabled="true"],
+.button[aria-disabled="true"],
+button[aria-disabled="true"]:hover,
+.button[aria-disabled="true"]:hover {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--muted);
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+/* Shown only on the printed bottling card (see "print" below). */
+.print-only {
+  display: none;
+}
+
+
+/* --------------------------------------------------------------------------
    Home page: hero headline, sections and the three ventures
    -------------------------------------------------------------------------- */
 
@@ -866,21 +921,147 @@ button:hover {
   }
 }
 
+/* Print: white paper, navy text, teal rules, no navigation. The calculator
+   prints as one bottling card: the badge, the settings (.print-only list),
+   the figures, the safety notes that apply and the tagline. The form, the
+   buttons, the hints, the explanations (.no-print) and the footer links
+   stay off the paper. Most browsers leave backgrounds out of print, so
+   nothing here relies on one: the rules are borders, which always print. */
+@page {
+  margin: 15mm;
+}
+
 @media print {
-  .site-footer {
-    background: none;
-    color: var(--navy);
-    border-top-color: var(--line);
+  /* The badge prints about 30 mm wide, above its 25 mm print minimum
+     (brand/BRAND.md). Its clear space comes from the header padding. */
+  :root {
+    --badge-height: 5rem;
   }
 
-  .site-footer__tagline,
-  .site-footer__label,
-  .site-footer a {
+  body {
+    display: block;
+    min-height: 0;
+    background: var(--white);
     color: var(--navy);
   }
 
   .skip-link,
-  .site-nav {
+  .site-nav,
+  .no-print,
+  .hint {
     display: none;
+  }
+
+  /* Footer links: the calculator pages put the tagline first (see "Footer"
+     above), so this reaches only their footers. A printed home page keeps
+     its "Follow along" accounts. */
+  .site-footer__tagline ~ .site-footer__label,
+  .site-footer__tagline ~ nav {
+    display: none;
+  }
+
+  .print-only:not([hidden]) {
+    display: block;
+  }
+
+  .site-header {
+    border-bottom: 2px solid var(--teal);
+  }
+
+  .site-main {
+    padding-block: var(--space-4);
+  }
+
+  /* The short rule under the headline, drawn as a border so it prints. */
+  .site-main h1::after {
+    height: 0;
+    background: none;
+    border-top: 4px solid var(--teal);
+    border-radius: 0;
+  }
+
+  .grid {
+    display: block;
+    margin: 0;
+  }
+
+  .bottling-card {
+    margin-bottom: var(--space-5);
+    break-inside: avoid;
+  }
+
+  .bottling-card__list {
+    margin: 0;
+    border-top: 2px solid var(--teal);
+  }
+
+  .bottling-card__list > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bottling-card__list dt {
+    font-weight: var(--weight-strong);
+  }
+
+  .bottling-card__list dd {
+    margin: 0;
+  }
+
+  #result {
+    break-inside: avoid;
+  }
+
+  .note {
+    background: none;
+  }
+
+  /* The navy result panel prints as navy text under a teal rule, with the
+     batch and per-bottle figures side by side. */
+  .card--dark {
+    padding: var(--space-4) 0 0;
+    background: none;
+    color: var(--navy);
+    border: 0;
+    border-top: 2px solid var(--teal);
+    border-radius: 0;
+  }
+
+  .card--dark:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+  }
+
+  .card--dark .result {
+    flex: 1 1 12rem;
+  }
+
+  .card--dark .small {
+    flex-basis: 100%;
+  }
+
+  .card--dark .result__label {
+    color: var(--navy);
+  }
+
+  .site-footer {
+    padding-block: var(--space-4) 0;
+    background: none;
+    color: var(--navy);
+    border-top: 2px solid var(--teal);
+  }
+
+  .site-footer__tagline,
+  .site-footer a {
+    color: var(--navy);
+  }
+
+  .site-footer__tagline {
+    margin: 0;
   }
 }

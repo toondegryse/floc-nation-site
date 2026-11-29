@@ -184,3 +184,44 @@ The approved home page text from `COPY.md`, with a Thai draft. It is on the prev
 | In the glass | ในแก้ว |
 | Lower feels softer. Higher feels crisper, with a bigger head. | ค่าต่ำจะนุ่มกว่า ค่าสูงจะซ่าสดชื่นกว่าและหัวฟองใหญ่กว่า |
 | Standard bottles are fine up to about 3.0 volumes. Above that, use bottles rated for high pressure. | ขวดธรรมดาใช้ได้ถึงราว 3.0 วอลุ่ม ถ้าสูงกว่านั้นให้ใช้ขวดที่ทนแรงดันสูง |
+
+## Added Sun 29 Nov (T27)
+
+The calculator's settings link, the Copy link button and the printed bottling card. Draft Thai, for the same check as the rest of this list.
+
+**Choices worth a second look:**
+- *Bottling card* is การ์ดบรรจุขวด. Clear, or is there a word Thai homebrewers already use for a label or sheet kept with the bottles?
+- *The address* (the web address in the browser bar, where the settings are kept) is ที่อยู่เว็บ. Would ลิงก์ or URL read more naturally?
+- *Settings* is ค่าที่ตั้งไว้ ("the values you set"). OK?
+- The printed card repeats labels from the calculator form. They are listed again below because on the card they stand alone, without "in litres" and the like.
+
+### Calculator page, Copy link and Print (`docs/th/calculator.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Copy link | คัดลอกลิงก์ |
+| Print bottling card | พิมพ์การ์ดบรรจุขวด |
+| You can copy a link or print a bottling card once the calculator shows a result. | คัดลอกลิงก์หรือพิมพ์การ์ดบรรจุขวดได้ เมื่อเครื่องคำนวณแสดงผลลัพธ์แล้ว |
+| Link to this calculation | ลิงก์ของการคำนวณนี้ |
+| Your browser didn't copy the link. Select it here and copy it. | เบราว์เซอร์คัดลอกลิงก์ให้ไม่ได้ เลือกลิงก์ในช่องนี้แล้วคัดลอกเอง |
+| The link keeps these settings in the address, so you can bookmark or share it. Nothing is stored or sent. | ลิงก์นี้เก็บค่าที่ตั้งไว้ในที่อยู่เว็บ จึงบุ๊กมาร์กหรือแชร์ได้ ไม่มีการบันทึกหรือส่งข้อมูลไปที่ไหน |
+
+### Printed bottling card (`docs/th/calculator.html`, print only)
+
+| English | ไทย (Thai) |
+|---|---|
+| Your beer | เบียร์ของคุณ |
+| Beer volume | ปริมาณเบียร์ |
+| litres | ลิตร |
+| Highest temperature after fermentation | อุณหภูมิสูงสุดหลังหมักเสร็จ |
+| Beer style | สไตล์เบียร์ |
+| Target CO2 | CO2 เป้าหมาย |
+| volumes | วอลุ่ม |
+| Bottle size | ขนาดขวด |
+| Sugar | น้ำตาล |
+
+### Text the calculator writes while you type (`docs/js/i18n.js`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Link copied. | คัดลอกลิงก์แล้ว |
