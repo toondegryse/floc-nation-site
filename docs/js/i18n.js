@@ -83,8 +83,16 @@ export const TEXT = Object.freeze({
     keg: Object.freeze({
       fieldNames: Object.freeze({ targetVols: 'target CO2', tempC: 'keg temperature' }),
       promptFill: 'Fill in the {fields} to see the regulator pressure.',
-      noPressureNeeded: 'No extra pressure needed: at this temperature the beer already holds this much CO2.',
+      // Instead of the figures when the formula gives 0 psi or less: beer
+      // this cold takes up the target with the gauge at 0. It still needs
+      // gas connected, so the line says to set the regulator low, not off.
+      // No figure in it (PROJECT.md).
+      noPressureNeeded: 'At this temperature the beer takes up this much CO2 even with no pressure on the gauge. Set the regulator as low as it goes. The beer ends up a little above the target.',
+      // Under the figures when the setting shown is above 2.00 bar
+      // (HIGH_PRESSURE_BAR in keg-page.js), as it is for warm kegs.
+      highPressure: 'Check that your keg, regulator and fittings are rated for this pressure. Chilling the keg brings the setting down a lot.',
       // Not shown: screen readers read it out a moment after typing stops.
+      // The high-pressure note follows it once, when the note first shows.
       announceResult: 'Set the regulator to {bar} bar, or {psi} psi.',
       // English error messages come from keg.js as they are.
       errors: null,
@@ -204,7 +212,8 @@ export const TEXT = Object.freeze({
     keg: Object.freeze({
       fieldNames: Object.freeze({ targetVols: 'ค่า CO2 เป้าหมาย', tempC: 'อุณหภูมิถังเคก' }),
       promptFill: 'กรอก{fields} เพื่อดูแรงดันที่ต้องตั้ง',
-      noPressureNeeded: 'ไม่ต้องเพิ่มแรงดัน ที่อุณหภูมินี้เบียร์มี CO2 ถึงระดับนี้อยู่แล้ว',
+      noPressureNeeded: 'ที่อุณหภูมินี้ เบียร์จะรับ CO2 จนถึงระดับนี้ แม้ไม่มีแรงดันที่เกจเลย ตั้งตัวปรับแรงดันให้ต่ำที่สุดเท่าที่ตั้งได้ เบียร์จะได้ CO2 สูงกว่าค่าเป้าหมายเล็กน้อย',
+      highPressure: 'ตรวจดูว่าถังเคก ตัวปรับแรงดัน และข้อต่อต่างๆ ทนแรงดันระดับนี้ได้ ถ้าแช่ถังเคกให้เย็นลง แรงดันที่ต้องตั้งจะลดลงมาก',
       announceResult: 'ตั้งตัวปรับแรงดันไว้ที่ {bar} บาร์ หรือ {psi} psi',
       // Keyed "<field>.<code>", from KegInputError (keg.js), filled with the
       // error's values: {min} and {max} for out-of-range.

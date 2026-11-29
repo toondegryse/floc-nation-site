@@ -16,6 +16,7 @@ import {
   DEFAULT_STYLE_ID,
   DEFAULT_VALUES,
   FIELDS,
+  HIGH_PRESSURE_BAR,
   computeKegView,
   kegAnnouncement,
   kegErrorMessage,
@@ -69,9 +70,16 @@ const PROMPT_FILL = {
   en: 'Fill in the keg temperature to see the regulator pressure.',
   th: 'กรอกอุณหภูมิถังเคก เพื่อดูแรงดันที่ต้องตั้ง',
 };
+// The no-pressure line, reworded after the T32 review: beer this cold takes
+// up the target with the gauge at 0, but it still needs gas connected.
 const NO_PRESSURE = {
-  en: 'No extra pressure needed: at this temperature the beer already holds this much CO2.',
-  th: 'ไม่ต้องเพิ่มแรงดัน ที่อุณหภูมินี้เบียร์มี CO2 ถึงระดับนี้อยู่แล้ว',
+  en: 'At this temperature the beer takes up this much CO2 even with no pressure on the gauge. Set the regulator as low as it goes. The beer ends up a little above the target.',
+  th: 'ที่อุณหภูมินี้ เบียร์จะรับ CO2 จนถึงระดับนี้ แม้ไม่มีแรงดันที่เกจเลย ตั้งตัวปรับแรงดันให้ต่ำที่สุดเท่าที่ตั้งได้ เบียร์จะได้ CO2 สูงกว่าค่าเป้าหมายเล็กน้อย',
+};
+// The note under the figures above 2.00 bar (T32 review).
+const HIGH_NOTE = {
+  en: 'Check that your keg, regulator and fittings are rated for this pressure. Chilling the keg brings the setting down a lot.',
+  th: 'ตรวจดูว่าถังเคก ตัวปรับแรงดัน และข้อต่อต่างๆ ทนแรงดันระดับนี้ได้ ถ้าแช่ถังเคกให้เย็นลง แรงดันที่ต้องตั้งจะลดลงมาก',
 };
 const announceLine = (lang, bar, psi) =>
   lang === 'en' ? `Set the regulator to ${bar} bar, or ${psi} psi.` : `ตั้งตัวปรับแรงดันไว้ที่ ${bar} บาร์ หรือ ${psi} psi`;
@@ -175,9 +183,142 @@ describe('keg page: no extra pressure needed (T32)', () => {
     assert.equal(w.psiText, calculateKeg({ tempC: '0', targetVols: '1.65' }).psi.toFixed(1));
   });
 
-  test('the line is plain: it says no extra pressure is needed and why', () => {
-    assert.match(NO_PRESSURE.en, /^No extra pressure needed: /);
-    assert.doesNotMatch(NO_PRESSURE.en, /!|danger|warning/i);
+  test('the line is plain: the beer takes up the target with no pressure on the gauge, so set the regulator as low as it goes', () => {
+    const line = TEXT.en.keg.noPressureNeeded;
+    assert.equal(line, NO_PRESSURE.en);
+    assert.match(line, /^At this temperature the beer takes up this much CO2 even with no pressure on the gauge\. /);
+    assert.match(line, /Set the regulator as low as it goes\./);
+    assert.match(line, /a little above the target\.$/);
+    assert.doesNotMatch(line, /!|danger|warning/i);
+  });
+
+  test('the line no longer says the beer already holds the CO2, or that no pressure is needed (T32 review)', () => {
+    // The beer still needs gas connected, or it stays flat.
+    for (const lang of LANGS) {
+      const line = TEXT[lang].keg.noPressureNeeded;
+      assert.doesNotMatch(line, /already|no extra pressure|no gas|disconnect|turn (it |the gas )?off/i, lang);
+      assert.doesNotMatch(line, /อยู่แล้ว|ไม่ต้องเพิ่มแรงดัน|ไม่ต้องใช้แก๊ส|ปิดแก๊ส/, lang);
+    }
+    assert.match(TEXT.th.keg.noPressureNeeded, /ตั้งตัวปรับแรงดันให้ต่ำที่สุดเท่าที่ตั้งได้/, 'Thai says to set the regulator as low as it goes');
+  });
+
+  test('the note under the results agrees with the line: both say to set the regulator', () => {
+    for (const lang of LANGS) {
+      const note = KEG_HTML[lang].match(/<p class="small muted">([^<]*)<\/p>/)[1];
+      const setIt = lang === 'en' ? 'Set the regulator' : 'ตั้งตัวปรับแรงดัน';
+      assert.ok(note.startsWith(setIt), `${lang}: ${note}`);
+      assert.ok(TEXT[lang].keg.noPressureNeeded.includes(setIt), lang);
+    }
+  });
+});
+
+describe('keg page: the high-pressure note for warm kegs (T32 review)', () => {
+  // [keg °C, volumes, bar shown, psi shown, note shown?]. 2.6 volumes crosses
+  // 2.0 bar near 20 °C: 19.87 °C is 2.0048 bar, still shown as 2.00.
+  const EDGES = [
+    ['19.73', '2.6', '1.99', '28.9', false],
+    ['19.8', '2.6', '2.00', '29.0', false],
+    ['19.87', '2.6', '2.00', '29.1', false],
+    ['19.88', '2.6', '2.01', '29.1', true],
+    ['20', '2.6', '2.01', '29.2', true],
+    ['30', '3.5', '3.95', '57.2', true],
+    ['30', '4.5', '5.23', '75.8', true],
+  ];
+
+  test('HIGH_PRESSURE_BAR is 2.0, as PROJECT.md asks', () => {
+    assert.equal(HIGH_PRESSURE_BAR, 2.0);
+  });
+
+  for (const lang of LANGS) {
+    for (const [tempC, targetVols, bar, psi, shown] of EDGES) {
+      test(`${lang}: ${tempC} °C, ${targetVols} volumes shows ${bar} bar ${shown ? 'with' : 'without'} the note`, () => {
+        const v = view({ style: 'custom', tempC, targetVols }, { lang });
+        assert.deepEqual([v.hasResult, v.barText, v.psiText, v.highPressure], [true, bar, psi, shown]);
+      });
+    }
+  }
+
+  test('19.87 °C is above 2.0 bar before rounding, yet shows 2.00 and no note: the note follows the figure shown', () => {
+    const r = calculateKeg({ tempC: '19.87', targetVols: '2.6' });
+    assert.ok(r.bar > 2.0 && r.bar < 2.005, String(r.bar));
+    assert.equal(view({ style: 'custom', tempC: '19.87', targetVols: '2.6' }).highPressure, false);
+  });
+
+  test('the five PROJECT.md reference cases keep their figures and get no note', () => {
+    for (const [tempC, targetVols, bar, psi] of REFERENCE_CASES) {
+      const v = view({ tempC, targetVols });
+      assert.deepEqual([v.barText || null, v.psiText || null, v.highPressure], [bar, psi, false], `${tempC} °C, ${targetVols}`);
+    }
+  });
+
+  test('across the limits the note shows exactly when the bar figure shown is above 2.00', () => {
+    for (let c = 0; c <= 30; c += 0.5) {
+      for (let v = 1; v <= 4.5 + 1e-9; v += 0.05) {
+        const w = computeKegView({ tempC: c.toFixed(1), targetVols: v.toFixed(2) });
+        assert.equal(w.highPressure, w.hasResult && Number(w.barText) > 2, `${c} °C, ${v}: ${w.barText}`);
+      }
+    }
+  });
+
+  test('no note with the no-pressure line, an error or the prompt', () => {
+    assert.equal(view({ tempC: '0', targetVols: '1.5' }).highPressure, false);
+    assert.equal(view({ tempC: '45', targetVols: '3.5' }).highPressure, false);
+    assert.equal(view({ tempC: '30', targetVols: '9' }).highPressure, false);
+    assert.equal(computeKegView({ targetVols: '4.5' }, { touched: [] }).highPressure, false);
+  });
+
+  test('the words: plain and calm in both languages, the same as THAI.md lists', () => {
+    for (const lang of LANGS) assert.equal(TEXT[lang].keg.highPressure, HIGH_NOTE[lang]);
+    assert.match(HIGH_NOTE.en, /keg, regulator and fittings are rated for this pressure/);
+    assert.match(HIGH_NOTE.en, /Chilling the keg brings the setting down/);
+    for (const lang of LANGS) {
+      assert.doesNotMatch(HIGH_NOTE[lang], /!|danger|warning|explo|burst|careful|caution|อันตราย|ระวัง|ระเบิด/i, lang);
+      assert.doesNotMatch(HIGH_NOTE[lang].replace(/CO2/g, ''), /[\d๐-๙]/, `${lang}: no figure in the note`);
+    }
+  });
+
+  for (const lang of LANGS) {
+    test(`${lang}: the screen-reader line adds the note once, when it first shows`, () => {
+      const cool = view({ style: 'custom', tempC: '19.8', targetVols: '2.6' }, { lang });
+      const warm = view({ style: 'custom', tempC: '20', targetVols: '2.6' }, { lang });
+      const warmer = view({ style: 'custom', tempC: '30', targetVols: '3.5' }, { lang });
+      // Crossing 2.0 bar: the figures, then the note.
+      assert.equal(kegAnnouncement(warm, cool, lang), `${announceLine(lang, '2.01', '29.2')} ${HIGH_NOTE[lang]}`);
+      // Opening straight onto a high setting reads the note too.
+      assert.equal(kegAnnouncement(warm, null, lang), `${announceLine(lang, '2.01', '29.2')} ${HIGH_NOTE[lang]}`);
+      // Still above 2.0 bar: the figures only, the note was read already.
+      assert.equal(kegAnnouncement(warmer, warm, lang), announceLine(lang, '3.95', '57.2'));
+      // Back to 2.00: the figures only, no note.
+      assert.equal(kegAnnouncement(cool, warm, lang), announceLine(lang, '2.00', '29.0'));
+      // Above again after an error: the note again, as it showed again.
+      const bad = view({ style: 'custom', tempC: '45', targetVols: '3.5' }, { lang });
+      assert.equal(kegAnnouncement(warmer, bad, lang), `${announceLine(lang, '3.95', '57.2')} ${HIGH_NOTE[lang]}`);
+    });
+  }
+});
+
+describe('keg page: colder beer needs a lower setting, as the note under the results says (T32 review)', () => {
+  test('for every target, a colder keg never needs a higher setting, and 4 °C needs less than 20 °C', () => {
+    for (let v = 1; v <= 4.5 + 1e-9; v += 0.1) {
+      let last = -Infinity;
+      for (let c = 0; c <= 30; c += 1) {
+        const r = calculateKeg({ tempC: String(c), targetVols: v.toFixed(1) });
+        const psi = r.psi ?? 0;
+        assert.ok(psi >= last, `${v.toFixed(1)} volumes: ${c} °C needs ${psi}, less than ${c - 1} °C`);
+        last = psi;
+      }
+      const at4 = calculateKeg({ tempC: '4', targetVols: v.toFixed(1) }).psi ?? 0;
+      const at20 = calculateKeg({ tempC: '20', targetVols: v.toFixed(1) }).psi ?? 0;
+      assert.ok(at4 < at20, `${v.toFixed(1)} volumes`);
+    }
+  });
+
+  test('the note says so, and no longer makes the speed claim', () => {
+    const note = (lang) => KEG_HTML[lang].match(/<p class="small muted">([^<]*)<\/p>/)[1];
+    assert.match(note('en'), /Colder beer needs a lower setting\.$/);
+    assert.match(note('th'), /เบียร์ที่เย็นกว่าใช้แรงดันต่ำกว่า$/);
+    assert.doesNotMatch(note('en'), /faster|quicker|sooner/i);
+    assert.doesNotMatch(note('th'), /เร็วกว่า/);
   });
 });
 
@@ -508,6 +649,8 @@ for (const lang of LANGS) {
       assert.ok(!page.shown('result-values'));
       assert.ok(!page.shown('note-no-pressure'));
       assert.equal(page.text('note-no-pressure'), NO_PRESSURE[lang]);
+      assert.ok(!page.shown('note-high-pressure'));
+      assert.equal(page.text('note-high-pressure'), HIGH_NOTE[lang]);
       for (const id of Object.values(IDS)) {
         assert.ok(!page.shown(`${id}-error`), `#${id}-error hidden`);
         assert.equal(page.el(id).getAttribute('aria-invalid'), null);
@@ -533,8 +676,64 @@ for (const lang of LANGS) {
           assert.equal(page.text('pressure-bar'), bar);
           assert.equal(page.text('pressure-psi'), psi);
         }
+        assert.ok(!page.shown('note-high-pressure'), 'all five are at 2.0 bar or below');
       });
     }
+
+    test('the high-pressure note sits in #result, straight after the figures and before the screen-reader line, and starts hidden', () => {
+      const html = KEG_HTML[lang];
+      const result = html.match(/<div id="result">([\s\S]*?)\n        <\/div>\n/)?.[1] ?? '';
+      assert.match(result, /<\/div>\n\s*<p class="note note--warning" id="note-high-pressure" hidden><\/p>\s*$/, 'last in #result, after #result-values');
+      const at = (id) => html.indexOf(`id="${id}"`);
+      assert.ok(at('result-values') < at('note-high-pressure') && at('note-high-pressure') < at('result-announce'));
+      assert.doesNotMatch(html.match(/<p [^>]*id="note-high-pressure"[^>]*>/)[0], /aria-live|role=/, 'not a live region of its own');
+    });
+
+    test('the high-pressure note shows above 2.00 bar and hides again as the figure crosses back', async () => {
+      const page = await openPage(lang);
+      typeAll(page, { targetVols: '2.6', tempC: '19.8' });
+      assert.equal(page.text('pressure-bar'), '2.00');
+      assert.ok(!page.shown('note-high-pressure'), 'not at 2.00');
+      page.type('temp-c', '19.87');
+      assert.equal(page.text('pressure-bar'), '2.00');
+      assert.ok(!page.shown('note-high-pressure'), 'not at 2.00, even when the pressure is just over 2.0 before rounding');
+      page.type('temp-c', '20');
+      assert.equal(page.text('pressure-bar'), '2.01');
+      assert.ok(page.shown('note-high-pressure'), 'shown at 2.01');
+      assert.ok(page.shown('result-values'), 'with the figures');
+      page.type('temp-c', '30');
+      assert.ok(page.shown('note-high-pressure'));
+      page.type('temp-c', '4');
+      assert.ok(!page.shown('note-high-pressure'), 'a cold keg: hidden again');
+      page.type('temp-c', '30');
+      page.type('temp-c', '45');
+      assert.ok(!page.shown('note-high-pressure'), 'hidden with an error');
+      page.type('temp-c', '0');
+      page.type('target-vols', '1.5');
+      assert.ok(page.shown('note-no-pressure'));
+      assert.ok(!page.shown('note-high-pressure'), 'hidden with the no-pressure line');
+    });
+
+    test('the live region mentions the high-pressure note once, when it first shows', async () => {
+      const page = await openPage(lang);
+      typeAll(page, { targetVols: '2.6', tempC: '19.8' });
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.deepEqual(page.said, [announceLine(lang, '2.00', '29.0')], 'no note at 2.00');
+      page.type('temp-c', '20');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.at(-1), `${announceLine(lang, '2.01', '29.2')} ${HIGH_NOTE[lang]}`);
+      page.type('temp-c', '30');
+      page.wait(ANNOUNCE_DELAY_MS);
+      const r = calculateKeg({ targetVols: '2.6', tempC: '30' });
+      assert.equal(page.said.at(-1), announceLine(lang, r.bar.toFixed(2), r.psi.toFixed(1)), 'still shown: not read again');
+      assert.equal(page.said.filter((line) => line.includes(HIGH_NOTE[lang])).length, 1, 'read once');
+      page.type('temp-c', '4');
+      page.wait(ANNOUNCE_DELAY_MS);
+      page.type('temp-c', '25');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.ok(page.said.at(-1).endsWith(` ${HIGH_NOTE[lang]}`), 'read again once it has hidden and come back');
+      assert.equal(page.text('result-announce'), page.said.at(-1));
+    });
 
     test('picking a style fills in its target and updates the figures; Custom keeps the target', async () => {
       const page = await openPage(lang);

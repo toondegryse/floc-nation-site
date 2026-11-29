@@ -324,6 +324,12 @@ The keg carbonation calculator (`docs/th/keg.html`) and one new line on the prim
 - Screen-reader line: ตั้งตัวปรับแรงดันไว้ที่ {bar} บาร์ หรือ {psi} psi is read out a moment after typing stops, e.g. "ตั้งตัวปรับแรงดันไว้ที่ 0.74 บาร์ หรือ 10.8 psi". Does it sound natural read aloud?
 - In the "fill in" prompt the target is ค่า CO2 เป้าหมาย (with ค่า, as ค่า OG on the ABV page), so the prompt doesn't run กรอก straight into CO2.
 
+**Changed after the review (Sun 29 Nov), worth a second look:**
+- The no-pressure line (shown instead of a figure when the keg is so cold that the beer reaches the target with the gauge at 0) is new: ที่อุณหภูมินี้ เบียร์จะรับ CO2 จนถึงระดับนี้ แม้ไม่มีแรงดันที่เกจเลย … It must not read as "no gas needed": the beer still needs the gas connected. Does จนถึง read as "takes up until it reaches"? Is แม้ไม่มีแรงดันที่เกจเลย natural, or is แม้เข็มเกจจะอยู่ที่ศูนย์ ("even with the needle at zero") better? *As low as it goes* is ต่ำที่สุดเท่าที่ตั้งได้. The screen reader reads the same line.
+- The warm-keg note is new. It shows under the figures above 2.00 bar, as for most targets in a keg at Bangkok room temperature: ตรวจดูว่าถังเคก ตัวปรับแรงดัน และข้อต่อต่างๆ ทนแรงดันระดับนี้ได้ … *Rated for* is ทนแรงดัน, as ขวดที่ทนแรงดันสูง on the priming page. *Fittings* is ข้อต่อ: do Bangkok homebrewers say ฟิตติ้ง instead? *Chilling the keg* is แช่ถังเคกให้เย็นลง. Calm enough, with no alarm in it?
+- When the warm-keg note first shows, the screen reader reads it once after the figures, e.g. for 2.4 volumes at 30 °C "ตั้งตัวปรับแรงดันไว้ที่ 2.52 บาร์ หรือ 36.6 psi ตรวจดูว่าถังเคก …". Does it sound natural read aloud?
+- The last sentence of the note under the results now says what the page shows, "Colder beer needs a lower setting": เบียร์ที่เย็นกว่าใช้แรงดันต่ำกว่า. OK, or ตั้งแรงดันต่ำกว่า?
+
 ### Keg carbonation page (`docs/th/keg.html`)
 
 | English | ไทย (Thai) |
@@ -341,7 +347,7 @@ The keg carbonation calculator (`docs/th/keg.html`) and one new line on the prim
 | Set the regulator to | ตั้งตัวปรับแรงดันไว้ที่ |
 | bar | บาร์ |
 | On a psi gauge | ถ้าเกจเป็น psi |
-| Set the regulator, keep the keg at this temperature and give it about a week. The beer carbonates as it sits. Colder beer takes up CO2 faster. | ตั้งตัวปรับแรงดันตามนี้ เก็บถังเคกไว้ที่อุณหภูมินี้ แล้วรอประมาณหนึ่งสัปดาห์ เบียร์จะค่อยๆ ซ่าขึ้นระหว่างที่พักไว้ เบียร์ที่เย็นกว่าจะรับ CO2 ได้เร็วกว่า |
+| Set the regulator, keep the keg at this temperature and give it about a week. The beer carbonates as it sits. Colder beer needs a lower setting. | ตั้งตัวปรับแรงดันตามนี้ เก็บถังเคกไว้ที่อุณหภูมินี้ แล้วรอประมาณหนึ่งสัปดาห์ เบียร์จะค่อยๆ ซ่าขึ้นระหว่างที่พักไว้ เบียร์ที่เย็นกว่าใช้แรงดันต่ำกว่า |
 | The pressure comes from the formula behind the usual keg carbonation charts. 1 psi is 0.0689 bar. | แรงดันคิดจากสูตรเดียวกับตารางอัดแก๊สถังเคกที่ใช้กันทั่วไป 1 psi เท่ากับ 0.0689 บาร์ |
 
 ### Calculator page, the line to the keg calculator (`docs/th/calculator.html`)
@@ -358,7 +364,8 @@ The keg carbonation calculator (`docs/th/keg.html`) and one new line on the prim
 | target CO2 | ค่า CO2 เป้าหมาย |
 | keg temperature | อุณหภูมิถังเคก |
 | Fill in the {fields} to see the regulator pressure. | กรอก{fields} เพื่อดูแรงดันที่ต้องตั้ง |
-| No extra pressure needed: at this temperature the beer already holds this much CO2. | ไม่ต้องเพิ่มแรงดัน ที่อุณหภูมินี้เบียร์มี CO2 ถึงระดับนี้อยู่แล้ว |
+| At this temperature the beer takes up this much CO2 even with no pressure on the gauge. Set the regulator as low as it goes. The beer ends up a little above the target. | ที่อุณหภูมินี้ เบียร์จะรับ CO2 จนถึงระดับนี้ แม้ไม่มีแรงดันที่เกจเลย ตั้งตัวปรับแรงดันให้ต่ำที่สุดเท่าที่ตั้งได้ เบียร์จะได้ CO2 สูงกว่าค่าเป้าหมายเล็กน้อย |
+| Check that your keg, regulator and fittings are rated for this pressure. Chilling the keg brings the setting down a lot. | ตรวจดูว่าถังเคก ตัวปรับแรงดัน และข้อต่อต่างๆ ทนแรงดันระดับนี้ได้ ถ้าแช่ถังเคกให้เย็นลง แรงดันที่ต้องตั้งจะลดลงมาก |
 | Set the regulator to {bar} bar, or {psi} psi. | ตั้งตัวปรับแรงดันไว้ที่ {bar} บาร์ หรือ {psi} psi |
 | (targetVols.empty) | ใส่ระดับ CO2 ที่ต้องการ เป็นวอลุ่ม |
 | (targetVols.not-number) | CO2 เป้าหมายต้องเป็นตัวเลข |
