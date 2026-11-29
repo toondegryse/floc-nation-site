@@ -88,7 +88,7 @@ export const TEXT = Object.freeze({
       // gas connected, so the line says to set the regulator low, not off.
       // No figure in it (PROJECT.md).
       noPressureNeeded: 'At this temperature the beer takes up this much CO2 even with no pressure on the gauge. Set the regulator as low as it goes. The beer ends up a little above the target.',
-      // Under the figures when the setting shown is above 2.00 bar
+      // Just above the figures when the setting shown is above 2.00 bar
       // (HIGH_PRESSURE_BAR in keg-page.js), as it is for warm kegs.
       highPressure: 'Check that your keg, regulator and fittings are rated for this pressure. Chilling the keg brings the setting down a lot.',
       // Not shown: screen readers read it out a moment after typing stops.

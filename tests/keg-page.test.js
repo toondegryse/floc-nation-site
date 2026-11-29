@@ -680,12 +680,17 @@ for (const lang of LANGS) {
       });
     }
 
-    test('the high-pressure note sits in #result, straight after the figures and before the screen-reader line, and starts hidden', () => {
+    test('the high-pressure note sits in #result just above the figures, in the priming page\'s order, and starts hidden', () => {
+      // Priming: prompt, high-pressure note, no-sugar line, figures. Keg:
+      // prompt, high-pressure note, no-pressure line, figures. The note's own
+      // bottom margin spaces it from the dark card below.
       const html = KEG_HTML[lang];
       const result = html.match(/<div id="result">([\s\S]*?)\n        <\/div>\n/)?.[1] ?? '';
-      assert.match(result, /<\/div>\n\s*<p class="note note--warning" id="note-high-pressure" hidden><\/p>\s*$/, 'last in #result, after #result-values');
+      const ids = [...result.matchAll(/^ {10}<[a-z]+ [^>]*\bid="([^"]+)"/gm)].map((m) => m[1]);
+      assert.deepEqual(ids, ['result-prompt', 'note-high-pressure', 'note-no-pressure', 'result-values']);
+      assert.match(result, /<p class="note note--warning" id="note-high-pressure" hidden><\/p>/);
       const at = (id) => html.indexOf(`id="${id}"`);
-      assert.ok(at('result-values') < at('note-high-pressure') && at('note-high-pressure') < at('result-announce'));
+      assert.ok(at('note-high-pressure') < at('result-announce'), 'before the screen-reader line');
       assert.doesNotMatch(html.match(/<p [^>]*id="note-high-pressure"[^>]*>/)[0], /aria-live|role=/, 'not a live region of its own');
     });
 

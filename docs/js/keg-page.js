@@ -24,9 +24,10 @@
  * stops typing, and only when there is something new to say (as on the ABV
  * page). kegAnnouncement() (pure) works out the line.
  *
- * Warm kegs: above HIGH_PRESSURE_BAR the high-pressure note shows under the
- * figures, and the screen-reader line mentions it once, when it first shows
- * (as the high-pressure note on the priming calculator).
+ * Warm kegs: above HIGH_PRESSURE_BAR the high-pressure note shows just
+ * above the figures, and the screen-reader line mentions it once, after the
+ * figures, when it first shows (as the high-pressure note on the priming
+ * calculator).
  *
  * Nothing is stored and nothing is sent: the page has no settings link.
  */
@@ -135,8 +136,8 @@ export function kegErrorMessage(err, lang = 'en') {
  * The line says to set the regulator as low as it goes: the beer still
  * needs gas connected.
  *
- * The high-pressure note shows with the figures when the bar figure shown
- * is above HIGH_PRESSURE_BAR.
+ * The high-pressure note shows with the figures, just above them, when the
+ * bar figure shown is above HIGH_PRESSURE_BAR.
  *
  * @param {object} raw Raw field values, as strings from the page.
  *   Missing keys take their DEFAULT_VALUES value.
@@ -164,7 +165,7 @@ export function kegErrorMessage(err, lang = 'en') {
  *   decimals and psiText psi to 1 decimal, without the unit: both '' unless
  *   hasResult, and never Infinity, NaN, negative or in exponent form.
  *   noPressureNeeded is true when the no-pressure line shows instead of the
- *   figures. highPressure is true when the high-pressure note shows under
+ *   figures. highPressure is true when the high-pressure note shows with
  *   the figures: only with a result, and only above HIGH_PRESSURE_BAR.
  *   errors maps a field (targetVols, tempC) to the message shown next to
  *   it, one per field.

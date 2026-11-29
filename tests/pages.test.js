@@ -854,7 +854,7 @@ describe('keg.html and th/keg.html: page wiring (T32)', () => {
     test(`${file}: the prompt, the no-pressure line, the figures and the high-pressure note sit in #result before the screen-reader line, and start hidden; bar comes before psi`, () => {
       const results = page.match(/<section class="stack" aria-labelledby="result-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
       assert.match(byId('note-high-pressure') ?? '', /^<p class="note note--warning" id="note-high-pressure" hidden>$/, 'a note like the priming page\'s high-pressure note');
-      for (const id of ['result-prompt', 'note-no-pressure', 'result-values', 'note-high-pressure']) {
+      for (const id of ['result-prompt', 'note-high-pressure', 'note-no-pressure', 'result-values']) {
         assert.ok(results.includes(`id="${id}"`), `#${id} in the results section`);
         assert.match(byId(id), /\shidden(\s|>|=)/, `#${id} starts hidden`);
         assert.ok(results.indexOf(`id="${id}"`) < results.indexOf('id="result-announce"'), `#${id} comes before the screen-reader line`);
