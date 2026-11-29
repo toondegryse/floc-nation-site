@@ -73,6 +73,47 @@ Reference cases (the tester checks ABV to ±0.05, attenuation to ±0.1 and corre
 | 1.060 | 1.012 | 15.6 °C | 20 °C | 1.0592 / 1.0112 | 6.30 | 81.0 |
 | 1.050 | 1.010 | OG at 30 °C, FG at 20 °C | 20 °C | 1.0526 / 1.0100 | 5.59 | 81.0 |
 
+## Added by Toon (Sun 29 Nov 2026, afternoon)
+
+After comparing the site with the tools on Brewer's Friend, Toon picked four more tools. These also ship before go-live: G3 waits on them. All of them are metric first, in English and Thai, need no account, and store or send nothing. We use the public formulas below with our own words and design, never another site's text or layout.
+
+- **Keg carbonation calculator.** The brewer enters the target CO2 (or picks a beer style, using the same targets as the priming calculator) and the keg temperature in °C. The page shows the regulator setting in bar and psi.
+- **Refractometer calculator.** Brix to gravity before fermentation, and the corrected final gravity once alcohol is present (so the ABV works with a refractometer alone). The wort correction factor defaults to 1.04 and can be changed.
+- **Unit converter.** For following recipes written in US units: °F↔°C, US gallons↔litres, ounces and pounds↔grams, psi↔bar, specific gravity↔degrees Plato.
+- **Brew day sheet.** A printable checklist and log for brew day in the badge style, like the bottling card. Anything typed on screen only goes on the printout: nothing is stored or sent.
+
+### Keg carbonation reference
+
+- Pressure (psi, gauge) = `−16.6999 − 0.0101059·T + 0.00116512·T² + 0.173354·T·V + 4.24267·V − 0.0684226·V²`, with T in °F and V in volumes of CO2. bar = psi × 0.0689476.
+- If the result is 0 or less, the beer already holds that much CO2 at that temperature: say so plainly, no pressure figure.
+
+| Keg °C | Volumes | psi | bar |
+|---|---|---|---|
+| 2.2 (36 °F) | 2.0 | 5.1 | 0.35 |
+| 4 | 2.4 | 10.8 | 0.74 |
+| 4 | 2.6 | 12.9 | 0.89 |
+| 10 | 2.4 | 16.3 | 1.12 |
+| 0 | 1.5 | below 0 | "no extra pressure needed" |
+
+### Refractometer reference
+
+- Brix to gravity: `SG = 1 + B ÷ (258.6 − (B ÷ 258.2 × 227.1))`, where B = Brix reading ÷ wort correction factor.
+- Final gravity with alcohol present (Terrill's cubic): `FG = 1.0000 − 0.0044993·Bo + 0.011774·Bf + 0.00027581·Bo² − 0.0012717·Bf² − 0.0000072800·Bo³ + 0.000063293·Bf³`, where Bo and Bf are the original and final Brix readings, each ÷ the correction factor.
+- ABV from those gravities with the ABV formula above.
+
+| Original Brix | Final Brix | Factor | OG | FG | ABV % |
+|---|---|---|---|---|---|
+| 12.5 | – | 1.04 | 1.0485 | – | – |
+| 12.5 | 6.5 | 1.04 | 1.0485 | 1.0125 | 4.72 |
+| 15 | 7.5 | 1.04 | 1.0587 | 1.0131 | 5.97 |
+| 12 | – | 1.00 | 1.0484 | – | – |
+
+### Unit converter reference
+
+- °C = (°F − 32) × 5 ÷ 9 · 1 US gallon = 3.785411784 L · 1 oz = 28.349523125 g · 1 lb = 453.59237 g · 1 psi = 0.0689475729 bar
+- Plato from gravity: `°P = −616.868 + 1111.14·SG − 630.272·SG² + 135.997·SG³`; gravity from Plato as in the refractometer formula.
+- Checks: 5 US gal = 18.93 L · 68 °F = 20.0 °C · 12 psi = 0.827 bar · SG 1.050 = 12.39 °P · 12 °P = SG 1.0484
+
 ## Out of scope for v1
 
 - Shop, payments, sign-up forms, newsletters or any form that collects data.
