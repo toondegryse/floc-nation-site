@@ -1056,6 +1056,12 @@ button[aria-disabled="true"]:hover,
     border-top: 2px solid var(--teal);
   }
 
+  /* On screen the footer text is white, pale blue or sky on navy. Paper has
+     no navy behind it, so every footer text prints navy: the home page's
+     heading, flocnationbrew line and handle, the links and the tagline. */
+  .site-footer__heading,
+  .site-footer__label,
+  .site-footer__label strong,
   .site-footer__tagline,
   .site-footer a {
     color: var(--navy);

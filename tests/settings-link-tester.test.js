@@ -6,7 +6,7 @@
 // formula, worked out here, not from priming.js.
 //
 // Part 2: the printed home page. T27's print stylesheet must leave the home
-// page footer readable on white paper.
+// page footer readable on white paper: every footer text prints navy.
 //
 // The real-browser checks for T27 (Chromium: links, history, Copy link,
 // print to PDF) ran outside `npm test`, which uses no packages. See the T27
@@ -204,14 +204,28 @@ describe('T27 tester: the printed home page footer stays readable', () => {
     assert.ok(DARK_ON_PAPER.has(colour), `in print .site-footer__label is ${colour ?? 'its screen colour, var(--pale) #EEF4F8'}: pale blue on white paper`);
   });
 
-  test(
-    'the "Follow along" heading and the flocnationbrew handle print in a dark colour',
-    { todo: 'Not from T27: before T27 too, both print white (#FDFDFD) on white paper. Chromium greys them; other browsers may not' },
-    () => {
-      const heading = printColour(CSS, ['.site-footer__heading', '.site-footer h2', '.site-footer *']);
-      const handle = printColour(CSS, ['.site-footer__label strong', '.site-footer strong', '.site-footer *']);
-      assert.ok(DARK_ON_PAPER.has(heading), `.site-footer__heading prints ${heading ?? 'white'}`);
-      assert.ok(DARK_ON_PAPER.has(handle), `.site-footer__label strong prints ${handle ?? 'white'}`);
-    },
-  );
+  test('the "Follow along" heading and the flocnationbrew handle print in a dark colour', () => {
+    // Older than T27: on screen both are white (#FDFDFD) on the navy footer,
+    // so without a print colour they print white on white paper. Chromium
+    // greys them; other browsers may not.
+    for (const file of ['../docs/index.html', '../docs/th/index.html']) {
+      const html = read(file);
+      assert.match(html, /<h2 class="site-footer__heading">[^<]+<\/h2>/, `${file}: the footer heading`);
+      assert.match(html, /<p class="site-footer__label" id="social-label">[^<]*<strong>flocnationbrew<\/strong>/, `${file}: the handle`);
+    }
+    const heading = printColour(CSS, ['.site-footer__heading', '.site-footer h2', '.site-footer *']);
+    const handle = printColour(CSS, ['.site-footer__label strong', '.site-footer strong', '.site-footer *']);
+    assert.ok(DARK_ON_PAPER.has(heading), `.site-footer__heading prints ${heading ?? 'white'}`);
+    assert.ok(DARK_ON_PAPER.has(handle), `.site-footer__label strong prints ${handle ?? 'white'}`);
+  });
+
+  test('in print every footer text on the home pages is navy, and the calculator footer keeps its label and links hidden', () => {
+    for (const s of ['.site-footer__heading', '.site-footer__label', '.site-footer__label strong', '.site-footer__tagline', '.site-footer a']) {
+      assert.equal(printColour(CSS, [s]), 'var(--navy)', `${s} prints navy`);
+    }
+    const hidden = printRules(CSS).filter((r) => r.decls.display === 'none').flatMap((r) => r.selectors);
+    for (const s of ['.site-footer__tagline ~ .site-footer__label', '.site-footer__tagline ~ nav']) {
+      assert.ok(hidden.includes(s), `${s} stays hidden in print`);
+    }
+  });
 });
