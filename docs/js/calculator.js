@@ -19,12 +19,19 @@
  * region (#result-announce) instead, ANNOUNCE_DELAY_MS after the brewer
  * stops typing, and only when there is something new to say. announcement()
  * (pure) works out the line.
+ *
+ * Settings in the address (T27): the settings live in the part of the
+ * address after #, so a calculation can be bookmarked or shared. See
+ * "Settings in the address" below for the format. Copy link copies that
+ * address; Print bottling card prints the page as one card (site.css,
+ * @media print). Nothing is stored on the device and nothing is sent.
  */
 
 import {
   calculatePriming,
   PrimingInputError,
   STYLE_PRESETS,
+  SUGAR_FACTORS,
   BOTTLE_SIZES_ML,
   DEFAULT_BOTTLE_ML,
   HIGH_PRESSURE_VOLS,
@@ -236,6 +243,10 @@ export function styleName(styleId, lang = 'en') {
  *   mark) check the numbers.
  *   styleGuide is styleGuideView() for the picked style: the lines shown
  *   under the style menu, or null (no guide shown) for an unknown style id.
+ *   card is what the printed bottling card lists (T27), or null when there
+ *   is no result: { litres, tempC, targetVols } as plain numbers without
+ *   their unit (the page has the unit), and { style, bottle, sugar } as
+ *   words, e.g. 'American ales and IPA', '330 ml', 'Dextrose'.
  *   result is what calculatePriming() returned, or null.
  */
 export function computeView(raw = {}, options = {}) {
@@ -299,6 +310,16 @@ export function computeView(raw = {}, options = {}) {
     targetHint: targetHint(values.style, values.targetVols, !('targetVols' in fieldErrors), lang),
     styleGuide: styleGuideView(values.style, lang),
     showCustomBottle,
+    card: result
+      ? {
+          litres: plainNumber(Number(values.litres)),
+          tempC: plainNumber(Number(values.tempC)),
+          style: styleName(values.style, lang) ?? '',
+          targetVols: plainNumber(Number(values.targetVols)),
+          bottle: fill(t.bottleOption, { ml: plainNumber(Number(bottleMl)) }),
+          sugar: sugarName,
+        }
+      : null,
     result,
   };
 }
@@ -479,6 +500,184 @@ function ownValue(obj, key) {
 }
 
 // ---------------------------------------------------------------------------
+// Settings in the address (T27), pure
+// ---------------------------------------------------------------------------
+//
+// The settings live in the address after the #, the fragment. Browsers never
+// send the fragment to a server, and nothing is stored on the device. The
+// English and Thai pages read the same fragment.
+//
+//   calculator.html#l=20&t=20&s=american&v=2.4&b=330&sugar=dextrose
+//   calculator.html#l=23&t=30&s=custom&v=3.5&b=custom&ml=750&sugar=table
+//
+//   l      beer volume in litres, as typed
+//   t      highest temperature after fermentation in °C, as typed
+//   s      beer style: british, stout, american, lager, wheat or custom
+//   v      target CO2 in volumes, as typed
+//   b      bottle size: 330, 500, 620, 640 or custom
+//   ml     custom bottle size in ml, as typed (only with b=custom)
+//   sugar  dextrose or table
+//
+// Writing (settingsFragment): the keys in that order, empty fields left out,
+// values percent-encoded.
+//
+// Reading (readSettingsFragment) treats an odd address like bad typing, so
+// it never breaks the page:
+//   - Unknown keys are ignored. If a key comes twice, the first one counts.
+//   - l, t, v and ml must be 1 to MAX_SETTING_LENGTH characters of
+//     0-9 . , + - e E. They go into the field as they are, so 0, 45 or 2,4
+//     shows the field's own error message, as if typed. Anything else
+//     (letters, hex such as 0x14, script-looking text, very long text) is
+//     left out, and the field keeps the value it opens with.
+//   - s, b and sugar must be one of the values listed above (s also takes a
+//     STYLE_PRESETS id), or the field keeps the value it opens with.
+//   - A fragment longer than MAX_FRAGMENT_LENGTH is ignored as a whole, so
+//     a value cut short can never be read as a different number.
+//   - Fields the fragment leaves out keep the values they open with.
+
+/** Key in the address for each field, in the order they are written. */
+export const SETTINGS_KEYS = Object.freeze({
+  litres: 'l',
+  tempC: 't',
+  style: 's',
+  targetVols: 'v',
+  bottleSize: 'b',
+  customBottleMl: 'ml',
+  sugar: 'sugar',
+});
+
+/** Short name in the address for each style in STYLE_PRESETS. */
+export const STYLE_CODES = Object.freeze({
+  'british-ales': 'british',
+  'stout-porter': 'stout',
+  'american-ale-ipa': 'american',
+  'lager-pilsner': 'lager',
+  wheat: 'wheat',
+  custom: 'custom',
+});
+
+/** Longest number value the address takes, in characters. */
+export const MAX_SETTING_LENGTH = 24;
+
+/** Longest fragment the page reads, in characters (after the #). */
+export const MAX_FRAGMENT_LENGTH = 1000;
+
+/** Characters a number value in the address may have. */
+const NUMBER_SETTING = /^[0-9.,+\-eE]+$/;
+
+/** Field for each key in the address. A Map, so '__proto__' is just an unknown key. */
+const FIELD_FOR_KEY = new Map(Object.entries(SETTINGS_KEYS).map(([fieldKey, key]) => [key, fieldKey]));
+
+/** Style id for each short name in the address. */
+const STYLE_FOR_CODE = new Map(Object.entries(STYLE_CODES).map(([id, code]) => [code, id]));
+
+/**
+ * The fragment for the given field values, without the #.
+ * @param {object} raw Raw field values, as computeView() takes them. Missing
+ *   keys take their DEFAULT_VALUES value.
+ * @returns {string} e.g. 'l=20&t=20&s=american&v=2.4&b=330&sugar=dextrose'.
+ *   A value the address can't hold (empty, too long, letters) is left out.
+ */
+export function settingsFragment(raw = {}) {
+  const values = { ...DEFAULT_VALUES, ...definedOnly(raw) };
+  const bottleSize = bottleSetting(values.bottleSize);
+  const settings = {
+    litres: numberSetting(values.litres),
+    tempC: numberSetting(values.tempC),
+    style: ownValue(STYLE_CODES, values.style) ?? null,
+    targetVols: numberSetting(values.targetVols),
+    bottleSize,
+    customBottleMl: bottleSize === CUSTOM_BOTTLE ? numberSetting(values.customBottleMl) : null,
+    sugar: sugarSetting(values.sugar),
+  };
+  return Object.entries(SETTINGS_KEYS)
+    .filter(([fieldKey]) => settings[fieldKey] !== null)
+    .map(([fieldKey, key]) => `${key}=${encodeURIComponent(settings[fieldKey])}`)
+    .join('&');
+}
+
+/**
+ * Reads the settings from a fragment. Never throws.
+ * @param {string} hash location.hash, with or without the leading #.
+ * @returns {{ found: boolean, values: object }}
+ *   found is true when the fragment names at least one setting, even one
+ *   with a value the page can't use (so '#main', the skip link, is not
+ *   settings). values holds the fields to fill in, as raw field values
+ *   (style as its STYLE_PRESETS id); fields left out keep their opening values.
+ */
+export function readSettingsFragment(hash) {
+  const text = typeof hash === 'string' ? hash.replace(/^#/, '') : '';
+  const values = {};
+  let found = false;
+  if (text.length > MAX_FRAGMENT_LENGTH) return { found, values };
+  const seen = new Set();
+  for (const part of text.split('&')) {
+    const eq = part.indexOf('=');
+    const fieldKey = FIELD_FOR_KEY.get(eq < 0 ? part : part.slice(0, eq));
+    if (fieldKey === undefined) continue;
+    found = true;
+    if (seen.has(fieldKey)) continue;
+    seen.add(fieldKey);
+    const value = eq < 0 ? null : decodeSetting(part.slice(eq + 1));
+    const setting = value === null ? null : readSetting(fieldKey, value);
+    if (setting !== null) values[fieldKey] = setting;
+  }
+  if (values.bottleSize !== CUSTOM_BOTTLE) delete values.customBottleMl;
+  return { found, values };
+}
+
+/**
+ * An address with its fragment swapped for the given one.
+ * @param {string} href e.g. 'th/calculator.html' or a full address.
+ * @param {string} fragment Without the #. '' leaves the address with none.
+ */
+export function withFragment(href, fragment) {
+  const base = String(href ?? '').split('#')[0];
+  return fragment ? `${base}#${fragment}` : base;
+}
+
+/**
+ * The address Copy link copies: the page address without any ?query (other
+ * sites add trackers there), with the settings after the #.
+ * @param {string} pageHref location.href.
+ * @param {string} fragment settingsFragment() for the page now.
+ */
+export function shareLink(pageHref, fragment) {
+  return withFragment(String(pageHref ?? '').split(/[?#]/)[0], fragment);
+}
+
+function readSetting(fieldKey, value) {
+  if (fieldKey === 'style') return STYLE_FOR_CODE.get(value) ?? findStyle(value)?.id ?? null;
+  if (fieldKey === 'bottleSize') return bottleSetting(value);
+  if (fieldKey === 'sugar') return sugarSetting(value);
+  return numberSetting(value);
+}
+
+/** Percent-decoded text, or null for text too long to be a setting or badly encoded. */
+function decodeSetting(text) {
+  if (text.length > MAX_SETTING_LENGTH * 3) return null; // '%2C' is three characters for one
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return null;
+  }
+}
+
+/** Number text the address can hold, trimmed, or null. */
+function numberSetting(value) {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text.length <= MAX_SETTING_LENGTH && NUMBER_SETTING.test(text) ? text : null;
+}
+
+function bottleSetting(value) {
+  return value === CUSTOM_BOTTLE || BOTTLE_SIZES_ML.some((ml) => String(ml) === value) ? value : null;
+}
+
+function sugarSetting(value) {
+  return typeof value === 'string' && hasOwn(SUGAR_FACTORS, value) ? value : null;
+}
+
+// ---------------------------------------------------------------------------
 // DOM part (browser only)
 // ---------------------------------------------------------------------------
 
@@ -495,6 +694,23 @@ const FIELD_IDS = Object.freeze({
 
 /** Lines in the style guide panel on calculator.html (#style-guide-1 to -4). */
 const GUIDE_SLOTS = 4;
+
+/** Element ids on the printed bottling card for each computeView().card line (T27). */
+const CARD_IDS = Object.freeze({
+  litres: 'card-litres',
+  tempC: 'card-temp-c',
+  style: 'card-style',
+  targetVols: 'card-target-vols',
+  bottle: 'card-bottle',
+  sugar: 'card-sugar',
+});
+
+/**
+ * When the screen-reader line must say the same words again (Copy link
+ * pressed twice), the live region is emptied first and the words go back in
+ * after this many ms, so screen readers notice the change.
+ */
+export const REPEAT_DELAY_MS = 100;
 
 function initPage(doc) {
   const byId = (id) => doc.getElementById(id);
@@ -524,7 +740,24 @@ function initPage(doc) {
       label: byId(`style-guide-${i + 1}-label`),
       text: byId(`style-guide-${i + 1}-text`),
     })),
+    card: byId('bottling-card'),
+    cardLines: Object.entries(CARD_IDS).map(([key, id]) => ({ key, el: byId(id) })).filter((line) => line.el),
   };
+
+  // Copy link, Print bottling card and what they show (T27). Any of these
+  // can be missing; the calculator still works without them.
+  const share = {
+    block: byId('share'),
+    copy: byId('copy-link'),
+    print: byId('print-card'),
+    unavailable: byId('share-unavailable'),
+    status: byId('share-status'),
+    fallback: byId('share-fallback'),
+    link: byId('share-link'),
+  };
+  const shareButtons = [share.copy, share.print].filter(Boolean);
+  const langLink = byId('lang-switch');
+  const langBase = withFragment(langLink?.getAttribute('href') ?? '', '');
 
   // Lists come from priming.js, so the page and the maths always agree.
   const bottleSelect = field('bottleSize');
@@ -598,7 +831,15 @@ function initPage(doc) {
       setText(out.perBottleGrams, view.perBottleText);
       setText(out.residual, view.residualText);
     }
+    paintCard(view.card);
   };
+
+  // The settings list on the printed bottling card (print only, T27). It is
+  // filled in only while there is a result.
+  function paintCard(card) {
+    if (out.card) setHidden(out.card, !card);
+    for (const line of out.cardLines) setText(line.el, card ? card[line.key] : '');
+  }
 
   // Screen-reader line: worked out ANNOUNCE_DELAY_MS after the last change,
   // from what changed since the last time (announcement()). The page's own
@@ -619,20 +860,166 @@ function initPage(doc) {
     }, ANNOUNCE_DELAY_MS);
   };
 
+  // A line read out at once, outside the pause: "Link copied." (T27). The
+  // same words twice in a row are put back after REPEAT_DELAY_MS, so a
+  // screen reader reads them again.
+  const say = (line) => {
+    const region = out.announcer;
+    if (!region) return;
+    if (region.textContent !== line) {
+      region.textContent = line;
+      return;
+    }
+    region.textContent = '';
+    win.setTimeout(() => setText(region, line), REPEAT_DELAY_MS);
+  };
+
+  // --- Settings in the address (T27) --------------------------------------
+  // The address is changed with history.replaceState only: no new history
+  // entry per key press, no page load, nothing sent. Only a changed fragment
+  // is written. If the browser refuses (Safari limits how often a page may
+  // change its address), the address catches up on the next change; Copy
+  // link always uses the fields as they are.
+  const history = win.history;
+  const currentHash = () => String(win.location?.hash ?? '').replace(/^#/, '');
+  let fragmentNow = ''; // settingsFragment() for the fields now
+  let written = null; // the fragment last put in the address
+
+  const putInAddress = (fragment) => {
+    if (!history || typeof history.replaceState !== 'function') return false;
+    if (currentHash() === fragment) return true;
+    try {
+      history.replaceState(history.state, '', `#${fragment}`);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // The language switch carries the settings, so switching language keeps the calculation.
+  const writeAddress = (fragment) => {
+    if (langLink) setAttr(langLink, 'href', withFragment(langBase, fragment));
+    if (putInAddress(fragment)) written = fragment;
+  };
+
+  // Fields not in the settings go back to the values the page opens with.
+  const applySettings = (settings) => {
+    const style = settings.style ?? DEFAULT_VALUES.style;
+    styleSelect.value = style;
+    field('targetVols').value = settings.targetVols ?? targetForStyle(style) ?? DEFAULT_VALUES.targetVols;
+    bottleSelect.value = settings.bottleSize ?? DEFAULT_VALUES.bottleSize;
+    field('customBottleMl').value = settings.customBottleMl ?? DEFAULT_VALUES.customBottleMl;
+    field('litres').value = settings.litres ?? DEFAULT_VALUES.litres;
+    field('tempC').value = settings.tempC ?? DEFAULT_VALUES.tempC;
+    const sugar = settings.sugar ?? DEFAULT_VALUES.sugar;
+    for (const radio of sugarRadios) radio.checked = radio.value === sugar;
+    touched.clear();
+    for (const key of TEXT_FIELDS) if (hasOwn(settings, key)) touched.add(key);
+  };
+
+  // --- Copy link and Print bottling card (T27) ----------------------------
+  // Both need a result. Without one they stay focusable but marked
+  // aria-disabled, and #share-unavailable says why.
+  let canShare = false;
+  let copyRun = 0; // a change or a new press makes an older copy's answer stale
+  let paintedLink = null; // the link the status and fallback field are about
+
+  const currentLink = () => shareLink(win.location?.href ?? '', fragmentNow);
+
+  const setShareAvailable = (available) => {
+    canShare = available;
+    for (const button of shareButtons) {
+      setAttr(button, 'aria-disabled', available ? null : 'true');
+      setAttr(button, 'aria-describedby', available || !share.unavailable ? null : share.unavailable.id);
+    }
+    if (share.unavailable) setHidden(share.unavailable, available);
+  };
+
+  const clearShareFeedback = () => {
+    copyRun += 1;
+    if (share.status) {
+      setText(share.status, '');
+      setHidden(share.status, true);
+    }
+    if (share.fallback) setHidden(share.fallback, true);
+  };
+
+  const showCopied = () => {
+    if (share.fallback) setHidden(share.fallback, true);
+    if (share.status) {
+      setText(share.status, t.linkCopied);
+      setHidden(share.status, false);
+    }
+    say(t.linkCopied);
+  };
+
+  // No clipboard (an http:// address, an old browser) or the browser said
+  // no: show the link in a read-only field, selected, ready to copy.
+  const showLinkField = (link) => {
+    if (share.status) setHidden(share.status, true);
+    if (!share.fallback || !share.link) return;
+    share.link.value = link;
+    setHidden(share.fallback, false);
+    if (typeof share.link.focus === 'function') share.link.focus();
+    if (typeof share.link.select === 'function') share.link.select();
+    if (typeof share.link.setSelectionRange === 'function') share.link.setSelectionRange(0, link.length);
+  };
+
+  const copyLink = () => {
+    if (!canShare) return;
+    const link = currentLink();
+    copyRun += 1;
+    const run = copyRun;
+    const answer = (copied) => {
+      if (run !== copyRun) return;
+      if (copied) showCopied();
+      else showLinkField(link);
+    };
+    const clipboard = win.navigator?.clipboard;
+    if (!clipboard || typeof clipboard.writeText !== 'function') {
+      answer(false);
+      return;
+    }
+    try {
+      Promise.resolve(clipboard.writeText(link)).then(() => answer(true), () => answer(false));
+    } catch {
+      answer(false);
+    }
+  };
+
+  const printCard = () => {
+    if (canShare && typeof win.print === 'function') win.print();
+  };
+
+  const paintShare = (view) => {
+    setShareAvailable(view.hasResult);
+    const link = currentLink();
+    if (!view.hasResult || link !== paintedLink) clearShareFeedback();
+    paintedLink = link;
+  };
+
   // Last resort for a bug: hide the figures and notes rather than leave old
   // ones on screen, then let the error through so the browser logs it.
   // The opening render reads nothing out; it is what the first line compares with.
-  const render = (announce = true) => {
+  // write: false leaves the address as it is (a fresh page, no settings in it).
+  const render = ({ announce = true, write = true } = {}) => {
     let view;
     try {
-      view = computeView(readValues(), { touched, lang });
+      const values = readValues();
+      view = computeView(values, { touched, lang });
       paint(view);
+      fragmentNow = settingsFragment(values);
+      paintShare(view);
+      if (write) writeAddress(fragmentNow);
     } catch (err) {
       setHidden(out.values, true);
       setHidden(out.noteHighPressure, true);
       setHidden(out.noteNoSugar, true);
       setText(out.prompt, t.promptCheck);
       setHidden(out.prompt, false);
+      paintCard(null);
+      setShareAvailable(false);
+      clearShareFeedback();
       if (announce) announceLater({ hasResult: false, errors: {}, notes: [], prompt: t.promptCheck });
       throw err;
     }
@@ -663,7 +1050,33 @@ function initPage(doc) {
 
   for (const radio of sugarRadios) radio.addEventListener('change', () => render());
 
-  render(false);
+  // The buttons need JavaScript, so the block only shows once it runs.
+  if (share.block) setHidden(share.block, false);
+  if (share.copy) share.copy.addEventListener('click', copyLink);
+  if (share.print) share.print.addEventListener('click', printCard);
+
+  // A new fragment typed into the address bar (or Back to an older one)
+  // fills the fields in again and reads the result out after the pause.
+  // A fragment with no settings, such as #main from the skip link, gets the
+  // settings put back, so the address keeps the calculation.
+  if (typeof win.addEventListener === 'function') {
+    win.addEventListener('hashchange', () => {
+      const settings = readSettingsFragment(win.location?.hash);
+      if (settings.found) {
+        applySettings(settings.values);
+        render();
+      } else if (written !== null) {
+        putInAddress(written);
+      }
+    });
+  }
+
+  // Opening an address with settings fills the fields and shows the result.
+  // Nothing is read out, the same as when the page opens without settings.
+  // The address is then written out again in full, without anything it ignored.
+  const opening = readSettingsFragment(win.location?.hash);
+  if (opening.found) applySettings(opening.values);
+  render({ announce: false, write: opening.found });
 }
 
 function addOption(select, value, text) {

@@ -404,11 +404,19 @@ describe('THAI.md lists every Thai string (T15)', () => {
 
 describe('THAI.md pairs each Thai string in i18n.js with its English one (T22 tester)', () => {
   const I18N_HEADING = '## Text the calculator writes while you type (`docs/js/i18n.js`)';
+  // Strings added later sit in a dated section, e.g. "## Added Sun 29 Nov
+  // (T27)", in their own table headed "### ... (`docs/js/i18n.js`)" (T27).
+  // Every table under such a heading counts as THAI.md's i18n.js table.
+  const I18N_TABLE_HEADING = /^#{2,3} .*\(`docs\/js\/i18n\.js`\)$/;
   const i18nTable = () => {
-    const from = THAI_MD.indexOf(I18N_HEADING);
-    assert.ok(from >= 0, `THAI.md has "${I18N_HEADING}"`);
-    const next = THAI_MD.indexOf('\n## ', from + 1);
-    return THAI_MD.slice(from, next < 0 ? undefined : next).split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| English |'));
+    assert.ok(THAI_MD.split('\n').includes(I18N_HEADING), `THAI.md has "${I18N_HEADING}"`);
+    const rows = [];
+    let inTable = false;
+    for (const line of THAI_MD.split('\n')) {
+      if (line.startsWith('#')) inTable = I18N_TABLE_HEADING.test(line);
+      else if (inTable && line.startsWith('| ') && !line.startsWith('| English |')) rows.push(line);
+    }
+    return rows;
   };
   /** The English THAI.md lists next to a Thai string at this path in TEXT.th. */
   const englishFor = (keys) => {

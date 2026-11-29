@@ -26,7 +26,7 @@
       <ul>
         <li><a href="./">หน้าแรก</a></li>
         <li><a href="calculator.html" aria-current="page">คำนวณน้ำตาลไพรมิ่ง</a></li>
-        <li class="site-nav__lang"><a href="../calculator.html" hreflang="en" lang="en">English</a></li>
+        <li class="site-nav__lang"><a href="../calculator.html" hreflang="en" lang="en" id="lang-switch">English</a></li>
       </ul>
     </nav>
   </div>
@@ -35,12 +35,12 @@
 <main id="main" class="site-main">
   <div class="container">
     <h1>คำนวณน้ำตาลไพรมิ่ง</h1>
-    <p class="lead">ต้องใส่น้ำตาลเท่าไรตอนบรรจุขวด ทั้งแบตช์และต่อขวด</p>
-    <p>น้ำตาลน้อยไป เบียร์จะไม่ซ่า มากไป เบียร์จะพุ่งล้นตอนเปิด หรือขวดอาจระเบิด ปริมาณที่พอดีขึ้นอยู่กับว่ามีเบียร์เท่าไร อยากให้ซ่าแค่ไหน และหลังหมักเสร็จเบียร์เคยอุ่นขึ้นถึงกี่องศา</p>
+    <p class="lead no-print">ต้องใส่น้ำตาลเท่าไรตอนบรรจุขวด ทั้งแบตช์และต่อขวด</p>
+    <p class="no-print">น้ำตาลน้อยไป เบียร์จะไม่ซ่า มากไป เบียร์จะพุ่งล้นตอนเปิด หรือขวดอาจระเบิด ปริมาณที่พอดีขึ้นอยู่กับว่ามีเบียร์เท่าไร อยากให้ซ่าแค่ไหน และหลังหมักเสร็จเบียร์เคยอุ่นขึ้นถึงกี่องศา</p>
     <noscript><p class="note note--warning">เครื่องคำนวณนี้ต้องใช้ JavaScript เปิดใช้งานก่อนเพื่อดูผลลัพธ์</p></noscript>
 
     <div class="grid">
-      <section class="card card--accent" aria-labelledby="beer-heading">
+      <section class="card card--accent no-print" aria-labelledby="beer-heading">
         <h2 class="card__title" id="beer-heading">เบียร์ของคุณ</h2>
 
         <div class="field">
@@ -110,6 +110,18 @@
         </fieldset>
       </section>
 
+      <div class="print-only bottling-card" id="bottling-card" hidden>
+        <h2 class="card__title">เบียร์ของคุณ</h2>
+        <dl class="bottling-card__list">
+          <div><dt>ปริมาณเบียร์</dt><dd><span id="card-litres"></span> ลิตร</dd></div>
+          <div><dt>อุณหภูมิสูงสุดหลังหมักเสร็จ</dt><dd><span id="card-temp-c"></span> °C</dd></div>
+          <div><dt>สไตล์เบียร์</dt><dd id="card-style"></dd></div>
+          <div><dt>CO2 เป้าหมาย</dt><dd><span id="card-target-vols"></span> วอลุ่ม</dd></div>
+          <div><dt>ขนาดขวด</dt><dd id="card-bottle"></dd></div>
+          <div><dt>น้ำตาล</dt><dd id="card-sugar"></dd></div>
+        </dl>
+      </div>
+
       <section class="stack" aria-labelledby="result-heading">
         <h2 class="card__title" id="result-heading">น้ำตาลที่ต้องใส่</h2>
         <div id="result">
@@ -129,8 +141,22 @@
           </div>
         </div>
         <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
-        <p class="small muted">ถ้าผสมน้ำตาลลงในเบียร์ทั้งแบตช์ก่อนบรรจุ ให้ใช้ตัวเลขทั้งแบตช์ ถ้าใส่ทีละขวด ให้ใช้ตัวเลขต่อขวด</p>
-        <p class="small muted">หลังหมักเสร็จ เบียร์ยังมี CO2 เหลืออยู่บ้าง ยิ่งเบียร์เคยอุ่นมากก็ยิ่งเหลือน้อย เครื่องคำนวณจะหาว่าเหลือเท่าไร แล้วคิดน้ำตาลที่ต้องใส่ให้ถึงเป้าหมาย</p>
+        <div class="share no-print" id="share" hidden>
+          <div class="share__buttons">
+            <button type="button" id="copy-link" aria-disabled="true" aria-describedby="share-unavailable">คัดลอกลิงก์</button>
+            <button type="button" class="button--secondary" id="print-card" aria-disabled="true" aria-describedby="share-unavailable">พิมพ์การ์ดบรรจุขวด</button>
+          </div>
+          <p class="small muted" id="share-unavailable">คัดลอกลิงก์หรือพิมพ์การ์ดบรรจุขวดได้ เมื่อเครื่องคำนวณแสดงผลลัพธ์แล้ว</p>
+          <p class="small share__status" id="share-status" hidden></p>
+          <div class="share__fallback" id="share-fallback" hidden>
+            <label for="share-link">ลิงก์ของการคำนวณนี้</label>
+            <p class="hint" id="share-link-hint">เบราว์เซอร์คัดลอกลิงก์ให้ไม่ได้ เลือกลิงก์ในช่องนี้แล้วคัดลอกเอง</p>
+            <input type="text" id="share-link" readonly autocomplete="off" spellcheck="false" aria-describedby="share-link-hint">
+          </div>
+          <p class="small muted" id="share-note">ลิงก์นี้เก็บค่าที่ตั้งไว้ในที่อยู่เว็บ จึงบุ๊กมาร์กหรือแชร์ได้ ไม่มีการบันทึกหรือส่งข้อมูลไปที่ไหน</p>
+        </div>
+        <p class="small muted no-print">ถ้าผสมน้ำตาลลงในเบียร์ทั้งแบตช์ก่อนบรรจุ ให้ใช้ตัวเลขทั้งแบตช์ ถ้าใส่ทีละขวด ให้ใช้ตัวเลขต่อขวด</p>
+        <p class="small muted no-print">หลังหมักเสร็จ เบียร์ยังมี CO2 เหลืออยู่บ้าง ยิ่งเบียร์เคยอุ่นมากก็ยิ่งเหลือน้อย เครื่องคำนวณจะหาว่าเหลือเท่าไร แล้วคิดน้ำตาลที่ต้องใส่ให้ถึงเป้าหมาย</p>
       </section>
     </div>
   </div>

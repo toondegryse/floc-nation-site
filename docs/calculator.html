@@ -26,7 +26,7 @@
       <ul>
         <li><a href="./">Home</a></li>
         <li><a href="calculator.html" aria-current="page">Priming calculator</a></li>
-        <li class="site-nav__lang"><a href="th/calculator.html" hreflang="th" lang="th">ไทย</a></li>
+        <li class="site-nav__lang"><a href="th/calculator.html" hreflang="th" lang="th" id="lang-switch">ไทย</a></li>
       </ul>
     </nav>
   </div>
@@ -35,12 +35,12 @@
 <main id="main" class="site-main">
   <div class="container">
     <h1>Priming-sugar calculator</h1>
-    <p class="lead">How much sugar to add at bottling, for the whole batch and for each bottle.</p>
-    <p>Too little sugar gives flat beer. Too much gives gushers, or bottles that burst. The right amount depends on how much beer you have, how fizzy you want it and how warm it got after fermentation.</p>
+    <p class="lead no-print">How much sugar to add at bottling, for the whole batch and for each bottle.</p>
+    <p class="no-print">Too little sugar gives flat beer. Too much gives gushers, or bottles that burst. The right amount depends on how much beer you have, how fizzy you want it and how warm it got after fermentation.</p>
     <noscript><p class="note note--warning">The calculator needs JavaScript. Turn it on to see the results.</p></noscript>
 
     <div class="grid">
-      <section class="card card--accent" aria-labelledby="beer-heading">
+      <section class="card card--accent no-print" aria-labelledby="beer-heading">
         <h2 class="card__title" id="beer-heading">Your beer</h2>
 
         <div class="field">
@@ -110,6 +110,18 @@
         </fieldset>
       </section>
 
+      <div class="print-only bottling-card" id="bottling-card" hidden>
+        <h2 class="card__title">Your beer</h2>
+        <dl class="bottling-card__list">
+          <div><dt>Beer volume</dt><dd><span id="card-litres"></span> litres</dd></div>
+          <div><dt>Highest temperature after fermentation</dt><dd><span id="card-temp-c"></span> °C</dd></div>
+          <div><dt>Beer style</dt><dd id="card-style"></dd></div>
+          <div><dt>Target CO2</dt><dd><span id="card-target-vols"></span> volumes</dd></div>
+          <div><dt>Bottle size</dt><dd id="card-bottle"></dd></div>
+          <div><dt>Sugar</dt><dd id="card-sugar"></dd></div>
+        </dl>
+      </div>
+
       <section class="stack" aria-labelledby="result-heading">
         <h2 class="card__title" id="result-heading">Sugar to add</h2>
         <div id="result">
@@ -129,8 +141,22 @@
           </div>
         </div>
         <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
-        <p class="small muted">Mixing the sugar into the whole batch before bottling? Use the batch figure. Adding it to each bottle? Use the per-bottle figure.</p>
-        <p class="small muted">Beer keeps some CO2 after fermentation, and less of it the warmer it got. The calculator works out what is left, then the sugar needed to reach your target.</p>
+        <div class="share no-print" id="share" hidden>
+          <div class="share__buttons">
+            <button type="button" id="copy-link" aria-disabled="true" aria-describedby="share-unavailable">Copy link</button>
+            <button type="button" class="button--secondary" id="print-card" aria-disabled="true" aria-describedby="share-unavailable">Print bottling card</button>
+          </div>
+          <p class="small muted" id="share-unavailable">You can copy a link or print a bottling card once the calculator shows a result.</p>
+          <p class="small share__status" id="share-status" hidden></p>
+          <div class="share__fallback" id="share-fallback" hidden>
+            <label for="share-link">Link to this calculation</label>
+            <p class="hint" id="share-link-hint">Your browser didn't copy the link. Select it here and copy it.</p>
+            <input type="text" id="share-link" readonly autocomplete="off" spellcheck="false" aria-describedby="share-link-hint">
+          </div>
+          <p class="small muted" id="share-note">The link keeps these settings in the address, so you can bookmark or share it. Nothing is stored or sent.</p>
+        </div>
+        <p class="small muted no-print">Mixing the sugar into the whole batch before bottling? Use the batch figure. Adding it to each bottle? Use the per-bottle figure.</p>
+        <p class="small muted no-print">Beer keeps some CO2 after fermentation, and less of it the warmer it got. The calculator works out what is left, then the sugar needed to reach your target.</p>
       </section>
     </div>
   </div>

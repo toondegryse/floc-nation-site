@@ -49,6 +49,8 @@ export const TEXT = Object.freeze({
     typicalText: 'Most styles sit between {min} and {max} volumes. {high} goes up to {highMax}.',
     bottleOption: '{ml} ml',
     customBottleOption: 'Custom size',
+    // Shown under Copy link once the link is copied, and read out by screen readers (T27).
+    linkCopied: 'Link copied.',
     // English style names come from STYLE_PRESETS in priming.js.
     styleNames: null,
     // English error messages come from priming.js as they are. Its limits
@@ -89,6 +91,7 @@ export const TEXT = Object.freeze({
     typicalText: 'เบียร์ส่วนใหญ่อยู่ระหว่าง {min} ถึง {max} วอลุ่ม {high}ขึ้นไปได้ถึง {highMax}',
     bottleOption: '{ml} มล.',
     customBottleOption: 'กำหนดขนาดเอง',
+    linkCopied: 'คัดลอกลิงก์แล้ว',
     styleNames: Object.freeze({
       'british-ales': 'เอลสไตล์อังกฤษ',
       'stout-porter': 'สเตาต์และพอร์เตอร์',
