@@ -24,6 +24,11 @@
  * stops typing, and only when there is something new to say (as on the ABV
  * page). kegAnnouncement() (pure) works out the line.
  *
+ * Warm kegs: above HIGH_PRESSURE_BAR the high-pressure note shows just
+ * above the figures, and the screen-reader line mentions it once, after the
+ * figures, when it first shows (as the high-pressure note on the priming
+ * calculator).
+ *
  * Nothing is stored and nothing is sent: the page has no settings link.
  */
 
@@ -62,6 +67,14 @@ const STAND_INS = Object.freeze({ targetVols: 2.4, tempC: 4 });
  * screen-reader line is read out, in ms. Each key press starts the wait again.
  */
 export const ANNOUNCE_DELAY_MS = 1000;
+
+/**
+ * Settings above this many bar get the high-pressure note: check that the
+ * keg, regulator and fittings are rated for it (PROJECT.md, "Keg carbonation
+ * reference"). It is compared with the figure as shown, to 2 decimals, so
+ * the note shows from 2.01 bar and never next to "2.00".
+ */
+export const HIGH_PRESSURE_BAR = 2.0;
 
 /**
  * toFixed() writes numbers of 1e21 and up in exponent form ("1e+21"), so a
@@ -115,10 +128,16 @@ export function kegErrorMessage(err, lang = 'en') {
 /**
  * Everything the page shows for the given field values.
  *
- * "No extra pressure needed" shows when keg.js says so (the formula gives 0
- * psi or less), and also when the pressure is so small that it rounds to
- * 0.00 bar (under 0.005 bar, about 0.07 psi). No regulator can be set that
- * low, and "0.00 bar" would read as a setting.
+ * The no-pressure line shows instead of the figures when keg.js says no
+ * extra pressure is needed (the formula gives 0 psi or less: beer this cold
+ * takes up the target with the gauge at 0), and also when the pressure is
+ * so small that it rounds to 0.00 bar (under 0.005 bar, about 0.07 psi). No
+ * regulator can be set that low, and "0.00 bar" would read as a setting.
+ * The line says to set the regulator as low as it goes: the beer still
+ * needs gas connected.
+ *
+ * The high-pressure note shows with the figures, just above them, when the
+ * bar figure shown is above HIGH_PRESSURE_BAR.
  *
  * @param {object} raw Raw field values, as strings from the page.
  *   Missing keys take their DEFAULT_VALUES value.
@@ -134,6 +153,7 @@ export function kegErrorMessage(err, lang = 'en') {
  * @returns {{
  *   hasResult: boolean,
  *   noPressureNeeded: boolean,
+ *   highPressure: boolean,
  *   barText: string,
  *   psiText: string,
  *   errors: Object<string, string>,
@@ -144,8 +164,9 @@ export function kegErrorMessage(err, lang = 'en') {
  *   hasResult is true when there is a pressure to show. barText is bar to 2
  *   decimals and psiText psi to 1 decimal, without the unit: both '' unless
  *   hasResult, and never Infinity, NaN, negative or in exponent form.
- *   noPressureNeeded is true when the "no extra pressure needed" line shows
- *   instead of the figures.
+ *   noPressureNeeded is true when the no-pressure line shows instead of the
+ *   figures. highPressure is true when the high-pressure note shows with
+ *   the figures: only with a result, and only above HIGH_PRESSURE_BAR.
  *   errors maps a field (targetVols, tempC) to the message shown next to
  *   it, one per field.
  *   prompt is the line shown in the results area when there is neither a
@@ -175,6 +196,7 @@ export function computeKegView(raw = {}, options = {}) {
   const barText = result && !result.noPressureNeeded ? fixed(result.bar, 2) : '';
   const noPressureNeeded = result !== null && (result.noPressureNeeded || barText === fixed(0, 2));
   const hasResult = result !== null && !noPressureNeeded;
+  const highPressure = hasResult && Number(barText) > HIGH_PRESSURE_BAR;
 
   let prompt = '';
   if (!result) {
@@ -191,6 +213,7 @@ export function computeKegView(raw = {}, options = {}) {
   return {
     hasResult,
     noPressureNeeded,
+    highPressure,
     barText: hasResult ? barText : '',
     psiText: hasResult ? fixed(result.psi, 1) : '',
     errors,
@@ -207,8 +230,9 @@ export function computeKegView(raw = {}, options = {}) {
  *   - Field errors that are new or worded differently, word for word, in
  *     page order. When a marked field was fixed and the other is still
  *     marked, the "fix the marked fields" prompt.
- *   - With a pressure: "Set the regulator to {bar} bar, or {psi} psi."
- *   - With no extra pressure needed: that line.
+ *   - With a pressure: "Set the regulator to {bar} bar, or {psi} psi.",
+ *     plus the high-pressure note when it has just appeared.
+ *   - With no extra pressure needed: the no-pressure line, word for word.
  *   - Otherwise the prompt in the results area.
  *
  * The page writes the line into its live region only when it differs from
@@ -230,7 +254,11 @@ export function kegAnnouncement(view, before = null, lang = 'en') {
     const fixedOne = Object.keys(errorsBefore).some((key) => !hasOwn(view.errors, key));
     return fixedOne ? t.promptFix : '';
   }
-  if (view.hasResult) return fill(t.keg.announceResult, { bar: view.barText, psi: view.psiText });
+  if (view.hasResult) {
+    const line = fill(t.keg.announceResult, { bar: view.barText, psi: view.psiText });
+    const newHighPressure = Boolean(view.highPressure) && !before?.highPressure;
+    return newHighPressure ? `${line} ${t.keg.highPressure}` : line;
+  }
   if (view.noPressureNeeded) return t.keg.noPressureNeeded;
   return view.prompt;
 }
@@ -352,6 +380,7 @@ function initPage(doc) {
     prompt: byId('result-prompt'),
     noPressure: byId('note-no-pressure'),
     values: byId('result-values'),
+    highPressure: byId('note-high-pressure'),
     bar: byId('pressure-bar'),
     psi: byId('pressure-psi'),
     announcer: byId('result-announce'),
@@ -363,6 +392,7 @@ function initPage(doc) {
   styleSelect.value = DEFAULT_VALUES.style;
   field('targetVols').value = DEFAULT_VALUES.targetVols;
   setText(out.noPressure, t.keg.noPressureNeeded);
+  if (out.highPressure) setText(out.highPressure, t.keg.highPressure);
 
   // Hint ids from the HTML; the error id is added only while there is an error.
   const baseDescribedBy = new Map(FIELDS.map((key) => [key, field(key).getAttribute('aria-describedby') ?? '']));
@@ -390,6 +420,7 @@ function initPage(doc) {
     setHidden(out.prompt, view.prompt === '');
     setHidden(out.noPressure, !view.noPressureNeeded);
     setHidden(out.values, !view.hasResult);
+    if (out.highPressure) setHidden(out.highPressure, !view.highPressure);
     if (view.hasResult) {
       setText(out.bar, view.barText);
       setText(out.psi, view.psiText);
@@ -426,9 +457,10 @@ function initPage(doc) {
     } catch (err) {
       setHidden(out.values, true);
       setHidden(out.noPressure, true);
+      if (out.highPressure) setHidden(out.highPressure, true);
       setText(out.prompt, t.promptCheck);
       setHidden(out.prompt, false);
-      if (announce) announceLater({ hasResult: false, noPressureNeeded: false, errors: {}, prompt: t.promptCheck });
+      if (announce) announceLater({ hasResult: false, noPressureNeeded: false, highPressure: false, errors: {}, prompt: t.promptCheck });
       throw err;
     }
     if (announce) announceLater(view);

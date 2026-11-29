@@ -533,6 +533,8 @@ describe('T32 tester: THAI.md pairs the Thai on the keg pages with the English i
       [TEXT.en.keg.fieldNames.tempC, TEXT.th.keg.fieldNames.tempC],
       [TEXT.en.keg.promptFill, TEXT.th.keg.promptFill],
       [TEXT.en.keg.noPressureNeeded, TEXT.th.keg.noPressureNeeded],
+      // The warm-keg note, added after the T32 review.
+      [TEXT.en.keg.highPressure, TEXT.th.keg.highPressure],
       [TEXT.en.keg.announceResult, TEXT.th.keg.announceResult],
       ...Object.entries(TEXT.th.keg.errors).map(([key, thai]) => [`(${key})`, thai]),
     ];

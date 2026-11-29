@@ -851,9 +851,10 @@ describe('keg.html and th/keg.html: page wiring (T32)', () => {
       assert.ok(page.includes(`${live[0]}</div>`), 'starts empty, so opening the page reads nothing out');
     });
 
-    test(`${file}: the prompt, the no-pressure line and the figures sit in #result before the screen-reader line, and start hidden; bar comes before psi`, () => {
+    test(`${file}: the prompt, the no-pressure line, the figures and the high-pressure note sit in #result before the screen-reader line, and start hidden; bar comes before psi`, () => {
       const results = page.match(/<section class="stack" aria-labelledby="result-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
-      for (const id of ['result-prompt', 'note-no-pressure', 'result-values']) {
+      assert.match(byId('note-high-pressure') ?? '', /^<p class="note note--warning" id="note-high-pressure" hidden>$/, 'a note like the priming page\'s high-pressure note');
+      for (const id of ['result-prompt', 'note-high-pressure', 'note-no-pressure', 'result-values']) {
         assert.ok(results.includes(`id="${id}"`), `#${id} in the results section`);
         assert.match(byId(id), /\shidden(\s|>|=)/, `#${id} starts hidden`);
         assert.ok(results.indexOf(`id="${id}"`) < results.indexOf('id="result-announce"'), `#${id} comes before the screen-reader line`);
@@ -871,9 +872,13 @@ describe('keg.html and th/keg.html: page wiring (T32)', () => {
       const note = text(main).toLowerCase();
       if (lang === 'en') {
         assert.match(note, /set the regulator, keep the keg at this temperature and give it about a week/);
-        assert.match(note, /colder beer takes up co2 faster/);
+        // T32 review: a claim the page shows, not one about speed.
+        assert.match(note, /colder beer needs a lower setting/);
+        assert.doesNotMatch(note, /faster/);
       } else {
         assert.match(note, /เก็บถังเคกไว้ที่อุณหภูมินี้ แล้วรอประมาณหนึ่งสัปดาห์/);
+        assert.match(note, /เบียร์ที่เย็นกว่าใช้แรงดันต่ำกว่า/);
+        assert.doesNotMatch(note, /เร็วกว่า/);
       }
     });
 
