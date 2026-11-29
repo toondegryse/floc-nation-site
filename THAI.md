@@ -4,7 +4,7 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 
 **How to check:** read the Thai column. Change any Thai that sounds unnatural, too formal or wrong for Bangkok homebrewers. Write the fix next to it (a comment on the Trello card is fine). The builder copies the changes into the site.
 
-**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/calculator.html`, `docs/th/abv.html` and `docs/th/keg.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
+**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/calculator.html`, `docs/th/abv.html`, `docs/th/keg.html` and `docs/th/refractometer.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
 
 **Choices worth a second look:**
 - *Volumes* (the unit for CO2) is written วอลุ่ม. Decided: Toon keeps วอลุ่ม rather than the English word (Sat 21 Nov).
@@ -366,3 +366,69 @@ The keg carbonation calculator (`docs/th/keg.html`) and one new line on the prim
 | (tempC.empty) | ใส่อุณหภูมิถังเคก เป็น °C |
 | (tempC.not-number) | อุณหภูมิถังเคกต้องเป็นตัวเลข |
 | (tempC.out-of-range) | อุณหภูมิถังเคกต้องอยู่ระหว่าง {min} ถึง {max} °C |
+
+## Added Sun 29 Nov (T33)
+
+The refractometer calculator (`docs/th/refractometer.html`) and one new line on the ABV calculator that links to it. Draft Thai, for the same check as the rest of this list. The refractometer page's skip link, home link, menu, JavaScript note and footer are the same as on the calculator page. Its headings (ค่าที่วัดได้, เบียร์ของคุณ), the four result labels (OG, FG, ABV and apparent attenuation) and เปอร์เซ็นต์ are the ABV page's, so they aren't listed again.
+
+**Choices worth a second look:**
+- *Refractometer* is รีแฟรกโตมิเตอร์, and the page title is คำนวณค่าจากรีแฟรกโตมิเตอร์. Some Thai shops sell it as เครื่องวัดความหวาน (Brix meter). Would that read more naturally to Bangkok homebrewers, or sound like a tool for fruit?
+- *Brix* is บริกซ์: ค่าบริกซ์เริ่มต้น and ค่าบริกซ์สุดท้าย, like ค่าความถ่วงจำเพาะเริ่มต้น and สุดท้าย on the ABV page. The unit after the two Brix fields stays °Bx, as refractometers print it. OK, or บริกซ์ there too?
+- *Wort correction factor* is ค่าปรับแก้เวิร์ต, with the English term in brackets on the label, as with apparent attenuation on the ABV page. Is there a word Thai homebrewers already use?
+- *Corrected for alcohol* is ปรับแก้เพื่อหักผลของแอลกอฮอล์ ("adjusted to take out the effect of the alcohol"), and *throws the reading off* is ทำให้ค่าที่อ่านได้เพี้ยน. Clear?
+- Screen-reader lines: ค่า OG {og} before fermentation, and ค่า OG {og} ค่า FG {fg} แอลกอฮอล์ {abv} % ค่าการย่อยน้ำตาล {attenuation} % with a final reading, are read out a moment after typing stops, e.g. "ค่า OG 1.0485 ค่า FG 1.0125 แอลกอฮอล์ 4.72 % ค่าการย่อยน้ำตาล 74.2 %". Do they sound natural read aloud?
+- (originalBrix.gravity) and (finalBrix.gravity) are for a gravity reading such as 1.050 typed in a Brix field. Both have the same Thai, with 12.5 as the example, as the English does.
+- (finalBrix.fg-too-low) and (finalBrix.fg-above-og) are for two Brix readings that together give a final gravity the formula can't sensibly give: below {min} (0.980), or above the starting gravity.
+- The lines with a link in the middle are listed whole first, then in the parts the page splits them into: before the link, the link, after the link.
+
+### Refractometer page (`docs/th/refractometer.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Refractometer calculator · Floc Nation | คำนวณค่าจากรีแฟรกโตมิเตอร์ · Floc Nation |
+| Turn refractometer Brix readings into gravity, and correct the final reading for alcohol to work out the ABV. | แปลงค่าบริกซ์จากรีแฟรกโตมิเตอร์เป็นค่าความถ่วงจำเพาะ และปรับแก้ค่าที่วัดหลังหมักเพื่อหักผลของแอลกอฮอล์ แล้วหาค่า ABV |
+| Refractometer calculator | คำนวณค่าจากรีแฟรกโตมิเตอร์ |
+| Gravity from your refractometer's Brix readings, and the ABV once the beer has fermented. | ค่าความถ่วงจำเพาะจากค่าบริกซ์ที่อ่านได้จากรีแฟรกโตมิเตอร์ และค่า ABV เมื่อเบียร์หมักเสร็จแล้ว |
+| A refractometer needs only a few drops, so a reading takes seconds. Before fermentation the Brix converts straight to a gravity. After fermentation the alcohol throws the reading off, so the final reading needs a correction, worked out from both readings. | รีแฟรกโตมิเตอร์ใช้ตัวอย่างแค่ไม่กี่หยด อ่านค่าได้ในไม่กี่วินาที ก่อนหมัก ค่าบริกซ์แปลงเป็นค่าความถ่วงจำเพาะได้ตรงๆ หลังหมัก แอลกอฮอล์ทำให้ค่าที่อ่านได้เพี้ยน ค่าที่วัดหลังหมักจึงต้องปรับแก้ โดยคิดจากค่าที่วัดทั้งสองครั้ง |
+| Using a hydrometer? The ABV calculator takes gravity readings. | ถ้าวัดด้วยไฮโดรมิเตอร์ เครื่องคำนวณ ABV ใช้ค่าความถ่วงจำเพาะได้เลย |
+| Using a hydrometer? The (before the link) | ถ้าวัดด้วยไฮโดรมิเตอร์ |
+| ABV calculator (the link) | เครื่องคำนวณ ABV |
+| takes gravity readings. (after the link) | ใช้ค่าความถ่วงจำเพาะได้เลย |
+| Original Brix | ค่าบริกซ์เริ่มต้น |
+| Read it on brew day, once the wort is cooled and mixed, before the yeast goes in. | วัดในวันต้ม ตอนเวิร์ตเย็นลงและผสมเข้ากันดีแล้ว ก่อนใส่ยีสต์ |
+| Final Brix | ค่าบริกซ์สุดท้าย |
+| Optional. Leave it blank until the beer has fermented: with equal readings the formula shows a small ABV that isn't there. | ไม่ต้องใส่ก็ได้ ปล่อยว่างไว้จนกว่าเบียร์จะหมักเสร็จ ถ้าสองค่าเท่ากัน สูตรนี้จะแสดงค่า ABV เล็กน้อยทั้งที่ยังไม่มีแอลกอฮอล์ |
+| Wort correction factor | ค่าปรับแก้เวิร์ต (wort correction factor) |
+| Usually between 1.02 and 1.06. 1.04 is a common starting point. | ส่วนใหญ่อยู่ระหว่าง 1.02 ถึง 1.06 ค่า 1.04 เป็นจุดเริ่มต้นที่ใช้กันทั่วไป |
+| The final reading is corrected for alcohol from both readings, with the formula most refractometer calculators use. ABV is (OG − FG) × 131.25, as on the ABV calculator. | ค่าที่วัดหลังหมักจะถูกปรับแก้เพื่อหักผลของแอลกอฮอล์ โดยใช้ค่าที่วัดทั้งสองครั้ง ด้วยสูตรที่เครื่องคำนวณรีแฟรกโตมิเตอร์ส่วนใหญ่ใช้ ค่า ABV คิดจาก (OG − FG) × 131.25 เหมือนในเครื่องคำนวณ ABV |
+| Wort isn't plain sugar water, so a refractometer reads it a little high. The correction factor makes up the difference: each Brix reading is divided by it. | เวิร์ตไม่ใช่น้ำเชื่อมน้ำตาลล้วน รีแฟรกโตมิเตอร์จึงอ่านค่าได้สูงกว่าจริงเล็กน้อย ค่าปรับแก้เวิร์ตชดเชยส่วนต่างนี้ โดยนำค่าบริกซ์แต่ละค่ามาหารด้วยค่านี้ |
+
+### ABV calculator page, the line to the refractometer calculator (`docs/th/abv.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Using a refractometer? The refractometer calculator converts Brix and corrects the final reading. | ถ้าวัดด้วยรีแฟรกโตมิเตอร์ เครื่องคำนวณรีแฟรกโตมิเตอร์ จะแปลงค่าบริกซ์ และปรับแก้ค่าที่วัดหลังหมักให้ |
+| Using a refractometer? The (before the link) | ถ้าวัดด้วยรีแฟรกโตมิเตอร์ |
+| refractometer calculator (the link) | เครื่องคำนวณรีแฟรกโตมิเตอร์ |
+| converts Brix and corrects the final reading. (after the link) | จะแปลงค่าบริกซ์ และปรับแก้ค่าที่วัดหลังหมักให้ |
+
+### Text the refractometer calculator writes while you type (`docs/js/i18n.js`)
+
+| English | ไทย (Thai) |
+|---|---|
+| original Brix | ค่าบริกซ์เริ่มต้น |
+| Fill in the {fields} to see the gravity. | กรอก{fields} เพื่อดูค่าความถ่วงจำเพาะ |
+| Starting gravity {og}. | ค่า OG {og} |
+| Starting gravity {og}, final gravity {fg}, {abv} % ABV, {attenuation} % apparent attenuation. | ค่า OG {og} ค่า FG {fg} แอลกอฮอล์ {abv} % ค่าการย่อยน้ำตาล {attenuation} % |
+| (originalBrix.empty) | ใส่ค่าบริกซ์เริ่มต้น เช่น 12.5 |
+| (originalBrix.not-number) | ค่าบริกซ์เริ่มต้นต้องเป็นตัวเลข เช่น 12.5 |
+| (originalBrix.gravity) | ค่านี้ดูเหมือนค่าความถ่วงจำเพาะ ใส่ค่าบริกซ์แทน เช่น 12.5 |
+| (originalBrix.out-of-range) | ค่าบริกซ์เริ่มต้นต้องมากกว่า {min} และไม่เกิน {max} |
+| (finalBrix.not-number) | ค่าบริกซ์สุดท้ายต้องเป็นตัวเลข เช่น 6.5 |
+| (finalBrix.gravity) | ค่านี้ดูเหมือนค่าความถ่วงจำเพาะ ใส่ค่าบริกซ์แทน เช่น 12.5 |
+| (finalBrix.out-of-range) | ค่าบริกซ์สุดท้ายต้องอยู่ระหว่าง {min} ถึง {max} |
+| (finalBrix.above-original) | ค่าบริกซ์สุดท้ายต้องไม่สูงกว่าค่าบริกซ์เริ่มต้น |
+| (finalBrix.fg-too-low) | ค่าที่วัดได้ทั้งสองค่าให้ค่า FG ต่ำกว่า {min} ลองตรวจค่าบริกซ์ทั้งสองอีกครั้ง |
+| (finalBrix.fg-above-og) | ค่าที่วัดได้ทั้งสองค่าให้ค่า FG สูงกว่าค่า OG ลองตรวจค่าบริกซ์ทั้งสองอีกครั้ง |
+| (correctionFactor.not-number) | ค่าปรับแก้เวิร์ตต้องเป็นตัวเลข เช่น 1.04 |
+| (correctionFactor.out-of-range) | ค่าปรับแก้เวิร์ตต้องอยู่ระหว่าง {min} ถึง {max} |

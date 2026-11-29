@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Google Fonts entries in style-src and font-src are for the preview only. Remove them once Manrope and Noto Sans Thai are self-hosted (before gate G3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>คำนวณค่าจากรีแฟรกโตมิเตอร์ · Floc Nation</title>
+<meta name="description" content="แปลงค่าบริกซ์จากรีแฟรกโตมิเตอร์เป็นค่าความถ่วงจำเพาะ และปรับแก้ค่าที่วัดหลังหมักเพื่อหักผลของแอลกอฮอล์ แล้วหาค่า ABV">
+<meta name="theme-color" content="#FDFDFD">
+<link rel="alternate" hreflang="en" href="../refractometer.html">
+<link rel="alternate" hreflang="th" href="refractometer.html">
+<link rel="stylesheet" href="../css/site.css">
+<script type="module" src="../js/refractometer-page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="./" aria-label="Floc Nation หน้าแรก">
+      <img src="../assets/floc-nation-badge.svg" alt="Floc Nation" width="173" height="123">
+    </a>
+    <nav class="site-nav" aria-label="เมนูหลัก">
+      <ul>
+        <li><a href="./">หน้าแรก</a></li>
+        <li><a href="calculator.html">ไพรมิ่ง</a></li>
+        <li><a href="abv.html">ABV</a></li>
+        <li class="site-nav__lang"><a href="../refractometer.html" hreflang="en" lang="en">English</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <div class="container">
+    <h1>คำนวณค่าจากรีแฟรกโตมิเตอร์</h1>
+    <p class="lead">ค่าความถ่วงจำเพาะจากค่าบริกซ์ที่อ่านได้จากรีแฟรกโตมิเตอร์ และค่า ABV เมื่อเบียร์หมักเสร็จแล้ว</p>
+    <p>รีแฟรกโตมิเตอร์ใช้ตัวอย่างแค่ไม่กี่หยด อ่านค่าได้ในไม่กี่วินาที ก่อนหมัก ค่าบริกซ์แปลงเป็นค่าความถ่วงจำเพาะได้ตรงๆ หลังหมัก แอลกอฮอล์ทำให้ค่าที่อ่านได้เพี้ยน ค่าที่วัดหลังหมักจึงต้องปรับแก้ โดยคิดจากค่าที่วัดทั้งสองครั้ง</p>
+    <p class="no-print">ถ้าวัดด้วยไฮโดรมิเตอร์ <a href="abv.html">เครื่องคำนวณ ABV</a> ใช้ค่าความถ่วงจำเพาะได้เลย</p>
+    <noscript><p class="note note--warning">เครื่องคำนวณนี้ต้องใช้ JavaScript เปิดใช้งานก่อนเพื่อดูผลลัพธ์</p></noscript>
+
+    <div class="grid">
+      <section class="card card--accent" aria-labelledby="readings-heading">
+        <h2 class="card__title" id="readings-heading">ค่าที่วัดได้</h2>
+
+        <div class="field">
+          <label for="original-brix">ค่าบริกซ์เริ่มต้น</label>
+          <p class="hint" id="original-brix-hint">วัดในวันต้ม ตอนเวิร์ตเย็นลงและผสมเข้ากันดีแล้ว ก่อนใส่ยีสต์</p>
+          <div class="input-unit">
+            <input type="text" id="original-brix" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="original-brix-hint">
+            <span class="input-unit__unit" aria-hidden="true">°Bx</span>
+          </div>
+          <p class="field-error" id="original-brix-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="final-brix">ค่าบริกซ์สุดท้าย</label>
+          <p class="hint" id="final-brix-hint">ไม่ต้องใส่ก็ได้ ปล่อยว่างไว้จนกว่าเบียร์จะหมักเสร็จ ถ้าสองค่าเท่ากัน สูตรนี้จะแสดงค่า ABV เล็กน้อยทั้งที่ยังไม่มีแอลกอฮอล์</p>
+          <div class="input-unit">
+            <input type="text" id="final-brix" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="final-brix-hint">
+            <span class="input-unit__unit" aria-hidden="true">°Bx</span>
+          </div>
+          <p class="field-error" id="final-brix-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="correction-factor">ค่าปรับแก้เวิร์ต (wort correction factor)</label>
+          <p class="hint" id="correction-factor-hint">ส่วนใหญ่อยู่ระหว่าง 1.02 ถึง 1.06 ค่า 1.04 เป็นจุดเริ่มต้นที่ใช้กันทั่วไป</p>
+          <input type="text" id="correction-factor" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="correction-factor-hint">
+          <p class="field-error" id="correction-factor-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="stack" aria-labelledby="result-heading">
+        <h2 class="card__title" id="result-heading">เบียร์ของคุณ</h2>
+        <div id="result">
+          <p class="note" id="result-prompt" hidden></p>
+          <div class="card card--dark" id="result-values" hidden>
+            <p class="result" id="result-og">
+              <span class="result__label" id="og-label">ค่าความถ่วงจำเพาะเริ่มต้น (OG)</span>
+              <span class="result__value" id="og-value"></span>
+            </p>
+            <p class="result" id="result-fg" hidden>
+              <span class="result__label" id="fg-label">ค่าความถ่วงจำเพาะสุดท้าย (FG)</span>
+              <span class="result__value" id="fg-value"></span>
+            </p>
+            <p class="result" id="result-abv" hidden>
+              <span class="result__label" id="abv-label">แอลกอฮอล์ (ABV)</span>
+              <span class="result__value"><span id="abv-percent"></span><span class="result__unit" aria-hidden="true">%</span><span class="visually-hidden"> เปอร์เซ็นต์</span></span>
+            </p>
+            <p class="result" id="result-attenuation" hidden>
+              <span class="result__label" id="attenuation-label">ค่าการย่อยน้ำตาล (apparent attenuation)</span>
+              <span class="result__value"><span id="attenuation-percent"></span><span class="result__unit" aria-hidden="true">%</span><span class="visually-hidden"> เปอร์เซ็นต์</span></span>
+            </p>
+          </div>
+        </div>
+        <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
+        <p class="small muted">ค่าที่วัดหลังหมักจะถูกปรับแก้เพื่อหักผลของแอลกอฮอล์ โดยใช้ค่าที่วัดทั้งสองครั้ง ด้วยสูตรที่เครื่องคำนวณรีแฟรกโตมิเตอร์ส่วนใหญ่ใช้ ค่า ABV คิดจาก (OG − FG) × 131.25 เหมือนในเครื่องคำนวณ ABV</p>
+        <p class="small muted">เวิร์ตไม่ใช่น้ำเชื่อมน้ำตาลล้วน รีแฟรกโตมิเตอร์จึงอ่านค่าได้สูงกว่าจริงเล็กน้อย ค่าปรับแก้เวิร์ตชดเชยส่วนต่างนี้ โดยนำค่าบริกซ์แต่ละค่ามาหารด้วยค่านี้</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__tagline">ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ</p>
+    <p class="site-footer__label" id="social-label">ติดตามเราในชื่อ flocnationbrew ได้ที่</p>
+    <nav aria-labelledby="social-label">
+      <ul class="social-links">
+        <li><a href="https://www.instagram.com/flocnationbrew/">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@flocnationbrew">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@flocnationbrew">TikTok</a></li>
+        <li><a href="https://www.facebook.com/flocnationbrew">Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

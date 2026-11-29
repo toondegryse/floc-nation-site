@@ -3,9 +3,10 @@
  *
  * Plain data and two small helpers: no DOM code and no imports. The page's
  * own HTML holds its fixed text (labels, hints, headings); this file holds
- * the text calculator.js, abv-page.js and keg-page.js write while the brewer
- * types. The ABV calculator's words are under `abv` (T28), the keg
- * carbonation calculator's under `keg` (T32); the shared prompts (promptFix,
+ * the text calculator.js, abv-page.js, keg-page.js and refractometer-page.js
+ * write while the brewer types. The ABV calculator's words are under `abv`
+ * (T28), the keg carbonation calculator's under `keg` (T32), the
+ * refractometer calculator's under `refractometer` (T33); the shared prompts (promptFix,
  * promptCheck, the list words and errorFallback) serve every calculator. The
  * style guides live in styles.js.
  *
@@ -86,6 +87,19 @@ export const TEXT = Object.freeze({
       // Not shown: screen readers read it out a moment after typing stops.
       announceResult: 'Set the regulator to {bar} bar, or {psi} psi.',
       // English error messages come from keg.js as they are.
+      errors: null,
+    }),
+    // The refractometer calculator (docs/refractometer.html, T33).
+    refractometer: Object.freeze({
+      // Only the original Brix must be filled in: the final Brix waits for
+      // fermentation and the correction factor opens at 1.04.
+      fieldNames: Object.freeze({ originalBrix: 'original Brix' }),
+      promptFill: 'Fill in the {fields} to see the gravity.',
+      // Not shown: screen readers read these out a moment after typing stops.
+      // {og} and {fg} have 4 decimals, {abv} 2 and {attenuation} 1.
+      announceOg: 'Starting gravity {og}.',
+      announceResult: 'Starting gravity {og}, final gravity {fg}, {abv} % ABV, {attenuation} % apparent attenuation.',
+      // English error messages come from refractometer.js as they are.
       errors: null,
     }),
   }),
@@ -201,6 +215,31 @@ export const TEXT = Object.freeze({
         'tempC.empty': 'ใส่อุณหภูมิถังเคก เป็น °C',
         'tempC.not-number': 'อุณหภูมิถังเคกต้องเป็นตัวเลข',
         'tempC.out-of-range': 'อุณหภูมิถังเคกต้องอยู่ระหว่าง {min} ถึง {max} °C',
+      }),
+    }),
+    refractometer: Object.freeze({
+      fieldNames: Object.freeze({ originalBrix: 'ค่าบริกซ์เริ่มต้น' }),
+      promptFill: 'กรอก{fields} เพื่อดูค่าความถ่วงจำเพาะ',
+      announceOg: 'ค่า OG {og}',
+      announceResult: 'ค่า OG {og} ค่า FG {fg} แอลกอฮอล์ {abv} % ค่าการย่อยน้ำตาล {attenuation} %',
+      // Keyed "<field>.<code>", from RefractometerInputError (refractometer.js),
+      // filled with the error's values: {min} and {max} for out-of-range,
+      // {min} for fg-too-low. Only the codes the page can meet are here: the
+      // final Brix may be blank, and the correction factor is only checked
+      // for being a number in its range.
+      errors: Object.freeze({
+        'originalBrix.empty': 'ใส่ค่าบริกซ์เริ่มต้น เช่น 12.5',
+        'originalBrix.not-number': 'ค่าบริกซ์เริ่มต้นต้องเป็นตัวเลข เช่น 12.5',
+        'originalBrix.gravity': 'ค่านี้ดูเหมือนค่าความถ่วงจำเพาะ ใส่ค่าบริกซ์แทน เช่น 12.5',
+        'originalBrix.out-of-range': 'ค่าบริกซ์เริ่มต้นต้องมากกว่า {min} และไม่เกิน {max}',
+        'finalBrix.not-number': 'ค่าบริกซ์สุดท้ายต้องเป็นตัวเลข เช่น 6.5',
+        'finalBrix.gravity': 'ค่านี้ดูเหมือนค่าความถ่วงจำเพาะ ใส่ค่าบริกซ์แทน เช่น 12.5',
+        'finalBrix.out-of-range': 'ค่าบริกซ์สุดท้ายต้องอยู่ระหว่าง {min} ถึง {max}',
+        'finalBrix.above-original': 'ค่าบริกซ์สุดท้ายต้องไม่สูงกว่าค่าบริกซ์เริ่มต้น',
+        'finalBrix.fg-too-low': 'ค่าที่วัดได้ทั้งสองค่าให้ค่า FG ต่ำกว่า {min} ลองตรวจค่าบริกซ์ทั้งสองอีกครั้ง',
+        'finalBrix.fg-above-og': 'ค่าที่วัดได้ทั้งสองค่าให้ค่า FG สูงกว่าค่า OG ลองตรวจค่าบริกซ์ทั้งสองอีกครั้ง',
+        'correctionFactor.not-number': 'ค่าปรับแก้เวิร์ตต้องเป็นตัวเลข เช่น 1.04',
+        'correctionFactor.out-of-range': 'ค่าปรับแก้เวิร์ตต้องอยู่ระหว่าง {min} ถึง {max}',
       }),
     }),
   }),

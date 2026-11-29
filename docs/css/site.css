@@ -972,6 +972,18 @@ button[aria-disabled="true"]:hover,
     padding-block: var(--space-4);
   }
 
+  /* A heading stays on the same page as what follows it. On A4 the ABV
+     page's results heading ("Your beer") used to end page 1, with the
+     figures on page 2 (T28 review). The results headings on the ABV, keg
+     and refractometer pages are h2s followed by #result (T33).
+     page-break-after is the older name, for older browsers. */
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
   /* The short rule under the headline, drawn as a border so it prints. */
   .site-main h1::after {
     height: 0;
