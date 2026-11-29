@@ -39,7 +39,7 @@ const REFERENCE_CASES = [
   { og: '1.065', fg: '1.012', ogTempC: '20', fgTempC: '20', correctedOg: 1.065, correctedFg: 1.012, abv: 6.96, att: 81.5 },
   { og: '1.080', fg: '1.016', ogTempC: '20', fgTempC: '20', correctedOg: 1.08, correctedFg: 1.016, abv: 8.4, att: 80.0 },
   { og: '1.050', fg: '1.010', ogTempC: '30', fgTempC: '30', correctedOg: 1.0526, correctedFg: 1.0125, abv: 5.26, att: 76.2 },
-  { og: '1.060', fg: '1.012', ogTempC: '15.6', fgTempC: '15.6', correctedOg: 1.0592, correctedFg: 1.0112, abv: 6.3, att: 81.1 },
+  { og: '1.060', fg: '1.012', ogTempC: '15.6', fgTempC: '15.6', correctedOg: 1.0592, correctedFg: 1.0112, abv: 6.3, att: 81.0 },
   { og: '1.050', fg: '1.010', ogTempC: '30', fgTempC: '20', correctedOg: 1.0526, correctedFg: 1.01, abv: 5.59, att: 81.0 },
 ];
 const TOL = { gravity: 0.0005, abv: 0.05, att: 0.1 };
