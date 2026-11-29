@@ -44,6 +44,33 @@ The PM never approves a gate itself. Gates are cards in the "Needs you" list on 
 - A social profile kit in the same identity for Instagram, YouTube, Facebook and TikTok: profile picture, banners where a channel has one, and matching bios. Toon uploads it to the channels himself.
 - The site is Thai and English. English first on the preview; at go-live all communication is Thai first. A native speaker Toon knows checks the Thai before it ships.
 
+## Added by Toon (Sun 29 Nov 2026)
+
+These ship before go-live: G3 waits on them.
+
+- **Fixes library.** Four to six short pieces on real home-brewing problems and how they get fixed (for example gushing bottles, flat beer, fermenting in Bangkok heat, cloudy beer), in English and Thai, linking to the calculators where they help. Toon signs off the English copy at gate **G4** (the PM raises it when T24 is done), the same way as G1.
+- **ABV calculator.** A second tool. The brewer enters the starting and final gravity readings, and optionally the temperature the sample was read at. The page shows ABV and apparent attenuation. Reference below.
+- **Calculator extras.** A link that keeps the priming calculator's settings, to bookmark or share (the settings live in the address only: nothing is stored or tracked), a printable bottling card, and the site working offline once it has been visited.
+- **Dextrose dispenser page.** A build log for the dispenser: the problem it solves, how it works, where it's at. Toon supplies the notes and photos at gate **G5**. Photos show no faces or house details and carry no location data.
+- A branded "page not found" page in both languages (part of T10).
+
+### ABV reference
+
+- ABV % = `(OG − FG) × 131.25` (the standard formula most homebrew calculators show by default)
+- Apparent attenuation % = `(OG − FG) ÷ (OG − 1) × 100`
+- Temperature correction (optional; the hydrometer is calibrated at 20 °C unless the brewer changes it). Temperatures in °F: `corrected = reading × k(sample) ÷ k(calibration)`, where `k(F) = 1.00130346 − 0.000134722124·F + 0.00000204052596·F² − 0.00000000232820948·F³`
+- Readings are specific gravity, written like 1.050. A final gravity above the starting gravity is a clear inline error. Equal readings give 0 %.
+
+Reference cases (the tester checks ABV to ±0.05, attenuation to ±0.1 and corrected gravity to ±0.0005):
+
+| OG | FG | Read at | Hydrometer | Corrected OG / FG | ABV % | Attenuation % |
+|---|---|---|---|---|---|---|
+| 1.050 | 1.010 | 20 °C | 20 °C | 1.0500 / 1.0100 | 5.25 | 80.0 |
+| 1.065 | 1.012 | 20 °C | 20 °C | 1.0650 / 1.0120 | 6.96 | 81.5 |
+| 1.080 | 1.016 | 20 °C | 20 °C | 1.0800 / 1.0160 | 8.40 | 80.0 |
+| 1.050 | 1.010 | 30 °C | 20 °C | 1.0526 / 1.0125 | 5.26 | 76.2 |
+| 1.060 | 1.012 | 15.6 °C | 20 °C | 1.0592 / 1.0112 | 6.30 | 81.1 |
+
 ## Out of scope for v1
 
 - Shop, payments, sign-up forms, newsletters or any form that collects data.
