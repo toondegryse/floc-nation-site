@@ -421,6 +421,8 @@ describe('THAI.md pairs each Thai string in i18n.js with its English one (T22 te
   /** The English THAI.md lists next to a Thai string at this path in TEXT.th. */
   const englishFor = (keys) => {
     if (keys[0] === 'errors') return `(${keys[1]})`;
+    // The ABV calculator's errors (T28), e.g. (og.points): English comes from abv.js.
+    if (keys[0] === 'abv' && keys[1] === 'errors') return `(${keys[2]})`;
     if (keys[0] === 'errorFallback') return '(any other input problem)';
     if (keys[0] === 'styleNames') return STYLE_PRESETS.find((p) => p.id === keys[1])?.name;
     return keys.reduce((o, k) => o?.[k], TEXT.en);

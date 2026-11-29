@@ -1070,4 +1070,14 @@ button[aria-disabled="true"]:hover,
   .site-footer__tagline {
     margin: 0;
   }
+
+  /* Buttons are white on navy on screen. Browsers leave the navy off paper,
+     which left the home page's "Open the calculator" light grey on white
+     (T27 review), so every button prints navy with a navy border. */
+  .button,
+  button {
+    color: var(--navy);
+    background: none;
+    border-color: var(--navy);
+  }
 }

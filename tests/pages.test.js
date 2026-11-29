@@ -26,6 +26,11 @@ const PER_LANG = {
   en: { up: '', homeLabel: 'Floc Nation, home', navLabel: 'Main', tagline: /Brewed and built in Bangkok/ },
   th: { up: '../', homeLabel: 'Floc Nation หน้าแรก', navLabel: 'เมนูหลัก', tagline: /ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ/ },
 };
+// Header links, in order: home, priming calculator, ABV calculator (T28).
+const NAV_LABELS = {
+  en: ['Home', 'Priming', 'ABV'],
+  th: ['หน้าแรก', 'ไพรมิ่ง', 'ABV'],
+};
 const read = (p) => readFileSync(p, 'utf8');
 const css = read(CSS_PATH);
 const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -502,9 +507,17 @@ for (const page of pages) {
     const navLinks = links(nav).filter((l) => !attr(l.tag, 'hreflang'));
     const pageOf = (href) => (['./', '.', 'index.html', './index.html'].includes(href) ? 'index.html' : href);
 
-    test('header nav links to the home page and the calculator', () => {
+    test('header nav links to the home page and both calculators (T28)', () => {
       const targets = navLinks.map((l) => pageOf(l.href)).sort();
-      assert.deepEqual(targets, ['calculator.html', 'index.html']);
+      assert.deepEqual(targets, ['abv.html', 'calculator.html', 'index.html']);
+    });
+
+    test(`header nav reads ${NAV_LABELS[lang].join(', ')}, in that order, then the language switch (T28)`, () => {
+      assert.deepEqual(
+        navLinks.map((l) => [pageOf(l.href), nav.match(new RegExp(`<a href="${l.href.replace(/[.]/g, '\\.')}"[^>]*>([^<]*)</a>`))?.[1]]),
+        [['index.html', NAV_LABELS[lang][0]], ['calculator.html', NAV_LABELS[lang][1]], ['abv.html', NAV_LABELS[lang][2]]],
+      );
+      assert.match(nav, /<\/li>\s*<li class="site-nav__lang">[\s\S]*<\/li>\s*<\/ul>\s*$/, 'the language switch is the last item');
     });
 
     test('header nav marks this page, and only this page, as current', () => {
@@ -571,7 +584,8 @@ const bodyTexts = (html) =>
 
 const THAI_CHAR = /[\u0E00-\u0E7F]/;
 // Words that stay as they are on a Thai page.
-const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C']);
+// ABV is the header link to the ABV calculator (T28): Thai homebrewers write it in Latin letters too.
+const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C', 'ABV']);
 
 for (const page of pages.filter((p) => p.startsWith('th/'))) {
   const html = read(join(DOCS, page));
@@ -677,6 +691,83 @@ describe('calculator.html: page wiring', { skip: !pages.includes('calculator.htm
     assert.ok(errors.length >= 4, 'error slots present');
     for (const t of errors) assert.match(t, /\shidden(\s|>|=)/, `${t} should start hidden`);
   });
+});
+
+// ==========================================================================
+// ABV calculator page (T28)
+// ==========================================================================
+
+describe('abv.html and th/abv.html: page wiring (T28)', () => {
+  const ABV_PAGES = [
+    ['abv.html', 'js/abv-page.js'],
+    ['th/abv.html', '../js/abv-page.js'],
+  ];
+  // Each field, its error slot and its hint, in page order.
+  const FIELD_IDS = ['og', 'og-temp-c', 'fg', 'fg-temp-c', 'calibration-temp-c'];
+
+  test('both ABV pages exist', () => {
+    for (const [file] of ABV_PAGES) assert.ok(pages.includes(file), `${file} is missing`);
+  });
+
+  for (const [file, script] of ABV_PAGES) {
+    const page = pages.includes(file) ? read(join(DOCS, file)) : '';
+    const allTags = tags(page);
+    const byId = (id) => allTags.find((t) => attr(t, 'id') === id);
+
+    test(`${file}: loads ${script} as an ES module, and no other script`, () => {
+      const scripts = allTags.filter((t) => /^<script\b/i.test(t));
+      assert.deepEqual(scripts.map((t) => attr(t, 'src')), [script]);
+      assert.equal(attr(scripts[0], 'type'), 'module');
+    });
+
+    test(`${file}: has the same CSP, word for word, as the priming calculator page`, () => {
+      const cspTag = (h) => tags(h).find((t) => (attr(t, 'http-equiv') ?? '').toLowerCase() === 'content-security-policy');
+      assert.equal(cspTag(page), cspTag(read(join(DOCS, file.replace('abv.html', 'calculator.html')))));
+    });
+
+    test(`${file}: each field is a text field with a label, a hint it is described by, and an error slot that starts hidden`, () => {
+      for (const id of FIELD_IDS) {
+        const input = byId(id);
+        assert.ok(input && /^<input\b/.test(input), `#${id} is an input`);
+        assert.equal(attr(input, 'type'), 'text', `#${id} type`);
+        assert.equal(attr(input, 'inputmode'), 'decimal', `#${id} inputmode`);
+        assert.ok(allTags.some((t) => /^<label\b/.test(t) && attr(t, 'for') === id), `#${id} has a label`);
+        assert.equal(attr(input, 'aria-describedby'), `${id}-hint`, `#${id} is described by its hint`);
+        assert.ok(byId(`${id}-hint`), `#${id}-hint`);
+        const error = byId(`${id}-error`);
+        assert.ok(error, `#${id}-error`);
+        assert.match(error, /\bclass="field-error"/);
+        assert.match(error, /\shidden(\s|>|=)/, `#${id}-error starts hidden`);
+      }
+    });
+
+    test(`${file}: the only live region is the hidden screen-reader line, #result-announce, polite, atomic and empty`, () => {
+      const live = allTags.filter((t) => attr(t, 'aria-live') !== null || /\srole="(status|alert|log)"/.test(t));
+      assert.equal(live.length, 1, `live regions: ${live.join(' ')}`);
+      assert.equal(attr(live[0], 'id'), 'result-announce');
+      assert.equal(attr(live[0], 'aria-live'), 'polite');
+      assert.equal(attr(live[0], 'aria-atomic'), 'true');
+      assert.deepEqual((attr(live[0], 'class') ?? '').split(/\s+/), ['visually-hidden']);
+      assert.doesNotMatch(live[0], /\shidden(\s|>|=)/, 'not hidden from screen readers');
+      assert.ok(page.includes(`${live[0]}</div>`), 'starts empty, so opening the page reads nothing out');
+    });
+
+    test(`${file}: the results, the note and the prompt sit in #result before the screen-reader line, and start hidden`, () => {
+      const section = page.match(/<section class="stack" aria-labelledby="result-heading">[\s\S]*?<\/section>/)?.[0] ?? '';
+      for (const id of ['result-prompt', 'note-attenuation', 'result-values', 'result-corrected']) {
+        assert.ok(section.includes(`id="${id}"`), `#${id} in the results section`);
+        assert.match(byId(id), /\shidden(\s|>|=)/, `#${id} starts hidden`);
+        assert.ok(section.indexOf(`id="${id}"`) < section.indexOf('id="result-announce"'), `#${id} comes before the screen-reader line`);
+      }
+      for (const id of ['abv-percent', 'attenuation-percent']) assert.ok(section.includes(`id="${id}"`), `#${id}`);
+      assert.equal(attr(byId('result'), 'aria-live'), null, '#result is not a live region');
+    });
+
+    test(`${file}: has no settings link, print card or share buttons (not in T28)`, () => {
+      for (const id of ['share', 'copy-link', 'print-card', 'bottling-card', 'lang-switch']) assert.equal(byId(id), undefined, `#${id}`);
+      assert.doesNotMatch(page, /<button\b/i);
+    });
+  }
 });
 
 // ==========================================================================
@@ -1019,11 +1110,11 @@ describe('site.css: font weights (CLAUDE.md, Brand; T5, T7)', () => {
       if (tagsWithClass(classes[0]).some((t) => !/^h[1-3]$/.test(t))) exceptions.add(classes[0]);
     }
     assert.deepEqual([...exceptions].sort(), [...EXTRABOLD_EXCEPTIONS].sort());
-    // The figures are on both calculator pages, the tagline on every page.
+    // The figures are on the calculator pages (priming and ABV), the tagline on every page.
     for (const p of pages) {
       const classes = tags(read(join(DOCS, p))).flatMap((t) => (attr(t, 'class') ?? '').split(/\s+/));
       assert.ok(classes.includes('site-footer__tagline'), `${p} has the footer tagline`);
-      if (p.endsWith('calculator.html')) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
+      if (/(^|\/)(calculator|abv)\.html$/.test(p)) assert.ok(classes.includes('result__value'), `${p} has the result figures`);
     }
   });
 });

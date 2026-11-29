@@ -1,6 +1,6 @@
 # Home page copy
 
-*Home page text, in page order. You approved it on Sat 28 Nov (G1) and picked hero option A. The English is final, including the three headings the builder picked for sections 2, 4 and 5 (you kept them the same day). The Thai draft at the end waits for the Thai check. The only open choice is optional: final names for the ventures (see the end). Lines in italics are notes, not page text.*
+*Home page text, in page order. You approved it on Sat 28 Nov (G1) and picked hero option A. The English is final, including the three headings the builder picked for sections 2, 4 and 5 (you kept them the same day), apart from one new line in section 4 about the ABV calculator (T28, Sun 29 Nov), which you haven't seen yet. The Thai draft at the end waits for the Thai check. The only open choice is optional: final names for the ventures (see the end). Lines in italics are notes, not page text.*
 
 ## 1. Hero
 
@@ -37,6 +37,10 @@ Floc Nation brews beer at home in Bangkok and builds its own tools along the way
 Bottling soon? The priming-sugar calculator tells you how much sugar to add, for the whole batch and per bottle.
 
 *Link text: "Open the calculator". It sits after the ventures because it follows on from the dispenser.*
+
+Fermentation finished? The ABV calculator works out how strong your beer is from the starting and final gravity.
+
+*New in T28 (Sun 29 Nov), not signed off yet. It comes after the button, so "Open the calculator" still reads as the priming calculator. "ABV calculator" is a plain text link to the ABV calculator page, not a second button.*
 
 ## 5. Community
 
@@ -84,7 +88,7 @@ Floc Nation is **flocnationbrew** on:
 
 ## Thai version (draft, waits for the Thai check)
 
-*The same page in Thai, in the same order. It is written for Bangkok homebrewers, not word for word. Nothing here is final until the native speaker has checked it (the Thai check). Every line is also in `THAI.md`, next to its English. The header, the footer and the tagline stay as they are on `docs/th/index.html` (หน้าแรก, คำนวณน้ำตาลไพรมิ่ง, ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ). Floc Nation and flocnationbrew stay in Latin letters.*
+*The same page in Thai, in the same order. It is written for Bangkok homebrewers, not word for word. Nothing here is final until the native speaker has checked it (the Thai check). Every line is also in `THAI.md`, next to its English. The header, the footer and the tagline stay as they are on `docs/th/index.html` (หน้าแรก, ไพรมิ่ง, ABV, ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ). Floc Nation and flocnationbrew stay in Latin letters.*
 
 ### 1. Hero
 
@@ -118,7 +122,11 @@ Floc Nation ต้มเบียร์ที่บ้านในกรุง�
 
 ถ้าใกล้จะบรรจุขวดแล้ว เครื่องคำนวณน้ำตาลไพรมิ่งจะบอกว่าต้องใส่น้ำตาลเท่าไร ทั้งแบตช์และต่อขวด
 
-*Link text: "เปิดเครื่องคำนวณ". The heading is the Thai nav label for the calculator.*
+*Link text: "เปิดเครื่องคำนวณ". The heading is the Thai calculator page's own heading, as in English. (Until T28 it was also the nav label; the nav now says ไพรมิ่ง.)*
+
+ถ้าหมักเสร็จแล้ว เครื่องคำนวณ ABV จะบอกว่าเบียร์ของคุณแรงแค่ไหน จากค่า OG และ FG
+
+*New in T28 (Sun 29 Nov). The link is on เครื่องคำนวณ ABV. แรงแค่ไหน is the everyday way to ask how strong a drink is. OG and FG stay in Latin letters, as on the ABV page.*
 
 ### 5. Community
 

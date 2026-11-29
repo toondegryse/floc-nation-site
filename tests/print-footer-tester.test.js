@@ -160,16 +160,28 @@ describe('T27 tester, round 2: the printed home page footer', () => {
     }
   });
 
-  test(
-    'the home pages\' "Open the calculator" button prints dark text on paper',
-    { todo: 'Not from T27: at d6f4de9 too, .button is white (#FDFDFD) on a navy background that browsers leave off paper. Chromium greys the text to #A9A9A9 (about 2.3:1 on white, below WCAG AA)' },
-    () => {
-      for (const file of ['../docs/index.html', '../docs/th/index.html']) {
-        assert.match(read(file), /<p><a class="button" href="calculator\.html">[^<]+<\/a><\/p>/, `${file}: the button`);
-      }
-      const hidden = RULES.filter((r) => isPrint(r) && r.decls.display === 'none').some((r) => r.selectors.includes('.button'));
-      const colour = resolve(lastRule('.button', 'color', true)?.decls.color);
-      assert.ok(hidden || colour === NAVY, `in print .button is ${colour ?? 'its screen colour, white #FDFDFD'} with no background on paper`);
-    },
-  );
+  // Was a todo until T28: .button was white (#FDFDFD) on a navy background
+  // that browsers leave off paper, so Chromium printed it grey (#A9A9A9,
+  // about 2.3:1 on white). T28 prints buttons navy with a navy border.
+  test('the home pages\' "Open the calculator" button prints dark text on paper (T28)', () => {
+    for (const file of ['../docs/index.html', '../docs/th/index.html']) {
+      assert.match(read(file), /<p><a class="button" href="calculator\.html">[^<]+<\/a><\/p>/, `${file}: the button`);
+    }
+    const hidden = RULES.filter((r) => isPrint(r) && r.decls.display === 'none').some((r) => r.selectors.includes('.button'));
+    const colour = resolve(lastRule('.button', 'color', true)?.decls.color);
+    assert.ok(hidden || colour === NAVY, `in print .button is ${colour ?? 'its screen colour, white #FDFDFD'} with no background on paper`);
+  });
+
+  test('in print every button is navy text with a navy border and no background, after its screen rules (T28)', () => {
+    for (const selector of ['.button', 'button']) {
+      const colour = lastRule(selector, 'color', true);
+      const border = lastRule(selector, 'border-color', true);
+      const background = lastRule(selector, 'background', true);
+      assert.equal(resolve(colour?.decls.color), NAVY, `${selector} color in print`);
+      assert.equal(resolve(border?.decls['border-color']), NAVY, `${selector} border in print`);
+      assert.equal(background?.decls.background, 'none', `${selector} background in print`);
+      const screen = RULES.filter((r) => !isPrint(r) && r.selectors.includes(selector) && r.decls.color !== undefined).at(-1);
+      assert.ok(colour.order > screen.order, `${selector}: the print rule comes after the screen rule`);
+    }
+  });
 });

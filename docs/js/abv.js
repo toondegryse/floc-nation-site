@@ -7,9 +7,16 @@
  *
  * Bad input throws an AbvInputError (a RangeError). Its message is plain
  * English and can be shown next to the field as is. Its `field` names the
- * input it is about ('og', 'fg', 'sampleTempC', 'calibrationTempC', or
- * 'reading' for correctGravity() on its own), and its `code` says what is
- * wrong (see ERROR_CODES), so a page in another language can word it.
+ * input it is about ('og', 'fg', 'sampleTempC', 'ogTempC', 'fgTempC',
+ * 'calibrationTempC', or 'reading' for correctGravity() on its own), and its
+ * `code` says what is wrong (see ERROR_CODES), so a page in another language
+ * can word it.
+ *
+ * Temperatures (T28): the starting gravity is read on brew day and the final
+ * gravity weeks later, so each reading can have its own sample temperature
+ * (ogTempC, fgTempC). sampleTempC is one temperature for both readings, as
+ * before. When a reading has its own temperature and sampleTempC is given
+ * too, the reading's own temperature wins.
  *
  * Every input has a lower and an upper limit (OG_RANGE, FG_RANGE,
  * TEMP_RANGE_C). Within them every result is a plain, finite number.
@@ -57,7 +64,9 @@ export const DEFAULT_CALIBRATION_C = 20;
  *   not-number         not a plain decimal number
  *   points             gravity typed in points (1050, not 1.050)
  *   out-of-range       outside OG_RANGE, FG_RANGE or TEMP_RANGE_C
- *   above-og           final gravity higher than the starting gravity
+ *   above-og           final gravity higher than the starting gravity, as
+ *                      typed or (with a temperature for each reading) once
+ *                      each is corrected
  *   corrected-too-low  starting gravity at 1.000 or less once the
  *                      temperature correction is applied
  */
@@ -74,6 +83,10 @@ export const ERROR_CODES = Object.freeze([
  *   out-of-range       { min, max }, e.g. { min: '0.980', max: '1.200' }
  *                      or { min: '0', max: '40' } for a temperature
  *   corrected-too-low  { min: '1.000' }
+ *   above-og           {} when the readings as typed are the wrong way
+ *                      round; { correctedOg: '1.0090' } (4 decimals) when
+ *                      only the temperature correction makes the final
+ *                      gravity the higher one
  *   any other code     {}
  */
 export class AbvInputError extends RangeError {
@@ -140,32 +153,54 @@ export function correctGravity(reading, sampleTempC, calibrationTempC) {
 /**
  * Everything the ABV page shows, in one call. Pass the raw field values.
  *
+ * Each reading is corrected for the temperature its sample was read at: its
+ * own temperature (ogTempC, fgTempC) when given, otherwise sampleTempC,
+ * otherwise none (the reading as typed). So with only sampleTempC, both
+ * readings get the same correction, exactly as before T28.
+ *
  * Checks the inputs in this order and throws an AbvInputError for the first
  * problem it finds:
  *   1. og: empty, not a number, in points, out of range
- *   2. fg: the same, then above og ('above-og')
- *   3. sampleTempC: not a number, out of range (blank is fine: no correction)
- *   4. calibrationTempC: the same (blank is fine: 20 °C). It is checked even
- *      when there is no sample temperature, so a bad figure is never left
- *      on the page unmarked.
- *   5. og once corrected: 1.000 or less ('corrected-too-low', on og). Only a
+ *   2. fg: the same, then above og as typed ('above-og', values {})
+ *   3. sampleTempC: not a number, out of range (blank is fine)
+ *   4. ogTempC: the same (blank is fine: sampleTempC, or no correction)
+ *   5. fgTempC: the same (blank is fine: sampleTempC, or no correction)
+ *   6. calibrationTempC: the same (blank is fine: 20 °C). Steps 3 to 6 run
+ *      even when the figure isn't used (no sample temperature, or both
+ *      readings with their own), so a bad figure is never left on the page
+ *      unmarked.
+ *   7. og once corrected: 1.000 or less ('corrected-too-low', on og). Only a
  *      starting gravity below about 1.008, read colder than the hydrometer's
  *      calibration temperature, can get here.
- * The correction multiplies both readings by the same figure, so it never
- * changes which one is higher: step 2 gives the same answer before and
- * after it.
+ *   8. fg once corrected above og once corrected ('above-og' on fg, with
+ *      values { correctedOg }). Only readings with different temperatures
+ *      can get here: with one temperature for both, the correction
+ *      multiplies both readings by the same figure, so it never changes
+ *      which one is higher.
  *
  * To mark every bad field at once, the page can swap each field it gets an
  * error for with a stand-in value and call again (as calculator.js does for
  * calculatePriming). Stand-ins that can't clash with any good field:
- * og OG_RANGE.max (no fg is above it), fg 1.000 (no og is at or below it),
- * sampleTempC '' and calibrationTempC DEFAULT_CALIBRATION_C.
+ * og OG_RANGE.max (no fg is above it as typed), fg FG_RANGE.min (no og is
+ * at or below it, even with each reading corrected for its own temperature;
+ * with one temperature for both readings 1.000 works too), sampleTempC,
+ * ogTempC and fgTempC '', and calibrationTempC DEFAULT_CALIBRATION_C.
+ * Step 8 compares the corrected readings, so a stand-in for another field
+ * (og, or a temperature) can bring it about: show an 'above-og' that has
+ * values.correctedOg only when no other field is marked.
  *
  * @param {object} inputs
  * @param {number|string} inputs.og Starting gravity as read, e.g. '1.050'. More than 1.000, at most 1.200.
  * @param {number|string} inputs.fg Final gravity as read, e.g. '1.010'. 0.980 to 1.200, and not above og.
  * @param {number|string|null} [inputs.sampleTempC] Temperature both samples
- *   were read at, in °C, 0 to 40. Left out, null or blank: no correction.
+ *   were read at, in °C, 0 to 40. Left out, null or blank: no correction
+ *   (unless a reading has its own temperature).
+ * @param {number|string|null} [inputs.ogTempC] Temperature the starting
+ *   gravity sample was read at, in °C, 0 to 40. Wins over sampleTempC for
+ *   the starting gravity. Left out, null or blank: sampleTempC.
+ * @param {number|string|null} [inputs.fgTempC] Temperature the final
+ *   gravity sample was read at, in °C, 0 to 40. Wins over sampleTempC for
+ *   the final gravity. Left out, null or blank: sampleTempC.
  * @param {number|string|null} [inputs.calibrationTempC=20] Temperature the
  *   hydrometer is calibrated at, in °C, 0 to 40. Left out, null or blank: 20 °C.
  * @returns {{
@@ -175,19 +210,24 @@ export function correctGravity(reading, sampleTempC, calibrationTempC) {
  *   attenuationPercent: number,
  *   corrected: boolean
  * }} correctedOg and correctedFg are the readings after the temperature
- *    correction (exactly as typed when there is no sample temperature, or
- *    when it equals the calibration temperature). abvPercent and
+ *    correction (exactly as typed for a reading with no sample temperature,
+ *    or one read at the calibration temperature). abvPercent and
  *    attenuationPercent come from the corrected readings: both 0 when the
- *    readings are equal, never negative. corrected is true when a sample
- *    temperature was given.
+ *    corrected readings are equal, never negative. corrected is true when
+ *    either reading has a sample temperature.
  */
 export function calculateAbv(inputs) {
-  const { og, fg, sampleTempC, calibrationTempC } = readInputs(inputs);
+  const { og, fg, sampleTempC, ogTempC, fgTempC, calibrationTempC } = readInputs(inputs);
   const { ogSg, fgSg } = readReadings(og, fg);
-  const { factor, corrected } = readCorrection(sampleTempC, calibrationTempC);
+  const shared = readSampleTempC(sampleTempC, 'sampleTempC');
+  const ogOwn = readSampleTempC(ogTempC, 'ogTempC');
+  const fgOwn = readSampleTempC(fgTempC, 'fgTempC');
+  const calibration = readCalibrationTempC(calibrationTempC);
+  const ogSample = ogOwn ?? shared;
+  const fgSample = fgOwn ?? shared;
 
-  const correctedOg = ogSg * factor;
-  const correctedFg = fgSg * factor;
+  const correctedOg = ogSg * correctionFactor(ogSample, calibration);
+  const correctedFg = fgSg * correctionFactor(fgSample, calibration);
   if (!(correctedOg > OG_RANGE.min)) {
     const min = gravityText(OG_RANGE.min);
     throw new AbvInputError(
@@ -197,13 +237,22 @@ export function calculateAbv(inputs) {
       { min },
     );
   }
+  if (correctedFg > correctedOg) {
+    const corrected = correctedText(correctedOg);
+    throw new AbvInputError(
+      `After the temperature correction, the final gravity is higher than the starting gravity (${corrected}). Check both readings and their temperatures.`,
+      'fg',
+      'above-og',
+      { correctedOg: corrected },
+    );
+  }
 
   return {
     correctedOg,
     correctedFg,
     abvPercent: abvFrom(correctedOg, correctedFg),
     attenuationPercent: attenuationFrom(correctedOg, correctedFg),
-    corrected,
+    corrected: ogSample !== null || fgSample !== null,
   };
 }
 
@@ -235,6 +284,11 @@ function celsiusToFahrenheit(c) {
 /** A gravity as text for messages, e.g. 1 as '1.000'. */
 function gravityText(sg) {
   return sg.toFixed(3);
+}
+
+/** A corrected gravity as text for messages, with 4 decimals as the page shows it, e.g. '1.0526'. */
+function correctedText(sg) {
+  return sg.toFixed(4);
 }
 
 /** More than min (not min itself), at most max. */
@@ -284,6 +338,8 @@ const INPUTS = {
     limits: FG_LIMITS,
   },
   sampleTempC: { name: 'Sample temperature', example: '', limits: TEMP_LIMITS },
+  ogTempC: { name: 'OG sample temperature', example: '', limits: TEMP_LIMITS },
+  fgTempC: { name: 'FG sample temperature', example: '', limits: TEMP_LIMITS },
   calibrationTempC: { name: 'Calibration temperature', example: '', limits: TEMP_LIMITS },
 };
 
@@ -305,19 +361,33 @@ function readReadings(og, fg) {
 }
 
 /**
- * The figure both readings are multiplied by, k(sample) ÷ k(calibration),
- * and whether there is a sample temperature at all. With none, or with the
- * sample at the calibration temperature, the figure is exactly 1.
+ * The figure a reading is multiplied by, k(sample) ÷ k(calibration), and
+ * whether there is a sample temperature at all, for correctGravity().
  */
 function readCorrection(sampleTempC, calibrationTempC) {
-  const sample = isBlank(sampleTempC) ? null : readTempC(sampleTempC, 'sampleTempC');
-  const calibration = isBlank(calibrationTempC)
-    ? DEFAULT_CALIBRATION_C
-    : readTempC(calibrationTempC, 'calibrationTempC');
-  if (sample === null) return { factor: 1, corrected: false };
-  const factor =
-    hydrometerK(celsiusToFahrenheit(sample)) / hydrometerK(celsiusToFahrenheit(calibration));
-  return { factor, corrected: true };
+  const sample = readSampleTempC(sampleTempC, 'sampleTempC');
+  const calibration = readCalibrationTempC(calibrationTempC);
+  return { factor: correctionFactor(sample, calibration), corrected: sample !== null };
+}
+
+/**
+ * k(sample) ÷ k(calibration), temperatures in °C. With no sample
+ * temperature (null), or with the sample at the calibration temperature,
+ * the figure is exactly 1.
+ */
+function correctionFactor(sampleC, calibrationC) {
+  if (sampleC === null) return 1;
+  return hydrometerK(celsiusToFahrenheit(sampleC)) / hydrometerK(celsiusToFahrenheit(calibrationC));
+}
+
+/** A sample temperature in °C, checked, or null when it is blank. */
+function readSampleTempC(value, field) {
+  return isBlank(value) ? null : readTempC(value, field);
+}
+
+/** The calibration temperature in °C, checked: DEFAULT_CALIBRATION_C when it is blank. */
+function readCalibrationTempC(value) {
+  return isBlank(value) ? DEFAULT_CALIBRATION_C : readTempC(value, 'calibrationTempC');
 }
 
 function readGravity(value, field) {

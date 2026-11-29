@@ -94,10 +94,19 @@ describe('home page copy: Thai draft in COPY.md and THAI.md (T16)', () => {
     for (const p of flat(TH)) assert.doesNotMatch(p.text, thai, p.text);
   });
 
-  test('the Thai calculator heading is the Thai nav label for the calculator', () => {
-    const navLabel = TH_HOME.match(/<a href="calculator\.html">([^<]+)<\/a>/)?.[1];
-    assert.ok(navLabel, 'docs/th/index.html links calculator.html from its nav');
-    const heading = TH.find((s) => s.num === 4)?.pieces.find((p) => p.kind === 'heading')?.text;
-    assert.equal(heading, navLabel);
+  // Until T28 the heading was also the Thai nav label. The nav now has short
+  // labels (ไพรมิ่ง, ABV), so the heading matches the page's own h1, as in English.
+  test('the Thai calculator heading is the Thai calculator page\'s own heading, as in English (T28)', () => {
+    const h1 = (file) => read(file).match(/<h1>([^<]+)<\/h1>/)?.[1];
+    const heading = (secs) => secs.find((s) => s.num === 4)?.pieces.find((p) => p.kind === 'heading')?.text;
+    assert.equal(heading(TH), h1('../docs/th/calculator.html'));
+    assert.equal(heading(EN), h1('../docs/calculator.html'));
+    assert.ok(TH_HOME.includes('<a href="calculator.html">'), 'docs/th/index.html still links calculator.html from its nav');
+  });
+
+  test('the calculator section mentions the ABV calculator in English and Thai (T28)', () => {
+    const texts = (secs) => secs.find((s) => s.num === 4)?.pieces.filter((p) => p.kind === 'text').map((p) => p.text) ?? [];
+    assert.ok(texts(EN).some((t) => t.includes('ABV calculator')), texts(EN).join(' / '));
+    assert.ok(texts(TH).some((t) => t.includes('เครื่องคำนวณ ABV')), texts(TH).join(' / '));
   });
 });

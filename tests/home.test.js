@@ -26,6 +26,14 @@ const THAI_MD = read('THAI.md');
 const HOME = { en: read('docs/index.html'), th: read('docs/th/index.html') };
 const HOME_FILE = { en: 'index.html', th: 'th/index.html' };
 const CALC = { en: read('docs/calculator.html'), th: read('docs/th/calculator.html') };
+const ABV = { en: read('docs/abv.html'), th: read('docs/th/abv.html') };
+// The tool pages, which keep the short footer: the priming and ABV calculators (T28).
+const TOOL_PAGES = [
+  ['calculator.html', CALC.en, 'en'],
+  ['th/calculator.html', CALC.th, 'th'],
+  ['abv.html', ABV.en, 'en'],
+  ['th/abv.html', ABV.th, 'th'],
+];
 const TAGLINE = { en: 'Brewed and built in Bangkok', th: 'ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ' };
 const CALC_FOOTER_LABEL = { en: 'Find us as flocnationbrew on', th: 'ติดตามเราในชื่อ flocnationbrew ได้ที่' };
 const FOOTER_ORDER = ['Instagram', 'YouTube', 'TikTok', 'Facebook'];
@@ -178,6 +186,17 @@ describe('home page links (T5)', () => {
       assert.equal(resolveFrom(HOME_FILE[lang], buttons[0].href), join(DOCS, lang === 'en' ? '' : 'th', 'calculator.html'));
     });
 
+    test(`${HOME_FILE[lang]}: the calculator section links the ABV calculator in the same language, after the button (T28)`, () => {
+      const calc = HOME[lang].match(/<section class="section" aria-labelledby="calculator-heading">([\s\S]*?)<\/section>/)?.[1] ?? '';
+      const links = anchors(calc);
+      assert.deepEqual(links.map((a) => resolveFrom(HOME_FILE[lang], a.href)), [
+        join(DOCS, lang === 'en' ? '' : 'th', 'calculator.html'),
+        join(DOCS, lang === 'en' ? '' : 'th', 'abv.html'),
+      ]);
+      assert.equal(links[1].text, lang === 'en' ? 'ABV calculator' : 'เครื่องคำนวณ ABV');
+      assert.equal(attr(links[1].tag, 'class'), null, 'a plain text link, not a second button');
+    });
+
     test(`${HOME_FILE[lang]}: the footer links to the COPY.md accounts, in the order Instagram, YouTube, TikTok, Facebook`, () => {
       assert.deepEqual(COPY_LINKS.map((l) => l.name), FOOTER_ORDER, 'COPY.md lists the accounts in footer order');
       const got = anchors(section(HOME[lang], 'footer')).filter((a) => isExternal(a.href)).map((a) => ({ name: a.text, url: a.href }));
@@ -204,19 +223,17 @@ describe('home page links (T5)', () => {
   }
 
   test('every page lists its footer accounts in the order Instagram, YouTube, TikTok, Facebook', () => {
-    for (const [file, html] of [['index.html', HOME.en], ['th/index.html', HOME.th], ['calculator.html', CALC.en], ['th/calculator.html', CALC.th]]) {
+    for (const [file, html] of [['index.html', HOME.en], ['th/index.html', HOME.th], ...TOOL_PAGES]) {
       const got = anchors(section(html, 'footer')).filter((a) => isExternal(a.href)).map((a) => [SOCIAL_HOSTS[new URL(a.href).hostname], a.text]);
       assert.deepEqual(got, FOOTER_ORDER.map((n) => [n, n]), file);
     }
   });
 });
 
-describe('calculator pages keep their own footer and look (T5)', () => {
-  for (const lang of ['en', 'th']) {
-    const file = lang === 'en' ? 'calculator.html' : 'th/calculator.html';
-
+describe('calculator pages keep their own footer and look (T5; ABV pages T28)', () => {
+  for (const [file, html, lang] of TOOL_PAGES) {
     test(`${file}: the footer is still the short one: tagline, then "${CALC_FOOTER_LABEL[lang]}", then the links, with no heading`, () => {
-      const footer = section(CALC[lang], 'footer');
+      const footer = section(html, 'footer');
       assert.doesNotMatch(footer, /<h[1-6]\b/i, 'no heading in the footer');
       const order = [...footer.matchAll(/<(p|nav)\b[^>]*>/g)].map((m) => attr(m[0], 'class') ?? m[1]);
       assert.deepEqual(order, ['site-footer__tagline', 'site-footer__label', 'nav']);
@@ -226,7 +243,7 @@ describe('calculator pages keep their own footer and look (T5)', () => {
     });
 
     test(`${file}: uses none of the home page's own classes (hero, section, ventures, site-footer__heading)`, () => {
-      const classes = [...CALC[lang].matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
+      const classes = [...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
       for (const c of ['hero', 'section', 'ventures', 'site-footer__heading']) assert.ok(!classes.includes(c), `class "${c}" is used`);
     });
   }

@@ -1,10 +1,12 @@
 /**
- * Words the calculator shows from code, in English (en) and Thai (th).
+ * Words the calculators show from code, in English (en) and Thai (th).
  *
  * Plain data and two small helpers: no DOM code and no imports. The page's
  * own HTML holds its fixed text (labels, hints, headings); this file holds
- * the text calculator.js writes while the brewer types. The style guides
- * live in styles.js.
+ * the text calculator.js and abv-page.js write while the brewer types. The
+ * ABV calculator's words are under `abv` (T28); the shared prompts
+ * (promptFix, promptCheck, the list words and errorFallback) serve both
+ * calculators. The style guides live in styles.js.
  *
  * Templates use {name} slots, filled by fill(). Thai sentences don't end
  * with a full stop, so the Thai templates have none.
@@ -57,6 +59,22 @@ export const TEXT = Object.freeze({
     // are written the way the field takes them: 10000, not 10,000.
     errors: null,
     errorFallback: null,
+    // The ABV calculator (docs/abv.html, T28).
+    abv: Object.freeze({
+      fieldNames: Object.freeze({ og: 'starting gravity', fg: 'final gravity' }),
+      promptFill: 'Fill in the {fields} to see the ABV.',
+      // Under the figures when a reading has a sample temperature. 4 decimals.
+      corrected: 'Corrected for temperature: OG {og}, FG {fg}.',
+      // {percent} is the bound from abv-page.js: 50 and 100.
+      notes: Object.freeze({
+        lowAttenuation: 'Attenuation is below {percent} %, low for most beers. Check your readings. If they are right, fermentation may not have finished.',
+        highAttenuation: 'Attenuation is above {percent} %: the final gravity is below 1.000. Very dry beers can get there, but check your readings.',
+      }),
+      // Not shown: screen readers read it out a moment after typing stops.
+      announceResult: '{abv} % ABV, {attenuation} % apparent attenuation.',
+      // English error messages come from abv.js as they are.
+      errors: null,
+    }),
   }),
 
   th: Object.freeze({
@@ -123,6 +141,39 @@ export const TEXT = Object.freeze({
       'sugar.unknown': 'เลือกเดกซ์โทรสหรือน้ำตาลทราย',
     }),
     errorFallback: 'ค่านี้ใช้ไม่ได้ ลองตรวจดูอีกครั้ง',
+    abv: Object.freeze({
+      fieldNames: Object.freeze({ og: 'ค่า OG', fg: 'ค่า FG' }),
+      promptFill: 'กรอก{fields} เพื่อดูค่า ABV',
+      corrected: 'ค่าที่ปรับตามอุณหภูมิแล้ว: OG {og} FG {fg}',
+      notes: Object.freeze({
+        lowAttenuation: 'ค่าการย่อยน้ำตาลต่ำกว่า {percent} % ซึ่งต่ำสำหรับเบียร์ส่วนใหญ่ ลองตรวจค่าที่วัดอีกครั้ง ถ้าค่าถูกต้อง การหมักอาจยังไม่จบ',
+        highAttenuation: 'ค่าการย่อยน้ำตาลเกิน {percent} % แปลว่าค่า FG ต่ำกว่า 1.000 เบียร์ที่แห้งมากเป็นแบบนี้ได้ แต่ลองตรวจค่าที่วัดอีกครั้ง',
+      }),
+      announceResult: 'แอลกอฮอล์ {abv} % ค่าการย่อยน้ำตาล {attenuation} %',
+      // Keyed "<field>.<code>", from AbvInputError (abv.js), filled with the
+      // error's values: {gravity} and {points}, {min} and {max}, or
+      // {correctedOg}. "fg.above-og.corrected" is for an above-og error that
+      // only the temperature correction brings about (it has correctedOg).
+      errors: Object.freeze({
+        'og.empty': 'ใส่ค่า OG เช่น 1.050',
+        'og.not-number': 'ค่า OG ต้องเป็นตัวเลข เช่น 1.050',
+        'og.points': 'เขียนค่าเป็น {gravity} ไม่ใช่ {points}',
+        'og.out-of-range': 'ค่า OG ต้องมากกว่า {min} และไม่เกิน {max}',
+        'og.corrected-too-low': 'หลังปรับตามอุณหภูมิแล้ว ค่า OG ต้องมากกว่า {min}',
+        'fg.empty': 'ใส่ค่า FG เช่น 1.010',
+        'fg.not-number': 'ค่า FG ต้องเป็นตัวเลข เช่น 1.010',
+        'fg.points': 'เขียนค่าเป็น {gravity} ไม่ใช่ {points}',
+        'fg.out-of-range': 'ค่า FG ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'fg.above-og': 'ค่า FG ต้องไม่สูงกว่าค่า OG',
+        'fg.above-og.corrected': 'หลังปรับตามอุณหภูมิแล้ว ค่า FG สูงกว่าค่า OG ({correctedOg}) ลองตรวจค่าที่วัดและอุณหภูมิอีกครั้ง',
+        'ogTempC.not-number': 'อุณหภูมิตอนวัด OG ต้องเป็นตัวเลข',
+        'ogTempC.out-of-range': 'อุณหภูมิตอนวัด OG ต้องอยู่ระหว่าง {min} ถึง {max} °C',
+        'fgTempC.not-number': 'อุณหภูมิตอนวัด FG ต้องเป็นตัวเลข',
+        'fgTempC.out-of-range': 'อุณหภูมิตอนวัด FG ต้องอยู่ระหว่าง {min} ถึง {max} °C',
+        'calibrationTempC.not-number': 'อุณหภูมิสอบเทียบต้องเป็นตัวเลข',
+        'calibrationTempC.out-of-range': 'อุณหภูมิสอบเทียบต้องอยู่ระหว่าง {min} ถึง {max} °C',
+      }),
+    }),
   }),
 });
 

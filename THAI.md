@@ -4,7 +4,7 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 
 **How to check:** read the Thai column. Change any Thai that sounds unnatural, too formal or wrong for Bangkok homebrewers. Write the fix next to it (a comment on the Trello card is fine). The builder copies the changes into the site.
 
-**Where it lives:** the page text is in `docs/th/index.html` and `docs/th/calculator.html`. The text the calculator writes while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
+**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/calculator.html` and `docs/th/abv.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
 
 **Choices worth a second look:**
 - *Volumes* (the unit for CO2) is written วอลุ่ม. Decided: Toon keeps วอลุ่ม rather than the English word (Sat 21 Nov).
@@ -31,7 +31,8 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 | Floc Nation · Brewed and built in Bangkok | Floc Nation · ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ |
 | Floc Nation brews beer at home in Bangkok and builds its own tools along the way. | Floc Nation ต้มเบียร์ที่บ้านในกรุงเทพฯ และสร้างเครื่องมือเองไปด้วย |
 | Home | หน้าแรก |
-| Priming calculator | คำนวณน้ำตาลไพรมิ่ง |
+
+The header's calculator links changed in T28: see "Added Sun 29 Nov (T28)" below.
 
 ## Home page copy (T16, draft)
 
@@ -52,6 +53,7 @@ The approved home page text from `COPY.md`, with a Thai draft. It is on the prev
 | Priming-sugar calculator | คำนวณน้ำตาลไพรมิ่ง |
 | Bottling soon? The priming-sugar calculator tells you how much sugar to add, for the whole batch and per bottle. | ถ้าใกล้จะบรรจุขวดแล้ว เครื่องคำนวณน้ำตาลไพรมิ่งจะบอกว่าต้องใส่น้ำตาลเท่าไร ทั้งแบตช์และต่อขวด |
 | Open the calculator | เปิดเครื่องคำนวณ |
+| Fermentation finished? The ABV calculator works out how strong your beer is from the starting and final gravity. | ถ้าหมักเสร็จแล้ว เครื่องคำนวณ ABV จะบอกว่าเบียร์ของคุณแรงแค่ไหน จากค่า OG และ FG |
 | Questions and fixes | คำถามและวิธีแก้ |
 | Brewing at home, in Bangkok or anywhere else? Bring your questions and your fixes to any of the accounts below. | ถ้าคุณก็ต้มเบียร์เอง ไม่ว่าจะในกรุงเทพฯ หรือที่ไหนก็ตาม มาถามหรือแชร์วิธีแก้ของคุณได้ทุกช่องทางด้านล่าง |
 | Follow along | ติดตามเรา |
@@ -69,7 +71,6 @@ The approved home page text from `COPY.md`, with a Thai draft. It is on the prev
 | Priming-sugar calculator · Floc Nation | คำนวณน้ำตาลไพรมิ่ง · Floc Nation |
 | Work out how much priming sugar to add at bottling, for the whole batch and for each bottle. | คำนวณว่าต้องใส่น้ำตาลไพรมิ่งเท่าไรตอนบรรจุขวด ทั้งสำหรับทั้งแบตช์และต่อขวด |
 | Home | หน้าแรก |
-| Priming calculator | คำนวณน้ำตาลไพรมิ่ง |
 | Priming-sugar calculator | คำนวณน้ำตาลไพรมิ่ง |
 | How much sugar to add at bottling, for the whole batch and for each bottle. | ต้องใส่น้ำตาลเท่าไรตอนบรรจุขวด ทั้งแบตช์และต่อขวด |
 | Too little sugar gives flat beer. Too much gives gushers, or bottles that burst. The right amount depends on how much beer you have, how fizzy you want it and how warm it got after fermentation. | น้ำตาลน้อยไป เบียร์จะไม่ซ่า มากไป เบียร์จะพุ่งล้นตอนเปิด หรือขวดอาจระเบิด ปริมาณที่พอดีขึ้นอยู่กับว่ามีเบียร์เท่าไร อยากให้ซ่าแค่ไหน และหลังหมักเสร็จเบียร์เคยอุ่นขึ้นถึงกี่องศา |
@@ -225,3 +226,88 @@ The calculator's settings link, the Copy link button and the printed bottling ca
 | English | ไทย (Thai) |
 |---|---|
 | Link copied. | คัดลอกลิงก์แล้ว |
+
+## Added Sun 29 Nov (T28)
+
+The ABV calculator (`docs/th/abv.html`), the shorter calculator links in the header of every page, and one new line on the home page. Draft Thai, for the same check as the rest of this list. The ABV page's skip link, home link, menu name, JavaScript note and footer are the same as on the calculator page, so they aren't listed again.
+
+**Choices worth a second look:**
+- *Header links* are short now, so a fifth link (the fixes library) still fits on a phone: ไพรมิ่ง for the priming calculator and ABV for the ABV calculator. ABV stays in Latin letters. Clear enough on their own, or is น้ำตาลไพรมิ่ง better?
+- *Apparent attenuation* is ค่าการย่อยน้ำตาล, with the English term in brackets on the result. Is there a word Thai homebrewers already use, such as อัตราการหมัก, or just "attenuation"?
+- *Specific gravity* is ค่าความถ่วงจำเพาะ, with OG and FG in Latin letters (ค่า OG, ค่า FG). *Starting* and *final* gravity are เริ่มต้น and สุดท้าย. OK?
+- *Wort* is เวิร์ต, *hydrometer* ไฮโดรมิเตอร์, *calibration temperature* อุณหภูมิสอบเทียบ, and *gravity points* (1.050 is 50 points) พอยต์. OK?
+- *How strong* (alcohol) is แรงแค่ไหน. OK?
+- Screen-reader line: แอลกอฮอล์ {abv} % ค่าการย่อยน้ำตาล {attenuation} % is read out a moment after typing stops, e.g. "แอลกอฮอล์ 5.25 % ค่าการย่อยน้ำตาล 80.0 %". Does it sound natural read aloud?
+- (fg.above-og.corrected) is for readings the wrong way round only once each is corrected for its own temperature, e.g. OG 1.010 read at 0 °C and FG 1.010 read at 40 °C. {correctedOg} is the corrected starting gravity, e.g. 1.0081.
+
+### ABV calculator page (`docs/th/abv.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| ABV calculator · Floc Nation | คำนวณ ABV · Floc Nation |
+| Work out how strong your beer is, and its apparent attenuation, from the starting and final gravity. | คำนวณว่าเบียร์แรงแค่ไหน และค่าการย่อยน้ำตาล จากค่า OG และ FG |
+| ABV calculator | คำนวณ ABV |
+| How strong your beer is, from its starting and final gravity. | เบียร์ของคุณแรงแค่ไหน ดูได้จากค่า OG และ FG |
+| The yeast turns sugar into alcohol, so the gravity drops as the beer ferments. Two hydrometer readings, one before fermentation and one after, show how far it dropped. | ยีสต์เปลี่ยนน้ำตาลเป็นแอลกอฮอล์ ค่าความถ่วงจำเพาะจึงลดลงระหว่างหมัก วัดด้วยไฮโดรมิเตอร์สองครั้ง ก่อนหมักและหลังหมักเสร็จ ก็จะรู้ว่าลดลงไปเท่าไร |
+| Your readings | ค่าที่วัดได้ |
+| Starting gravity (OG) | ค่าความถ่วงจำเพาะเริ่มต้น (OG) |
+| Take it once the wort is cooled and mixed, before the yeast goes in. | วัดตอนเวิร์ตเย็นลงและผสมเข้ากันดีแล้ว ก่อนใส่ยีสต์ |
+| OG sample temperature in °C | อุณหภูมิตอนวัด OG เป็น °C |
+| Optional. A warm sample reads low, so this corrects the reading. | ไม่ต้องใส่ก็ได้ ตัวอย่างที่อุ่นจะอ่านค่าได้ต่ำกว่าจริง ช่องนี้ช่วยปรับค่าให้ |
+| Final gravity (FG) | ค่าความถ่วงจำเพาะสุดท้าย (FG) |
+| Take it once two readings a few days apart match. | วัดเมื่อวัดสองครั้งห่างกันสองสามวันแล้วได้ค่าเท่ากัน |
+| FG sample temperature in °C | อุณหภูมิตอนวัด FG เป็น °C |
+| Optional. The final reading comes weeks after brew day, often at another temperature. | ไม่ต้องใส่ก็ได้ ค่า FG วัดหลังวันต้มหลายสัปดาห์ อุณหภูมิจึงมักไม่เท่าเดิม |
+| Hydrometer calibration temperature in °C | อุณหภูมิสอบเทียบของไฮโดรมิเตอร์ เป็น °C |
+| Usually 20 °C. It says on the hydrometer or its box. | ส่วนใหญ่คือ 20 °C ดูได้ที่ตัวไฮโดรมิเตอร์หรือที่กล่อง |
+| Your beer | เบียร์ของคุณ |
+| Alcohol by volume (ABV) | แอลกอฮอล์ (ABV) |
+| Apparent attenuation | ค่าการย่อยน้ำตาล (apparent attenuation) |
+| % (percent) | เปอร์เซ็นต์ |
+| Apparent attenuation is how much of the starting gravity the yeast used up: 1.050 down to 1.010 is 40 of 50 points, or 80 %. Most beers finish between about 65 and 85 %. | ค่าการย่อยน้ำตาลบอกว่ายีสต์กินน้ำตาลไปแค่ไหน วัดจากค่าความถ่วงจำเพาะที่ลดลง เช่น จาก 1.050 ลงมาเหลือ 1.010 คือลดลง 40 จาก 50 พอยต์ หรือ 80 % เบียร์ส่วนใหญ่จบที่ราว 65 ถึง 85 % |
+| ABV is (OG − FG) × 131.25, the formula most homebrew calculators use. | ค่า ABV คิดจาก (OG − FG) × 131.25 เป็นสูตรที่เครื่องคำนวณสำหรับโฮมบรูว์ส่วนใหญ่ใช้ |
+
+### Header links on every page (`docs/th/index.html`, `docs/th/calculator.html`, `docs/th/abv.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Priming | ไพรมิ่ง |
+| ABV | ABV |
+
+### Home page copy (`docs/th/index.html`)
+
+The new line is also in the home page copy table above, in page order. "ABV calculator" is the link.
+
+| English | ไทย (Thai) |
+|---|---|
+| Fermentation finished? The ABV calculator works out how strong your beer is from the starting and final gravity. | ถ้าหมักเสร็จแล้ว เครื่องคำนวณ ABV จะบอกว่าเบียร์ของคุณแรงแค่ไหน จากค่า OG และ FG |
+| ABV calculator | เครื่องคำนวณ ABV |
+
+### Text the ABV calculator writes while you type (`docs/js/i18n.js`)
+
+| English | ไทย (Thai) |
+|---|---|
+| starting gravity | ค่า OG |
+| final gravity | ค่า FG |
+| Fill in the {fields} to see the ABV. | กรอก{fields} เพื่อดูค่า ABV |
+| Corrected for temperature: OG {og}, FG {fg}. | ค่าที่ปรับตามอุณหภูมิแล้ว: OG {og} FG {fg} |
+| Attenuation is below {percent} %, low for most beers. Check your readings. If they are right, fermentation may not have finished. | ค่าการย่อยน้ำตาลต่ำกว่า {percent} % ซึ่งต่ำสำหรับเบียร์ส่วนใหญ่ ลองตรวจค่าที่วัดอีกครั้ง ถ้าค่าถูกต้อง การหมักอาจยังไม่จบ |
+| Attenuation is above {percent} %: the final gravity is below 1.000. Very dry beers can get there, but check your readings. | ค่าการย่อยน้ำตาลเกิน {percent} % แปลว่าค่า FG ต่ำกว่า 1.000 เบียร์ที่แห้งมากเป็นแบบนี้ได้ แต่ลองตรวจค่าที่วัดอีกครั้ง |
+| {abv} % ABV, {attenuation} % apparent attenuation. | แอลกอฮอล์ {abv} % ค่าการย่อยน้ำตาล {attenuation} % |
+| (og.empty) | ใส่ค่า OG เช่น 1.050 |
+| (og.not-number) | ค่า OG ต้องเป็นตัวเลข เช่น 1.050 |
+| (og.points) | เขียนค่าเป็น {gravity} ไม่ใช่ {points} |
+| (og.out-of-range) | ค่า OG ต้องมากกว่า {min} และไม่เกิน {max} |
+| (og.corrected-too-low) | หลังปรับตามอุณหภูมิแล้ว ค่า OG ต้องมากกว่า {min} |
+| (fg.empty) | ใส่ค่า FG เช่น 1.010 |
+| (fg.not-number) | ค่า FG ต้องเป็นตัวเลข เช่น 1.010 |
+| (fg.points) | เขียนค่าเป็น {gravity} ไม่ใช่ {points} |
+| (fg.out-of-range) | ค่า FG ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (fg.above-og) | ค่า FG ต้องไม่สูงกว่าค่า OG |
+| (fg.above-og.corrected) | หลังปรับตามอุณหภูมิแล้ว ค่า FG สูงกว่าค่า OG ({correctedOg}) ลองตรวจค่าที่วัดและอุณหภูมิอีกครั้ง |
+| (ogTempC.not-number) | อุณหภูมิตอนวัด OG ต้องเป็นตัวเลข |
+| (ogTempC.out-of-range) | อุณหภูมิตอนวัด OG ต้องอยู่ระหว่าง {min} ถึง {max} °C |
+| (fgTempC.not-number) | อุณหภูมิตอนวัด FG ต้องเป็นตัวเลข |
+| (fgTempC.out-of-range) | อุณหภูมิตอนวัด FG ต้องอยู่ระหว่าง {min} ถึง {max} °C |
+| (calibrationTempC.not-number) | อุณหภูมิสอบเทียบต้องเป็นตัวเลข |
+| (calibrationTempC.out-of-range) | อุณหภูมิสอบเทียบต้องอยู่ระหว่าง {min} ถึง {max} °C |
