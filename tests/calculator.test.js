@@ -2234,3 +2234,103 @@ describe('screen-reader line and limits on the page (T22 tester)', () => {
     });
   }
 });
+
+// ==========================================================================
+// T23 tester: English takes priming.js's own limit messages again. The page
+// text below is word for word what b04cd58 (before T23) showed and read out,
+// copied from a run of that commit, so the page must not change.
+// ==========================================================================
+
+describe('limit text on the page is the same as before T23 (T23 tester)', () => {
+  const SHOWN = {
+    en: {
+      litres: 'Beer volume must be 10000 litres or less.',
+      bottle: 'Bottle size must be 20000 ml or less.',
+      target: 'Target CO2 must be 10 volumes or less.',
+      temp: 'Temperature must be between 0 and 40 °C.',
+      fix: 'Fix the marked fields to see the result.',
+    },
+    th: {
+      litres: 'ปริมาณเบียร์ต้องไม่เกิน 10000 ลิตร',
+      bottle: 'ขนาดขวดต้องไม่เกิน 20000 มล.',
+      target: 'CO2 เป้าหมายต้องไม่เกิน 10 วอลุ่ม',
+      temp: 'อุณหภูมิต้องอยู่ระหว่าง 0 ถึง 40 °C',
+      fix: 'แก้ช่องที่ทำเครื่องหมายไว้ เพื่อดูผลลัพธ์',
+    },
+  };
+
+  for (const lang of ['en', 'th']) {
+    const name = LANG_NAME[lang];
+    const s = SHOWN[lang];
+
+    test(`${name} page: 10000.01 litres shows the volume limit message and reads it out after the pause`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '10000.01');
+      page.type('temp-c', '20');
+      assert.ok(page.shown('litres-error'));
+      assert.equal(page.text('litres-error'), s.litres);
+      assert.equal(page.text('result-prompt'), s.fix);
+      assert.equal(page.shown('result-values'), false);
+      page.pause();
+      assert.equal(page.spoken(), s.litres);
+    });
+
+    test(`${name} page: 10001 litres, a 20001 ml bottle and 11 volumes at once show three limit messages and read them out in page order`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '10001');
+      page.type('temp-c', '20');
+      page.pick('bottle-size', CUSTOM_BOTTLE);
+      page.type('custom-bottle-ml', '20001');
+      page.type('target-vols', '11');
+      assert.equal(page.text('litres-error'), s.litres);
+      assert.equal(page.text('custom-bottle-ml-error'), s.bottle);
+      assert.equal(page.text('target-vols-error'), s.target);
+      assert.equal(page.text('result-prompt'), s.fix);
+      assert.equal(page.shown('result-values'), false);
+      page.pause();
+      assert.equal(page.spoken(), `${s.litres} ${s.bottle} ${s.target}`);
+    });
+
+    test(`${name} page: 10001 litres next to 45 °C shows both messages and reads out the volume one first`, async () => {
+      const page = await openListening(lang);
+      page.type('litres', '10001');
+      page.type('temp-c', '45');
+      assert.equal(page.text('litres-error'), s.litres);
+      assert.equal(page.text('temp-c-error'), s.temp);
+      assert.equal(page.text('result-prompt'), s.fix);
+      assert.equal(page.shown('result-values'), false);
+      page.pause();
+      assert.equal(page.spoken(), `${s.litres} ${s.temp}`);
+    });
+  }
+
+  test('English: each field error the page shows is priming.js\'s own message for that input, limits included', () => {
+    // Page overrides with one bad field, and the page field it marks.
+    const cases = [
+      [{ litres: '' }, 'litres'], [{ litres: 'abc' }, 'litres'], [{ litres: '0' }, 'litres'], [{ litres: '-2' }, 'litres'],
+      [{ litres: '10000.01' }, 'litres'], [{ litres: '10001' }, 'litres'], [{ litres: '1e6' }, 'litres'],
+      [{ tempC: '' }, 'tempC'], [{ tempC: 'warm' }, 'tempC'], [{ tempC: '-1' }, 'tempC'], [{ tempC: '41' }, 'tempC'], [{ tempC: '45' }, 'tempC'],
+      [{ targetVols: '' }, 'targetVols'], [{ targetVols: 'x' }, 'targetVols'], [{ targetVols: '0' }, 'targetVols'],
+      [{ targetVols: '10.01' }, 'targetVols'], [{ targetVols: '11' }, 'targetVols'],
+      [{ litres: '100', bottleSize: CUSTOM_BOTTLE, customBottleMl: '' }, 'customBottleMl'],
+      [{ litres: '100', bottleSize: CUSTOM_BOTTLE, customBottleMl: '0' }, 'customBottleMl'],
+      [{ litres: '100', bottleSize: CUSTOM_BOTTLE, customBottleMl: '20001' }, 'customBottleMl'],
+      [{ litres: '20', bottleSize: CUSTOM_BOTTLE, customBottleMl: '25000' }, 'customBottleMl'],
+      [{ litres: '0.2', bottleSize: '330' }, 'bottleSize'],
+      [{ sugar: 'honey' }, 'sugar'],
+    ];
+    for (const [overrides, key] of cases) {
+      const raw = { ...BASE, ...overrides };
+      const bottleMl = raw.bottleSize === CUSTOM_BOTTLE ? raw.customBottleMl : raw.bottleSize;
+      let moduleMessage = null;
+      try {
+        calculatePriming({ litres: raw.litres, tempC: raw.tempC, targetVols: raw.targetVols, bottleMl, sugar: raw.sugar });
+      } catch (err) {
+        assert.equal(err.name, 'PrimingInputError', JSON.stringify(overrides));
+        moduleMessage = err.message;
+      }
+      assert.ok(moduleMessage, `${JSON.stringify(overrides)}: priming.js gives an error`);
+      assert.deepEqual(view(overrides).errors, { [key]: moduleMessage }, JSON.stringify(overrides));
+    }
+  });
+});

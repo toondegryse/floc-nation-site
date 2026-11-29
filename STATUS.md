@@ -1,5 +1,25 @@
 # Status
 
+## Sun 29 Nov 2026 · Day 9
+- **Done:**
+  - T22: the venture titles have no full stops. The weight test is on: ExtraBold only for headlines, the result figures and the footer tagline. A screen reader no longer re-reads the whole results area on every key. It hears one short line about a second after typing stops, saying only what changed. The limit messages say 10000, 20000 and 10, the way the fields take them. Tester and security pass.
+  - T23 (new, from the T22 reviews): the calculator's maths module writes its limits the same way, so there is one copy of that English text instead of two. Nothing changes on the page. Tester and security pass.
+  - The preview link: GitHub now reports the repo as public with Pages switched on. This run can't open github.io from the cloud, so it isn't confirmed yet.
+  - Tests: 813, 0 fail, 2 todo.
+- **Doing:** nothing, waiting on you. T10 (go-live prep) waits on G2; T17 (Thai-first bios) waits on the Thai check.
+- **Needs you:**
+  - Open the preview link and tick the "Preview link is off" card if the home page shows.
+  - G2: try the calculator on your phone (three things to try on the card).
+  - G-TH: your native speaker reads `THAI.md`. One new line to check: what a screen reader says after the figures.
+  - Social: upload the cover, banner and bios (unchanged).
+  - Before go-live (T10): the font files (add them to `docs/fonts/`, or allow downloads for Claude's cloud runs), and whether to go live on your own domain.
+- **Try it:** https://toondegryse.github.io/floc-nation-site/calculator.html. Follow the G2 card. To see today's change, type 10001 litres: the message says "10000", and typing 10000 works.
+- **Risks:**
+  - The preview link is checked only through GitHub's settings, not by opening it.
+  - Not checked: a real screen reader (VoiceOver, TalkBack) on the new read-out line, the real fonts, Safari and a real phone. G2 covers your phone.
+  - The fonts still load from Google Fonts, so each visit sends the visitor's IP address to Google. They must be self-hosted before G3.
+  - The checkout started on a detached commit again. The work was moved onto `main` before the first commit, so everything reached GitHub.
+
 ## Sat 28 Nov 2026 · Day 8 · PM run, with Toon
 - **Done:**
   - G1 approved in a chat: hero A, the venture names stay as they are for now, and the three builder-picked headings stay.
