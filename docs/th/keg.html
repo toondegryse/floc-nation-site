@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Google Fonts entries in style-src and font-src are for the preview only. Remove them once Manrope and Noto Sans Thai are self-hosted (before gate G3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>คำนวณแรงดันอัดแก๊สถังเคก · Floc Nation</title>
+<meta name="description" content="คำนวณแรงดันที่ต้องตั้งที่ตัวปรับแรงดัน เพื่ออัดแก๊สเบียร์ในถังเคก จากค่า CO2 เป้าหมายและอุณหภูมิถังเคก">
+<meta name="theme-color" content="#FDFDFD">
+<link rel="alternate" hreflang="en" href="../keg.html">
+<link rel="alternate" hreflang="th" href="keg.html">
+<link rel="stylesheet" href="../css/site.css">
+<script type="module" src="../js/keg-page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">ข้ามไปยังเนื้อหา</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="./" aria-label="Floc Nation หน้าแรก">
+      <img src="../assets/floc-nation-badge.svg" alt="Floc Nation" width="173" height="123">
+    </a>
+    <nav class="site-nav" aria-label="เมนูหลัก">
+      <ul>
+        <li><a href="./">หน้าแรก</a></li>
+        <li><a href="calculator.html">ไพรมิ่ง</a></li>
+        <li><a href="abv.html">ABV</a></li>
+        <li class="site-nav__lang"><a href="../keg.html" hreflang="en" lang="en">English</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <div class="container">
+    <h1>คำนวณแรงดันอัดแก๊สถังเคก</h1>
+    <p class="lead">ตั้งตัวปรับแรงดันไว้เท่าไร เบียร์ในถังเคกถึงจะได้ระดับ CO2 ที่ต้องการ</p>
+    <p>เบียร์ในถังเคกจะค่อยๆ ดูดซับ CO2 จากแก๊สเหนือผิวเบียร์ จนกว่าทั้งสองจะสมดุลกัน เบียร์ที่เย็นกว่าเก็บ CO2 ได้มากกว่าที่แรงดันเท่ากัน ค่าที่ต้องตั้งจึงขึ้นอยู่กับอุณหภูมิถังเคกด้วย ไม่ใช่แค่ค่าเป้าหมาย</p>
+    <p>ถ้าจะบรรจุขวดแทน <a href="calculator.html">เครื่องคำนวณน้ำตาลไพรมิ่ง</a> จะบอกว่าต้องใส่น้ำตาลเท่าไร</p>
+    <noscript><p class="note note--warning">เครื่องคำนวณนี้ต้องใช้ JavaScript เปิดใช้งานก่อนเพื่อดูผลลัพธ์</p></noscript>
+
+    <div class="grid">
+      <section class="card card--accent" aria-labelledby="beer-heading">
+        <h2 class="card__title" id="beer-heading">เบียร์ของคุณ</h2>
+
+        <div class="field">
+          <label for="style">สไตล์เบียร์</label>
+          <p class="hint" id="style-hint">เลือกสไตล์แล้วจะได้ค่า CO2 เป้าหมายที่นิยมของสไตล์นั้น ยังแก้ค่าเป้าหมายเองได้</p>
+          <select id="style" aria-describedby="style-hint"></select>
+        </div>
+
+        <div class="field">
+          <label for="target-vols">CO2 เป้าหมาย<span class="visually-hidden"> เป็นวอลุ่ม</span></label>
+          <p class="hint" id="target-vols-hint">พิมพ์ระดับ CO2 ที่ต้องการ เป็นวอลุ่ม</p>
+          <div class="input-unit">
+            <input type="text" id="target-vols" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="target-vols-hint">
+            <span class="input-unit__unit" aria-hidden="true">วอลุ่ม</span>
+          </div>
+          <p class="field-error" id="target-vols-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="temp-c">อุณหภูมิถังเคก<span class="visually-hidden"> เป็น °C</span></label>
+          <p class="hint" id="temp-c-hint">เบียร์ในถังเคกเย็นแค่ไหน ส่วนใหญ่คืออุณหภูมิที่ตั้งตู้เย็นไว้</p>
+          <div class="input-unit">
+            <input type="text" id="temp-c" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="temp-c-hint">
+            <span class="input-unit__unit" aria-hidden="true">°C</span>
+          </div>
+          <p class="field-error" id="temp-c-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="stack" aria-labelledby="result-heading">
+        <h2 class="card__title" id="result-heading">แรงดันที่ต้องตั้ง</h2>
+        <div id="result">
+          <p class="note" id="result-prompt" hidden></p>
+          <p class="note" id="note-no-pressure" hidden></p>
+          <div class="card card--dark" id="result-values" hidden>
+            <p class="result">
+              <span class="result__label" id="bar-label">ตั้งตัวปรับแรงดันไว้ที่</span>
+              <span class="result__value"><span id="pressure-bar"></span><span class="result__unit" aria-hidden="true">บาร์</span><span class="visually-hidden"> บาร์</span></span>
+            </p>
+            <p class="result">
+              <span class="result__label" id="psi-label">ถ้าเกจเป็น psi</span>
+              <span class="result__value"><span id="pressure-psi"></span><span class="result__unit" aria-hidden="true">psi</span><span class="visually-hidden"> psi</span></span>
+            </p>
+          </div>
+        </div>
+        <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
+        <p class="small muted">ตั้งตัวปรับแรงดันตามนี้ เก็บถังเคกไว้ที่อุณหภูมินี้ แล้วรอประมาณหนึ่งสัปดาห์ เบียร์จะค่อยๆ ซ่าขึ้นระหว่างที่พักไว้ เบียร์ที่เย็นกว่าจะรับ CO2 ได้เร็วกว่า</p>
+        <p class="small muted">แรงดันคิดจากสูตรเดียวกับตารางอัดแก๊สถังเคกที่ใช้กันทั่วไป 1 psi เท่ากับ 0.0689 บาร์</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__tagline">ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ</p>
+    <p class="site-footer__label" id="social-label">ติดตามเราในชื่อ flocnationbrew ได้ที่</p>
+    <nav aria-labelledby="social-label">
+      <ul class="social-links">
+        <li><a href="https://www.instagram.com/flocnationbrew/">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@flocnationbrew">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@flocnationbrew">TikTok</a></li>
+        <li><a href="https://www.facebook.com/flocnationbrew">Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

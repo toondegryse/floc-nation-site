@@ -27,12 +27,16 @@ const HOME = { en: read('docs/index.html'), th: read('docs/th/index.html') };
 const HOME_FILE = { en: 'index.html', th: 'th/index.html' };
 const CALC = { en: read('docs/calculator.html'), th: read('docs/th/calculator.html') };
 const ABV = { en: read('docs/abv.html'), th: read('docs/th/abv.html') };
-// The tool pages, which keep the short footer: the priming and ABV calculators (T28).
+const KEG = { en: read('docs/keg.html'), th: read('docs/th/keg.html') };
+// The tool pages, which keep the short footer: the priming and ABV
+// calculators (T28) and the keg carbonation calculator (T32).
 const TOOL_PAGES = [
   ['calculator.html', CALC.en, 'en'],
   ['th/calculator.html', CALC.th, 'th'],
   ['abv.html', ABV.en, 'en'],
   ['th/abv.html', ABV.th, 'th'],
+  ['keg.html', KEG.en, 'en'],
+  ['th/keg.html', KEG.th, 'th'],
 ];
 const TAGLINE = { en: 'Brewed and built in Bangkok', th: 'ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ' };
 const CALC_FOOTER_LABEL = { en: 'Find us as flocnationbrew on', th: 'ติดตามเราในชื่อ flocnationbrew ได้ที่' };

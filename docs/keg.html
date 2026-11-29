@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Google Fonts entries in style-src and font-src are for the preview only. Remove them once Manrope and Noto Sans Thai are self-hosted (before gate G3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Keg carbonation calculator · Floc Nation</title>
+<meta name="description" content="Work out the regulator pressure that carbonates your beer in the keg, from the target CO2 and the keg temperature.">
+<meta name="theme-color" content="#FDFDFD">
+<link rel="alternate" hreflang="en" href="keg.html">
+<link rel="alternate" hreflang="th" href="th/keg.html">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/keg-page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="./" aria-label="Floc Nation, home">
+      <img src="assets/floc-nation-badge.svg" alt="Floc Nation" width="173" height="123">
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="calculator.html">Priming</a></li>
+        <li><a href="abv.html">ABV</a></li>
+        <li class="site-nav__lang"><a href="th/keg.html" hreflang="th" lang="th">ไทย</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <div class="container">
+    <h1>Keg carbonation calculator</h1>
+    <p class="lead">What to set the regulator to, so the beer in your keg reaches the CO2 level you want.</p>
+    <p>Beer in a keg takes up CO2 from the gas above it until the two balance. Colder beer holds more CO2 at the same pressure, so the setting depends on the keg temperature as well as the target.</p>
+    <p>Bottling instead? The <a href="calculator.html">priming-sugar calculator</a> works out how much sugar to add.</p>
+    <noscript><p class="note note--warning">The calculator needs JavaScript. Turn it on to see the results.</p></noscript>
+
+    <div class="grid">
+      <section class="card card--accent" aria-labelledby="beer-heading">
+        <h2 class="card__title" id="beer-heading">Your beer</h2>
+
+        <div class="field">
+          <label for="style">Beer style</label>
+          <p class="hint" id="style-hint">Picking a style fills in its usual CO2 target. You can still change the target.</p>
+          <select id="style" aria-describedby="style-hint"></select>
+        </div>
+
+        <div class="field">
+          <label for="target-vols">Target CO2<span class="visually-hidden"> in volumes</span></label>
+          <p class="hint" id="target-vols-hint">Type the CO2 level you want, in volumes.</p>
+          <div class="input-unit">
+            <input type="text" id="target-vols" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="target-vols-hint">
+            <span class="input-unit__unit" aria-hidden="true">volumes</span>
+          </div>
+          <p class="field-error" id="target-vols-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="temp-c">Keg temperature<span class="visually-hidden"> in °C</span></label>
+          <p class="hint" id="temp-c-hint">How cold the beer in the keg is. Usually your fridge setting.</p>
+          <div class="input-unit">
+            <input type="text" id="temp-c" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="temp-c-hint">
+            <span class="input-unit__unit" aria-hidden="true">°C</span>
+          </div>
+          <p class="field-error" id="temp-c-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="stack" aria-labelledby="result-heading">
+        <h2 class="card__title" id="result-heading">Regulator setting</h2>
+        <div id="result">
+          <p class="note" id="result-prompt" hidden></p>
+          <p class="note" id="note-no-pressure" hidden></p>
+          <div class="card card--dark" id="result-values" hidden>
+            <p class="result">
+              <span class="result__label" id="bar-label">Set the regulator to</span>
+              <span class="result__value"><span id="pressure-bar"></span><span class="result__unit" aria-hidden="true">bar</span><span class="visually-hidden"> bar</span></span>
+            </p>
+            <p class="result">
+              <span class="result__label" id="psi-label">On a psi gauge</span>
+              <span class="result__value"><span id="pressure-psi"></span><span class="result__unit" aria-hidden="true">psi</span><span class="visually-hidden"> psi</span></span>
+            </p>
+          </div>
+        </div>
+        <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
+        <p class="small muted">Set the regulator, keep the keg at this temperature and give it about a week. The beer carbonates as it sits. Colder beer takes up CO2 faster.</p>
+        <p class="small muted">The pressure comes from the formula behind the usual keg carbonation charts. 1 psi is 0.0689 bar.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__tagline">Brewed and built in Bangkok</p>
+    <p class="site-footer__label" id="social-label">Find us as flocnationbrew on</p>
+    <nav aria-labelledby="social-label">
+      <ul class="social-links">
+        <li><a href="https://www.instagram.com/flocnationbrew/">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@flocnationbrew">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@flocnationbrew">TikTok</a></li>
+        <li><a href="https://www.facebook.com/flocnationbrew">Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
