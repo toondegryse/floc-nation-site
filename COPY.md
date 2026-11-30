@@ -120,7 +120,11 @@ Calculators for brew day, fermentation, bottling and kegging. Pick the one for t
 
 **Refractometer calculator** Gravity from your refractometer's Brix readings, and the ABV once the beer has fermented.
 
-*The unit converter and the brew day sheet join the list in their own tickets. The brew day sheet isn't a calculator, so "Calculators" in the opening line and the description will need a wider word then.*
+**Unit converter** Metric figures for a recipe written in US units: temperature, volume, weight, pressure and gravity.
+
+*New in T34 (Mon 30 Nov), not signed off yet. This goes to you with gate G4 too. The name and the line are the converter page's own heading and opening line, as for the other four. A converter fits "Calculators" in the opening line well enough, so that line stays as it is. The description above still names the first four tools only.*
+
+*The brew day sheet joins the list in its own ticket. It isn't a calculator, so "Calculators" in the opening line and the description will need a wider word then.*
 
 ### Home page
 

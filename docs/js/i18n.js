@@ -3,10 +3,11 @@
  *
  * Plain data and two small helpers: no DOM code and no imports. The page's
  * own HTML holds its fixed text (labels, hints, headings); this file holds
- * the text calculator.js, abv-page.js, keg-page.js and refractometer-page.js
- * write while the brewer types. The ABV calculator's words are under `abv`
- * (T28), the keg carbonation calculator's under `keg` (T32), the
- * refractometer calculator's under `refractometer` (T33); the shared prompts (promptFix,
+ * the text calculator.js, abv-page.js, keg-page.js, refractometer-page.js
+ * and units-page.js write while the brewer types. The ABV calculator's words
+ * are under `abv` (T28), the keg carbonation calculator's under `keg` (T32),
+ * the refractometer calculator's under `refractometer` (T33) and the unit
+ * converter's under `units` (T34); the shared prompts (promptFix,
  * promptCheck, the list words and errorFallback) serve every calculator. The
  * style guides live in styles.js.
  *
@@ -108,6 +109,30 @@ export const TEXT = Object.freeze({
       announceOg: 'Starting gravity {og}.',
       announceResult: 'Starting gravity {og}, final gravity {fg}, {abv} % ABV, {attenuation} % apparent attenuation.',
       // English error messages come from refractometer.js as they are.
+      errors: null,
+    }),
+    // The unit converter (docs/units.html, T34).
+    units: Object.freeze({
+      // Not shown: screen readers read these out a moment after typing
+      // stops. One figure for each box the page filled in, with the decimals
+      // the box shows: announceOne for a pair, announceTwo for the weight
+      // boxes (grams, ounces and pounds).
+      figures: Object.freeze({
+        celsius: '{value} degrees Celsius',
+        fahrenheit: '{value} degrees Fahrenheit',
+        litres: '{value} litres',
+        usGallons: '{value} US gallons',
+        grams: '{value} grams',
+        ounces: '{value} ounces',
+        pounds: '{value} pounds',
+        bar: '{value} bar',
+        psi: '{value} psi',
+        sg: 'Specific gravity {value}',
+        plato: '{value} degrees Plato',
+      }),
+      announceOne: '{figure}.',
+      announceTwo: '{first}, or {second}.',
+      // English error messages come from units.js as they are.
       errors: null,
     }),
   }),
@@ -249,6 +274,53 @@ export const TEXT = Object.freeze({
         'finalBrix.fg-above-og': 'ค่าที่วัดได้ทั้งสองค่าให้ค่า FG สูงกว่าค่า OG ลองตรวจค่าบริกซ์ทั้งสองอีกครั้ง',
         'correctionFactor.not-number': 'ค่าปรับแก้เวิร์ตต้องเป็นตัวเลข เช่น 1.04',
         'correctionFactor.out-of-range': 'ค่าปรับแก้เวิร์ตต้องอยู่ระหว่าง {min} ถึง {max}',
+      }),
+    }),
+    units: Object.freeze({
+      // psi is said in words (pounds per square inch), as on the page's label.
+      figures: Object.freeze({
+        celsius: '{value} องศาเซลเซียส',
+        fahrenheit: '{value} องศาฟาเรนไฮต์',
+        litres: '{value} ลิตร',
+        usGallons: '{value} แกลลอนสหรัฐ',
+        grams: '{value} กรัม',
+        ounces: '{value} ออนซ์',
+        pounds: '{value} ปอนด์',
+        bar: '{value} บาร์',
+        psi: '{value} ปอนด์ต่อตารางนิ้ว',
+        sg: 'ค่าความถ่วงจำเพาะ {value}',
+        plato: '{value} องศาเพลโต',
+      }),
+      announceOne: '{figure}',
+      announceTwo: '{first} หรือ {second}',
+      // Keyed "<unit>.<code>", from UnitInputError (units.js), filled with
+      // the error's values: {min} and {max} for out-of-range, {gravity} and
+      // {points} for points. A blank box is not an error on the page, so
+      // there are no 'empty' messages.
+      errors: Object.freeze({
+        'celsius.not-number': 'อุณหภูมิ (°C) ต้องเป็นตัวเลข เช่น 20',
+        'celsius.out-of-range': 'อุณหภูมิ (°C) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'fahrenheit.not-number': 'อุณหภูมิ (°F) ต้องเป็นตัวเลข เช่น 68',
+        'fahrenheit.out-of-range': 'อุณหภูมิ (°F) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'litres.not-number': 'ปริมาตร (ลิตร) ต้องเป็นตัวเลข เช่น 23',
+        'litres.out-of-range': 'ปริมาตร (ลิตร) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'usGallons.not-number': 'ปริมาตร (แกลลอนสหรัฐ) ต้องเป็นตัวเลข เช่น 5.5',
+        'usGallons.out-of-range': 'ปริมาตร (แกลลอนสหรัฐ) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'grams.not-number': 'น้ำหนัก (กรัม) ต้องเป็นตัวเลข เช่น 28',
+        'grams.out-of-range': 'น้ำหนัก (กรัม) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'ounces.not-number': 'น้ำหนัก (ออนซ์) ต้องเป็นตัวเลข เช่น 1.5',
+        'ounces.out-of-range': 'น้ำหนัก (ออนซ์) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'pounds.not-number': 'น้ำหนัก (ปอนด์) ต้องเป็นตัวเลข เช่น 10',
+        'pounds.out-of-range': 'น้ำหนัก (ปอนด์) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'bar.not-number': 'แรงดัน (บาร์) ต้องเป็นตัวเลข เช่น 0.8',
+        'bar.out-of-range': 'แรงดัน (บาร์) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'psi.not-number': 'แรงดัน (psi) ต้องเป็นตัวเลข เช่น 12',
+        'psi.out-of-range': 'แรงดัน (psi) ต้องอยู่ระหว่าง {min} ถึง {max}',
+        'sg.not-number': 'ค่าความถ่วงจำเพาะต้องเป็นตัวเลข เช่น 1.050',
+        'sg.points': 'เขียนค่าเป็น {gravity} ไม่ใช่ {points}',
+        'sg.out-of-range': 'ค่าความถ่วงจำเพาะต้องอยู่ระหว่าง {min} ถึง {max}',
+        'plato.not-number': 'องศาเพลโตต้องเป็นตัวเลข เช่น 12.5',
+        'plato.out-of-range': 'องศาเพลโตต้องอยู่ระหว่าง {min} ถึง {max}',
       }),
     }),
   }),

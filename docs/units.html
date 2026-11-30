@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Google Fonts entries in style-src and font-src are for the preview only. Remove them once Manrope and Noto Sans Thai are self-hosted (before gate G3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Unit converter · Floc Nation</title>
+<meta name="description" content="Convert the US units in a recipe to metric and back: °F, US gallons, ounces, pounds, psi and degrees Plato.">
+<meta name="theme-color" content="#FDFDFD">
+<link rel="alternate" hreflang="en" href="units.html">
+<link rel="alternate" hreflang="th" href="th/units.html">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/units-page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="./" aria-label="Floc Nation, home">
+      <img src="assets/floc-nation-badge.svg" alt="Floc Nation" width="173" height="123">
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="tools.html" aria-current="true">Tools</a></li>
+        <li class="site-nav__lang"><a href="th/units.html" hreflang="th" lang="th">ไทย</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main">
+  <div class="container">
+    <h1>Unit converter</h1>
+    <p class="lead">Metric figures for a recipe written in US units: temperature, volume, weight, pressure and gravity.</p>
+    <p>Type a figure in any box and the matching boxes fill in. What you type stays as it is. The figures that fill in are rounded.</p>
+    <noscript><p class="note note--warning">The converter needs JavaScript. Turn it on to see the figures.</p></noscript>
+
+    <!-- One card per group, metric box first. Typing in a box fills in the
+         others in its card (units-page.js). -->
+    <div class="grid">
+      <section class="card card--accent stack" aria-labelledby="temperature-heading">
+        <h2 class="card__title" id="temperature-heading">Temperature</h2>
+        <p class="hint" id="temperature-hint">From the freezer to the boil.</p>
+        <div class="field">
+          <label for="celsius">Degrees Celsius</label>
+          <div class="input-unit">
+            <input type="text" id="celsius" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="temperature-hint">
+            <span class="input-unit__unit" aria-hidden="true">°C</span>
+          </div>
+          <p class="field-error" id="celsius-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="fahrenheit">Degrees Fahrenheit</label>
+          <div class="input-unit">
+            <input type="text" id="fahrenheit" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="temperature-hint">
+            <span class="input-unit__unit" aria-hidden="true">°F</span>
+          </div>
+          <p class="field-error" id="fahrenheit-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="card card--accent stack" aria-labelledby="volume-heading">
+        <h2 class="card__title" id="volume-heading">Volume</h2>
+        <p class="hint" id="volume-hint">These are US gallons. A UK gallon is bigger: 4.546 litres.</p>
+        <div class="field">
+          <label for="litres">Litres</label>
+          <div class="input-unit">
+            <input type="text" id="litres" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="volume-hint">
+            <span class="input-unit__unit" aria-hidden="true">L</span>
+          </div>
+          <p class="field-error" id="litres-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="us-gallons">US gallons</label>
+          <div class="input-unit">
+            <input type="text" id="us-gallons" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="volume-hint">
+            <span class="input-unit__unit" aria-hidden="true">gal</span>
+          </div>
+          <p class="field-error" id="us-gallons-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="card card--accent stack" aria-labelledby="weight-heading">
+        <h2 class="card__title" id="weight-heading">Weight</h2>
+        <p class="hint" id="weight-hint">US recipes give hops in ounces and malt in pounds. A pound is 16 ounces.</p>
+        <div class="field">
+          <label for="grams">Grams</label>
+          <div class="input-unit">
+            <input type="text" id="grams" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="weight-hint">
+            <span class="input-unit__unit" aria-hidden="true">g</span>
+          </div>
+          <p class="field-error" id="grams-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ounces">Ounces</label>
+          <div class="input-unit">
+            <input type="text" id="ounces" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="weight-hint">
+            <span class="input-unit__unit" aria-hidden="true">oz</span>
+          </div>
+          <p class="field-error" id="ounces-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pounds">Pounds</label>
+          <div class="input-unit">
+            <input type="text" id="pounds" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="weight-hint">
+            <span class="input-unit__unit" aria-hidden="true">lb</span>
+          </div>
+          <p class="field-error" id="pounds-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="card card--accent stack" aria-labelledby="pressure-heading">
+        <h2 class="card__title" id="pressure-heading">Pressure</h2>
+        <p class="hint" id="pressure-hint">For the regulator. Many gauges show both.</p>
+        <div class="field">
+          <label for="bar">Bar</label>
+          <div class="input-unit">
+            <input type="text" id="bar" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="pressure-hint">
+            <span class="input-unit__unit" aria-hidden="true">bar</span>
+          </div>
+          <p class="field-error" id="bar-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="psi">Pounds per square inch</label>
+          <div class="input-unit">
+            <input type="text" id="psi" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="pressure-hint">
+            <span class="input-unit__unit" aria-hidden="true">psi</span>
+          </div>
+          <p class="field-error" id="psi-error" hidden></p>
+        </div>
+      </section>
+
+      <section class="card card--accent stack" aria-labelledby="gravity-heading">
+        <h2 class="card__title" id="gravity-heading">Gravity</h2>
+        <p class="hint" id="gravity-hint">Write gravity like 1.050. Some recipes give degrees Plato instead.</p>
+        <div class="field">
+          <label for="sg">Specific gravity</label>
+          <div class="input-unit">
+            <input type="text" id="sg" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="gravity-hint">
+            <span class="input-unit__unit" aria-hidden="true">SG</span>
+          </div>
+          <p class="field-error" id="sg-error" hidden></p>
+        </div>
+        <div class="field">
+          <label for="plato">Degrees Plato</label>
+          <div class="input-unit">
+            <input type="text" id="plato" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="gravity-hint">
+            <span class="input-unit__unit" aria-hidden="true">°P</span>
+          </div>
+          <p class="field-error" id="plato-error" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="visually-hidden" id="result-announce" aria-live="polite" aria-atomic="true"></div>
+    <p class="small muted">°C is (°F − 32) × 5 ÷ 9. 1 US gallon is 3.785411784 litres. 1 ounce is 28.349523125 grams and 1 pound is 453.59237 grams. 1 psi is 0.0689475729 bar.</p>
+    <p class="small muted">Gravity and Plato use the formulas most brewing calculators use. Above about 1.110 the two drift apart a little. A strong wort converted there and back can come out slightly different.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__tagline">Brewed and built in Bangkok</p>
+    <p class="site-footer__label" id="social-label">Find us as flocnationbrew on</p>
+    <nav aria-labelledby="social-label">
+      <ul class="social-links">
+        <li><a href="https://www.instagram.com/flocnationbrew/">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@flocnationbrew">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@flocnationbrew">TikTok</a></li>
+        <li><a href="https://www.facebook.com/flocnationbrew">Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

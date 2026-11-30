@@ -35,8 +35,9 @@ const NAV_LABELS = {
 // The pages the header links to, in menu order.
 const NAV_PAGES = ['index.html', 'tools.html'];
 // The tool pages, which sit under Tools: their menu marks the Tools link as
-// the current section, aria-current="true" (T31).
-const TOOL_SECTION_PAGES = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html'];
+// the current section, aria-current="true" (T31). The unit converter joined
+// in T34.
+const TOOL_SECTION_PAGES = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html'];
 const read = (p) => readFileSync(p, 'utf8');
 const css = read(CSS_PATH);
 const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -603,6 +604,12 @@ const THAI_CHAR = /[\u0E00-\u0E7F]/;
 // psi is the unit on the keg calculator's second figure (T32), as pressure gauges print it.
 // °Bx is the unit after the refractometer calculator's Brix fields (T33), as refractometers print it.
 const KEEP_AS_IS = new Set(['Floc Nation', 'flocnationbrew', 'English', 'Instagram', 'YouTube', 'TikTok', 'Facebook', ':', '°C', 'ABV', 'psi', '°Bx']);
+// Words that stay as they are on one Thai page only.
+// The unit converter (T34): the unit symbols after its boxes, as recipes and
+// gauges print them. The label above each box gives its unit in Thai.
+const KEEP_AS_IS_ON = {
+  'th/units.html': new Set(['°F', 'L', 'gal', 'g', 'oz', 'lb', 'bar', 'SG', '°P']),
+};
 
 for (const page of pages.filter((p) => p.startsWith('th/'))) {
   const html = read(join(DOCS, page));
@@ -614,7 +621,8 @@ for (const page of pages.filter((p) => p.startsWith('th/'))) {
     });
 
     test('every piece of visible text is Thai, apart from names that stay as they are', () => {
-      const left = bodyTexts(html).filter((s) => !THAI_CHAR.test(s) && !KEEP_AS_IS.has(s) && /[a-z]/i.test(s));
+      const keep = (s) => KEEP_AS_IS.has(s) || Boolean(KEEP_AS_IS_ON[page]?.has(s));
+      const left = bodyTexts(html).filter((s) => !THAI_CHAR.test(s) && !keep(s) && /[a-z]/i.test(s));
       assert.deepEqual(left, []);
     });
 

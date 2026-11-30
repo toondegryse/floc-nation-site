@@ -30,9 +30,11 @@ const ABV = { en: read('docs/abv.html'), th: read('docs/th/abv.html') };
 const KEG = { en: read('docs/keg.html'), th: read('docs/th/keg.html') };
 const REFRACTOMETER = { en: read('docs/refractometer.html'), th: read('docs/th/refractometer.html') };
 const TOOLS = { en: read('docs/tools.html'), th: read('docs/th/tools.html') };
+const UNITS = { en: read('docs/units.html'), th: read('docs/th/units.html') };
 // The tool pages, which keep the short footer: the priming and ABV
 // calculators (T28), the keg carbonation calculator (T32), the
-// refractometer calculator (T33) and the Tools page that lists them (T31).
+// refractometer calculator (T33), the unit converter (T34) and the Tools
+// page that lists them (T31).
 const TOOL_PAGES = [
   ['tools.html', TOOLS.en, 'en'],
   ['th/tools.html', TOOLS.th, 'th'],
@@ -44,6 +46,8 @@ const TOOL_PAGES = [
   ['th/keg.html', KEG.th, 'th'],
   ['refractometer.html', REFRACTOMETER.en, 'en'],
   ['th/refractometer.html', REFRACTOMETER.th, 'th'],
+  ['units.html', UNITS.en, 'en'],
+  ['th/units.html', UNITS.th, 'th'],
 ];
 const TAGLINE = { en: 'Brewed and built in Bangkok', th: 'ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ' };
 const CALC_FOOTER_LABEL = { en: 'Find us as flocnationbrew on', th: 'ติดตามเราในชื่อ flocnationbrew ได้ที่' };

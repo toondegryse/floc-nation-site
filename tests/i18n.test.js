@@ -424,7 +424,8 @@ describe('THAI.md pairs each Thai string in i18n.js with its English one (T22 te
     // The ABV calculator's errors (T28), e.g. (og.points): English comes from abv.js.
     // The keg calculator's errors (T32), e.g. (tempC.out-of-range): English comes from keg.js.
     // The refractometer calculator's errors (T33), e.g. (finalBrix.gravity): English comes from refractometer.js.
-    if (['abv', 'keg', 'refractometer'].includes(keys[0]) && keys[1] === 'errors') return `(${keys[2]})`;
+    // The unit converter's errors (T34), e.g. (usGallons.out-of-range): English comes from units.js.
+    if (['abv', 'keg', 'refractometer', 'units'].includes(keys[0]) && keys[1] === 'errors') return `(${keys[2]})`;
     if (keys[0] === 'errorFallback') return '(any other input problem)';
     if (keys[0] === 'styleNames') return STYLE_PRESETS.find((p) => p.id === keys[1])?.name;
     return keys.reduce((o, k) => o?.[k], TEXT.en);

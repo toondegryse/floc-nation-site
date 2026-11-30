@@ -492,3 +492,102 @@ The new line is also in the home page copy table above, in page order. It is lis
 | Kegging, or using a refractometer? The (before the link) | ถ้าจะใส่ถังเคก หรือวัดด้วยรีแฟรกโตมิเตอร์ |
 | Tools page (the link) | หน้าเครื่องมือ |
 | has those calculators, and all the others. (after the link) | มีเครื่องคำนวณสำหรับงานนั้น และเครื่องมืออื่นๆ ทั้งหมด |
+
+## Added Mon 30 Nov (T34)
+
+The unit converter (`docs/th/units.html`) and its card on the Tools page. Draft Thai, for the same check as the rest of this list. The converter page's skip link, home link, menu and footer are the same as on the calculator page, so they aren't listed again.
+
+**Choices worth a second look:**
+- *Unit converter* is แปลงหน่วย ("convert units"): it starts with a verb, like the other tool names (คำนวณ ABV). The JavaScript note calls it ตัวแปลงหน่วย. OK?
+- *US units* is หน่วยอเมริกัน and *US recipes* สูตรอเมริกัน. *US gallon* is แกลลอนสหรัฐ and *UK gallon* แกลลอนอังกฤษ. Clear?
+- The unit after each box stays in Latin letters, as recipes and gauges print it: °C, °F, L, gal, g, oz, lb, bar, psi, SG and °P. The label above each box gives the unit in Thai. Or should the boxes show Thai units (ลิตร, กรัม, บาร์), as the priming and keg calculators do?
+- *Gravity* (the card heading) is ความถ่วงจำเพาะ, and the box is ค่าความถ่วงจำเพาะ. *Degrees Plato* is องศาเพลโต. Do Thai homebrewers say เพลโต?
+- *psi* on the label is ปอนด์ต่อตารางนิ้ว (pounds per square inch), and the screen reader says it in those words too. In the error messages it stays psi, as on the keg calculator. OK?
+- *Hops* is ฮอปส์ and *malt* is มอลต์. *From the freezer to the boil* is ตั้งแต่ในช่องแช่แข็งจนถึงจุดเดือด. Natural?
+- The error messages name the box with its unit in brackets, e.g. อุณหภูมิ (°C) ต้องเป็นตัวเลข เช่น 20. A figure below 0 is written with a plain hyphen, e.g. -20, so it can be typed into the box as it is.
+- Screen-reader lines: only the figures that filled in, read out a moment after typing stops, e.g. "20.0 องศาเซลเซียส", or for weight "453.6 กรัม หรือ 16.00 ออนซ์". Do they sound natural read aloud?
+- (sg.points) is for a gravity written in points, such as 1050 for 1.050. It has the ABV calculator's Thai.
+
+### Unit converter page (`docs/th/units.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Unit converter · Floc Nation | แปลงหน่วย · Floc Nation |
+| Convert the US units in a recipe to metric and back: °F, US gallons, ounces, pounds, psi and degrees Plato. | แปลงหน่วยแบบอเมริกันในสูตรเบียร์เป็นหน่วยเมตริก และแปลงกลับได้ ทั้ง °F แกลลอนสหรัฐ ออนซ์ ปอนด์ psi และองศาเพลโต |
+| Unit converter | แปลงหน่วย |
+| Metric figures for a recipe written in US units: temperature, volume, weight, pressure and gravity. | ตัวเลขแบบเมตริกสำหรับสูตรที่เขียนด้วยหน่วยอเมริกัน ทั้งอุณหภูมิ ปริมาตร น้ำหนัก แรงดัน และความถ่วงจำเพาะ |
+| Type a figure in any box and the matching boxes fill in. What you type stays as it is. The figures that fill in are rounded. | พิมพ์ตัวเลขลงช่องไหนก็ได้ ช่องที่คู่กันจะเติมตัวเลขให้เอง ตัวเลขที่คุณพิมพ์จะอยู่ตามเดิม ส่วนตัวเลขที่เติมให้จะปัดเศษแล้ว |
+| The converter needs JavaScript. Turn it on to see the figures. | ตัวแปลงหน่วยนี้ต้องใช้ JavaScript เปิดใช้งานก่อนเพื่อดูตัวเลข |
+| Temperature | อุณหภูมิ |
+| From the freezer to the boil. | ตั้งแต่ในช่องแช่แข็งจนถึงจุดเดือด |
+| Degrees Celsius | องศาเซลเซียส |
+| Degrees Fahrenheit | องศาฟาเรนไฮต์ |
+| Volume | ปริมาตร |
+| These are US gallons. A UK gallon is bigger: 4.546 litres. | ช่องนี้เป็นแกลลอนสหรัฐ แกลลอนอังกฤษใหญ่กว่า คือ 4.546 ลิตร |
+| Litres | ลิตร |
+| US gallons | แกลลอนสหรัฐ |
+| Weight | น้ำหนัก |
+| US recipes give hops in ounces and malt in pounds. A pound is 16 ounces. | สูตรอเมริกันมักบอกน้ำหนักฮอปส์เป็นออนซ์ และมอลต์เป็นปอนด์ 1 ปอนด์เท่ากับ 16 ออนซ์ |
+| Grams | กรัม |
+| Ounces | ออนซ์ |
+| Pounds | ปอนด์ |
+| Pressure | แรงดัน |
+| For the regulator. Many gauges show both. | ใช้ตั้งตัวปรับแรงดัน เกจหลายรุ่นแสดงทั้งสองหน่วย |
+| Bar | บาร์ |
+| Pounds per square inch | ปอนด์ต่อตารางนิ้ว |
+| Gravity | ความถ่วงจำเพาะ |
+| Write gravity like 1.050. Some recipes give degrees Plato instead. | เขียนค่าความถ่วงจำเพาะแบบ 1.050 บางสูตรใช้องศาเพลโตแทน |
+| Specific gravity | ค่าความถ่วงจำเพาะ |
+| Degrees Plato | องศาเพลโต |
+| °C is (°F − 32) × 5 ÷ 9. 1 US gallon is 3.785411784 litres. 1 ounce is 28.349523125 grams and 1 pound is 453.59237 grams. 1 psi is 0.0689475729 bar. | °C เท่ากับ (°F − 32) × 5 ÷ 9 ส่วน 1 แกลลอนสหรัฐเท่ากับ 3.785411784 ลิตร 1 ออนซ์เท่ากับ 28.349523125 กรัม 1 ปอนด์เท่ากับ 453.59237 กรัม และ 1 psi เท่ากับ 0.0689475729 บาร์ |
+| Gravity and Plato use the formulas most brewing calculators use. Above about 1.110 the two drift apart a little. A strong wort converted there and back can come out slightly different. | ค่าความถ่วงจำเพาะกับองศาเพลโตใช้สูตรที่เครื่องคำนวณสำหรับต้มเบียร์ส่วนใหญ่ใช้ เมื่อค่าเกินประมาณ 1.110 สองสูตรนี้จะเริ่มให้ค่าต่างกันเล็กน้อย เวิร์ตที่เข้มข้นมากถ้าแปลงไปแล้วแปลงกลับ ตัวเลขอาจคลาดเคลื่อนเล็กน้อย |
+
+### Tools page, the unit converter's card (`docs/th/tools.html`)
+
+The converter's name and line are its page's own heading and opening line, listed above, so they need no new check.
+
+| English | ไทย (Thai) |
+|---|---|
+| Unit converter | แปลงหน่วย |
+| Metric figures for a recipe written in US units: temperature, volume, weight, pressure and gravity. | ตัวเลขแบบเมตริกสำหรับสูตรที่เขียนด้วยหน่วยอเมริกัน ทั้งอุณหภูมิ ปริมาตร น้ำหนัก แรงดัน และความถ่วงจำเพาะ |
+
+### Text the unit converter writes while you type (`docs/js/i18n.js`)
+
+| English | ไทย (Thai) |
+|---|---|
+| {value} degrees Celsius | {value} องศาเซลเซียส |
+| {value} degrees Fahrenheit | {value} องศาฟาเรนไฮต์ |
+| {value} litres | {value} ลิตร |
+| {value} US gallons | {value} แกลลอนสหรัฐ |
+| {value} grams | {value} กรัม |
+| {value} ounces | {value} ออนซ์ |
+| {value} pounds | {value} ปอนด์ |
+| {value} bar | {value} บาร์ |
+| {value} psi | {value} ปอนด์ต่อตารางนิ้ว |
+| Specific gravity {value} | ค่าความถ่วงจำเพาะ {value} |
+| {value} degrees Plato | {value} องศาเพลโต |
+| {figure}. | {figure} |
+| {first}, or {second}. | {first} หรือ {second} |
+| (celsius.not-number) | อุณหภูมิ (°C) ต้องเป็นตัวเลข เช่น 20 |
+| (celsius.out-of-range) | อุณหภูมิ (°C) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (fahrenheit.not-number) | อุณหภูมิ (°F) ต้องเป็นตัวเลข เช่น 68 |
+| (fahrenheit.out-of-range) | อุณหภูมิ (°F) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (litres.not-number) | ปริมาตร (ลิตร) ต้องเป็นตัวเลข เช่น 23 |
+| (litres.out-of-range) | ปริมาตร (ลิตร) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (usGallons.not-number) | ปริมาตร (แกลลอนสหรัฐ) ต้องเป็นตัวเลข เช่น 5.5 |
+| (usGallons.out-of-range) | ปริมาตร (แกลลอนสหรัฐ) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (grams.not-number) | น้ำหนัก (กรัม) ต้องเป็นตัวเลข เช่น 28 |
+| (grams.out-of-range) | น้ำหนัก (กรัม) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (ounces.not-number) | น้ำหนัก (ออนซ์) ต้องเป็นตัวเลข เช่น 1.5 |
+| (ounces.out-of-range) | น้ำหนัก (ออนซ์) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (pounds.not-number) | น้ำหนัก (ปอนด์) ต้องเป็นตัวเลข เช่น 10 |
+| (pounds.out-of-range) | น้ำหนัก (ปอนด์) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (bar.not-number) | แรงดัน (บาร์) ต้องเป็นตัวเลข เช่น 0.8 |
+| (bar.out-of-range) | แรงดัน (บาร์) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (psi.not-number) | แรงดัน (psi) ต้องเป็นตัวเลข เช่น 12 |
+| (psi.out-of-range) | แรงดัน (psi) ต้องอยู่ระหว่าง {min} ถึง {max} |
+| (sg.not-number) | ค่าความถ่วงจำเพาะต้องเป็นตัวเลข เช่น 1.050 |
+| (sg.points) | เขียนค่าเป็น {gravity} ไม่ใช่ {points} |
+| (sg.out-of-range) | ค่าความถ่วงจำเพาะต้องอยู่ระหว่าง {min} ถึง {max} |
+| (plato.not-number) | องศาเพลโตต้องเป็นตัวเลข เช่น 12.5 |
+| (plato.out-of-range) | องศาเพลโตต้องอยู่ระหว่าง {min} ถึง {max} |

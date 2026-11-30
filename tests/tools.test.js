@@ -31,8 +31,8 @@ const DIR = { en: '', th: 'th/' };
 const THAI = /[฀-๿]/;
 
 // The tools that exist, in the order the Tools page lists them. The unit
-// converter and the brew day sheet join in their own tickets.
-const TOOLS = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html'];
+// converter joined in T34; the brew day sheet joins in its own ticket.
+const TOOLS = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html'];
 
 const MENU = {
   en: { home: 'Home', tools: 'Tools', switchLabel: 'ไทย', other: 'th' },
@@ -332,11 +332,29 @@ describe('T31: THAI.md lists the new Thai next to its English, in "Added Mon 30 
     assert.ok(from >= 0);
   });
 
-  test('the Tools page table pairs every piece of text on th/tools.html with the English in the same place on tools.html', () => {
+  // The unit converter's card came later (T34), in THAI.md's T34 section, so
+  // the T31 table and the T34 card table together cover the page, in order.
+  const t34CardRows = () => {
+    const at = THAI_MD.indexOf('\n## Added Mon 30 Nov (T34)');
+    assert.ok(at >= 0, 'THAI.md has the T34 section');
+    const next = THAI_MD.indexOf('\n## ', at + 1);
+    const t34 = THAI_MD.slice(at, next < 0 ? undefined : next);
+    const start = t34.indexOf("\n### Tools page, the unit converter's card (`docs/th/tools.html`)");
+    assert.ok(start >= 0, 'T34 section has the Tools page card table');
+    const end = t34.indexOf('\n#', start + 1);
+    return t34.slice(start, end < 0 ? undefined : end).split('\n')
+      .filter((l) => l.startsWith('| ') && !l.startsWith('| English |'))
+      .map((l) => l.slice(2, -2).split(' | '));
+  };
+
+  test('the Tools page tables (T31, then the converter card from T34) pair every piece of text on th/tools.html with the English in the same place on tools.html', () => {
     const en = toolsPieces(read('docs/tools.html'));
     const th = toolsPieces(read('docs/th/tools.html'));
     assert.equal(th.length, en.length, 'same number of pieces');
-    assert.deepEqual(table('Tools page (`docs/th/tools.html`)'), en.map((e, i) => [e, th[i]]));
+    const t31 = table('Tools page (`docs/th/tools.html`)');
+    const t34 = t34CardRows();
+    assert.equal(t34.length, 2, 'the converter card: its name and its line');
+    assert.deepEqual([...t31, ...t34], en.map((e, i) => [e, th[i]]));
   });
 
   test('the menu label is listed: Tools, เครื่องมือ', () => {
