@@ -1,4 +1,5 @@
-// Tests for the refractometer page wiring (docs/js/refractometer-page.js), T33.
+// Tests for the refractometer page wiring (docs/js/refractometer-page.js), T33,
+// and its "check your readings" notes for odd results (T36).
 //
 // Part 1 checks computeRefractometerView(), refractometerErrorMessage() and
 // refractometerAnnouncement(), the pure functions that decide what the page
@@ -17,10 +18,16 @@ import {
   ANNOUNCE_DELAY_MS,
   DEFAULT_VALUES,
   FIELDS,
+  HIGH_ATTENUATION_PERCENT,
+  LOW_ATTENUATION_PERCENT,
   computeRefractometerView,
   refractometerAnnouncement,
   refractometerErrorMessage,
 } from '../docs/js/refractometer-page.js';
+import {
+  HIGH_ATTENUATION_PERCENT as ABV_HIGH_ATTENUATION_PERCENT,
+  LOW_ATTENUATION_PERCENT as ABV_LOW_ATTENUATION_PERCENT,
+} from '../docs/js/abv-page.js';
 import { ERROR_CODES, RefractometerInputError, calculateRefractometer } from '../docs/js/refractometer.js';
 import { TEXT, fill } from '../docs/js/i18n.js';
 
@@ -355,6 +362,146 @@ describe('refractometer page: the screen-reader line (T33)', () => {
   });
 });
 
+// The ABV page's two notes (T36), filled in as abv-page.js fills them.
+const lowNote = (lang) => fill(TEXT[lang].abv.notes.lowAttenuation, { percent: 50 });
+const highNote = (lang) => fill(TEXT[lang].abv.notes.highAttenuation, { percent: 100 });
+
+// [original Brix, final Brix, attenuation shown, note], all at 1.04.
+// Worked out with refractometer.js; the unrounded figure is in the comment
+// where it sits on the other side of a bound from the figure shown.
+const NOTE_CASES = [
+  ['12.5', '12.5', '15.8', 'low'], // equal readings: not fermented yet
+  ['12.5', '11', '37.5', 'low'],
+  ['12.5', '10', '48.4', 'low'],
+  ['6.5', '4.32', '49.9', 'low'],
+  ['6.0', '3.89', '50.0', null], // 49.97 % shows as 50.0: no note
+  ['7.0', '4.76', '50.0', null], // 50.04 %
+  ['12.5', '6.5', '74.2', null],
+  ['15', '7.5', '77.6', null],
+  ['7.5', '2.35', '100.0', null], // 99.97 %
+  ['6.0', '1.97', '100.0', null], // 100.02 % shows as 100.0: no note
+  ['6.5', '2.10', '100.1', 'high'],
+  ['12.5', '1.5', '125.5', 'high'],
+  ['12.5', '0.7', '140.3', 'high'],
+];
+
+describe('refractometer page: the "check your readings" notes for odd results (T36)', () => {
+  test('the bounds are the ABV page\'s: below 50 % and above 100 %', () => {
+    assert.equal(LOW_ATTENUATION_PERCENT, 50);
+    assert.equal(HIGH_ATTENUATION_PERCENT, 100);
+    assert.equal(LOW_ATTENUATION_PERCENT, ABV_LOW_ATTENUATION_PERCENT);
+    assert.equal(HIGH_ATTENUATION_PERCENT, ABV_HIGH_ATTENUATION_PERCENT);
+  });
+
+  for (const lang of LANGS) {
+    for (const [originalBrix, finalBrix, shown, kind] of NOTE_CASES) {
+      test(`${lang}: ${originalBrix} / ${finalBrix} Brix shows ${shown} % and ${kind ? `the ${kind} note` : 'no note'}`, () => {
+        const v = view({ originalBrix, finalBrix }, { lang });
+        assert.deepEqual(v.errors, {});
+        assert.equal(v.attenuationText, shown);
+        assert.deepEqual(v.notes, kind === 'low' ? [lowNote(lang)] : kind === 'high' ? [highNote(lang)] : []);
+      });
+    }
+  }
+
+  test('the note follows the figure shown, not the unrounded one, at both bounds', () => {
+    const at = (originalBrix, finalBrix) => view({ originalBrix, finalBrix });
+    assert.ok(at('6.0', '3.89').result.attenuationPercent < 50, 'below 50 before rounding');
+    assert.deepEqual(at('6.0', '3.89').notes, [], 'shown as 50.0: no note');
+    assert.ok(at('6.0', '1.97').result.attenuationPercent > 100, 'above 100 before rounding');
+    assert.deepEqual(at('6.0', '1.97').notes, [], 'shown as 100.0: no note');
+  });
+
+  test('the notes are the ABV page\'s words from i18n.js, word for word, in English and Thai', () => {
+    assert.equal(lowNote('en'), 'Attenuation is below 50 %, low for most beers. Check your readings. If they are right, fermentation may not have finished.');
+    assert.equal(highNote('en'), 'Attenuation is above 100 %: the final gravity is below 1.000. Very dry beers can get there, but check your readings.');
+    assert.equal(lowNote('th'), 'ค่าการย่อยน้ำตาลต่ำกว่า 50 % ซึ่งต่ำสำหรับเบียร์ส่วนใหญ่ ลองตรวจค่าที่วัดอีกครั้ง ถ้าค่าถูกต้อง การหมักอาจยังไม่จบ');
+    assert.equal(highNote('th'), 'ค่าการย่อยน้ำตาลเกิน 100 % แปลว่าค่า FG ต่ำกว่า 1.000 เบียร์ที่แห้งมากเป็นแบบนี้ได้ แต่ลองตรวจค่าที่วัดอีกครั้ง');
+    // They fit this page as they are: neither names the hydrometer.
+    for (const lang of LANGS) {
+      for (const note of [lowNote(lang), highNote(lang)]) assert.doesNotMatch(note, /hydrometer|ไฮโดรมิเตอร์/i, note);
+    }
+    for (const lang of LANGS) assert.equal(TEXT[lang].refractometer.notes, undefined, `${lang}: no second copy under refractometer`);
+  });
+
+  test('before fermentation (no final Brix) no note shows, whatever the original and the factor', () => {
+    for (const lang of LANGS) {
+      for (const k of ['1.00', '1.04', '1.10']) {
+        for (let o = 0.5; o <= 40; o += 0.5) {
+          for (const finalBrix of ['', '   ']) {
+            const v = computeRefractometerView({ originalBrix: String(o), finalBrix, correctionFactor: k }, { lang });
+            if (!v.hasResult) continue; // e.g. 1.0: the gravity look-alike hint
+            assert.equal(v.hasFinal, false);
+            assert.deepEqual(v.notes, [], `${lang} ${o} at ${k}`);
+          }
+        }
+      }
+    }
+  });
+
+  test('no figures, no note: errors, the opening prompt and the cubic\'s guards', () => {
+    for (const lang of LANGS) {
+      for (const [, , input] of ERROR_CASES) assert.deepEqual(view(input, { lang }).notes, [], `${lang} ${JSON.stringify(input)}`);
+      assert.deepEqual(computeRefractometerView({}, { touched: [], lang }).notes, []);
+      // 12.5 / 0.6 would be far above 100 %, but the final gravity is below 0.980: an error, not a note.
+      assert.deepEqual(view({ finalBrix: '0.6' }, { lang }).notes, []);
+    }
+  });
+
+  test('every 0.25 Brix pair at 1.00, 1.04 and 1.10: one note at most, and it follows the attenuation shown', () => {
+    for (const lang of LANGS) {
+      for (const k of ['1.00', '1.04', '1.10']) {
+        for (let o = 1.5; o <= 40; o += 0.5) {
+          for (let f = 0; f <= o; f += 0.25) {
+            const v = computeRefractometerView({ originalBrix: String(o), finalBrix: String(f), correctionFactor: k }, { lang });
+            const label = `${lang} ${o} / ${f} at ${k}`;
+            if (!v.hasFinal) {
+              assert.deepEqual(v.notes, [], label);
+              continue;
+            }
+            const shown = Number(v.attenuationText);
+            const want = shown < 50 ? [lowNote(lang)] : shown > 100 ? [highNote(lang)] : [];
+            assert.deepEqual(v.notes, want, `${label}: ${v.attenuationText} %`);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe('refractometer page: the screen-reader line mentions a note once, when it appears (T36)', () => {
+  for (const lang of LANGS) {
+    const odd = view({ finalBrix: '0.7' }, { lang });
+    const odder = view({ finalBrix: '0.8' }, { lang });
+    const usual = view({}, { lang });
+    const low = view({ finalBrix: '10' }, { lang });
+    const oddLine = announceAll(lang, '1.0485', '0.9805', '8.92', '140.3');
+
+    test(`${lang}: the note follows the four figures when it first shows`, () => {
+      assert.equal(refractometerAnnouncement(odd, usual, lang), `${oddLine} ${highNote(lang)}`);
+      assert.equal(refractometerAnnouncement(odd, null, lang), `${oddLine} ${highNote(lang)}`, 'the first line too');
+      assert.equal(refractometerAnnouncement(odd, view({ finalBrix: '' }, { lang }), lang), `${oddLine} ${highNote(lang)}`, 'after the starting gravity alone');
+      assert.equal(refractometerAnnouncement(low, usual, lang), `${announceAll(lang, '1.0485', '1.0250', '3.08', '48.4')} ${lowNote(lang)}`);
+    });
+
+    test(`${lang}: while the note stays, only the figures are read again`, () => {
+      assert.equal(refractometerAnnouncement(odder, odd, lang), announceAll(lang, '1.0485', '0.9815', '8.79', '138.3'));
+      assert.equal(refractometerAnnouncement(odd, odd, lang), oddLine, 'same view: the figures, no note (the page skips a line that is already there)');
+    });
+
+    test(`${lang}: a note that went away is read again when it comes back, and a different note is read`, () => {
+      assert.equal(refractometerAnnouncement(usual, odd, lang), announceAll(lang, '1.0485', '1.0125', '4.72', '74.2'));
+      assert.equal(refractometerAnnouncement(odd, usual, lang), `${oddLine} ${highNote(lang)}`);
+      assert.equal(refractometerAnnouncement(odd, low, lang), `${oddLine} ${highNote(lang)}`, 'low to high');
+    });
+
+    test(`${lang}: before fermentation and with an error, no note is read`, () => {
+      assert.equal(refractometerAnnouncement(view({ finalBrix: '' }, { lang }), odd, lang), announceOg(lang, '1.0485'));
+      assert.equal(refractometerAnnouncement(view({ finalBrix: '13' }, { lang }), odd, lang), msg(lang, 'aboveOriginal'));
+    });
+  }
+});
+
 describe('refractometer page: nothing stored, nothing sent (T33)', () => {
   // Comments say "Nothing is stored and nothing is sent", so leave them out.
   const code = PAGE_JS.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
@@ -654,6 +801,130 @@ for (const lang of LANGS) {
       assert.equal(page.text('fg-value'), '1.0131');
       assert.equal(page.text('abv-percent'), '5.97');
       assert.deepEqual(page.said, []);
+    });
+  });
+}
+
+/** The ids, in order, of the prompt, the note and the figures inside #result. */
+const resultOrder = (html) => {
+  const result = html.match(/<div id="result">[\s\S]*?id="result-announce"/)?.[0] ?? '';
+  return [...result.matchAll(/ id="(result-prompt|note-attenuation|result-values)"/g)].map((m) => m[1]);
+};
+
+for (const lang of LANGS) {
+  const file = lang === 'en' ? 'refractometer.html' : 'th/refractometer.html';
+  const t = TEXT[lang];
+  const oddLine = announceAll(lang, '1.0485', '0.9805', '8.92', '140.3');
+
+  describe(`${file}: the attenuation note (T36)`, () => {
+    test('the note slot is an empty, hidden note in #result, between the prompt and the figures, as on the ABV page', () => {
+      const html = PAGE_HTML[lang];
+      const tag = html.match(/<[^>]*\bid="note-attenuation"[^>]*>/)?.[0];
+      assert.equal(tag, '<p class="note" id="note-attenuation" hidden>');
+      assert.ok(html.includes(`${tag}</p>`), 'starts empty');
+      assert.equal((html.match(/id="note-attenuation"/g) ?? []).length, 1);
+      assert.deepEqual(resultOrder(html), ['result-prompt', 'note-attenuation', 'result-values']);
+      assert.deepEqual(resultOrder(read(lang === 'en' ? '../docs/abv.html' : '../docs/th/abv.html')), resultOrder(html), 'the same order as abv.html');
+    });
+
+    test('the page opens with the note hidden and empty', async () => {
+      const page = await openPage(lang);
+      assert.ok(!page.shown('note-attenuation'));
+      assert.equal(page.text('note-attenuation'), '');
+    });
+
+    test('the note shows with odd figures, in the page\'s language, and hides for usual ones, before fermentation and with an error', async () => {
+      const page = await openPage(lang);
+      page.type('original-brix', '12.5');
+      assert.ok(page.shown('result-values'));
+      assert.ok(!page.shown('note-attenuation'), 'before fermentation: no note');
+
+      page.type('final-brix', '0.7');
+      assert.ok(page.shown('note-attenuation'));
+      assert.equal(page.text('note-attenuation'), highNote(lang));
+      assert.equal(page.text('attenuation-percent'), '140.3');
+
+      page.type('final-brix', '6.5');
+      assert.ok(!page.shown('note-attenuation'), '74.2 %: no note');
+
+      page.type('final-brix', '10');
+      assert.ok(page.shown('note-attenuation'));
+      assert.equal(page.text('note-attenuation'), lowNote(lang));
+
+      page.type('final-brix', '');
+      assert.ok(!page.shown('note-attenuation'), 'final Brix cleared: no note');
+      assert.ok(page.shown('result-values'), 'the starting gravity stays');
+      for (const id of FINAL_ROWS) assert.ok(!page.shown(id), id);
+
+      page.type('final-brix', '10');
+      page.type('final-brix', '13');
+      assert.ok(!page.shown('note-attenuation'), 'hidden with an error');
+      assert.ok(!page.shown('result-values'));
+
+      page.type('final-brix', '0.6');
+      assert.ok(!page.shown('note-attenuation'), 'hidden with the "below 0.980" error');
+    });
+
+    test('the note is painted at once, without waiting for the screen-reader pause', async () => {
+      const page = await openPage(lang);
+      typeAll(page, { originalBrix: '12.5', finalBrix: '0.7' });
+      assert.ok(page.shown('note-attenuation'));
+      assert.deepEqual(page.said, []);
+    });
+
+    test('the screen-reader line mentions the note once, when it appears, not on every key', async () => {
+      const page = await openPage(lang);
+      page.type('original-brix', '12.5');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.deepEqual(page.said, [announceOg(lang, '1.0485')], 'before fermentation: no note');
+
+      // Typed key by key: one line once typing stops, with the note after the figures.
+      for (const value of ['0', '0.', '0.7']) page.type('final-brix', value);
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.length, 2);
+      assert.equal(page.said[1], `${oddLine} ${highNote(lang)}`);
+
+      // Still odd: the new figures, and the note is not read again.
+      page.type('final-brix', '0.8');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.at(-1), announceAll(lang, '1.0485', '0.9815', '8.79', '138.3'));
+
+      // Back to a usual beer, then odd again: the note comes back, so it is read again.
+      page.type('final-brix', '6.5');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.at(-1), announceAll(lang, '1.0485', '1.0125', '4.72', '74.2'));
+      page.type('final-brix', '0.7');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.at(-1), `${oddLine} ${highNote(lang)}`);
+
+      assert.equal(page.said.filter((line) => line.includes(highNote(lang))).length, 2, 'once each time it appeared');
+      assert.equal(page.said.length, 5, 'one line per pause');
+      assert.equal(page.text('result-announce'), page.said.at(-1));
+    });
+
+    test('clearing the final Brix after an odd reading hides the note and reads only the starting gravity', async () => {
+      const page = await openPage(lang);
+      typeAll(page, { originalBrix: '12.5', finalBrix: '10' });
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.at(-1), `${announceAll(lang, '1.0485', '1.0250', '3.08', '48.4')} ${lowNote(lang)}`);
+      page.type('final-brix', '');
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.ok(!page.shown('note-attenuation'));
+      assert.equal(page.said.at(-1), announceOg(lang, '1.0485'));
+    });
+
+    test('if working out the view fails, the note is hidden with the figures before the error goes on', async () => {
+      const page = await openPage(lang);
+      typeAll(page, { originalBrix: '12.5', finalBrix: '0.7' });
+      assert.ok(page.shown('result-values') && page.shown('note-attenuation'), 'figures and note shown before');
+      // A field the page can't read stands in for a bug anywhere in the wiring (as in calculator.test.js).
+      Object.defineProperty(page.el('correction-factor'), 'value', { get() { throw new Error('test: field unreadable'); }, configurable: true });
+      assert.throws(() => page.el('original-brix').fire('input'), /field unreadable/);
+      assert.ok(!page.shown('result-values'), 'figures hidden');
+      assert.ok(!page.shown('note-attenuation'), 'note hidden');
+      assert.equal(page.text('result-prompt'), t.promptCheck);
+      page.wait(ANNOUNCE_DELAY_MS);
+      assert.equal(page.said.at(-1), t.promptCheck);
     });
   });
 }

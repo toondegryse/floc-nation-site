@@ -14,7 +14,9 @@
  *
  * Before fermentation (no final Brix) the page shows the starting gravity
  * only. With a final Brix it also shows the final gravity, ABV and apparent
- * attenuation.
+ * attenuation, and the ABV page's "check your readings" note when the
+ * attenuation shown is below 50 % or above 100 % (T36). The note's words
+ * are the ABV page's own, from i18n.js (`abv.notes`).
  *
  * Languages: the page's <html lang> picks English or Thai. The numbers are
  * the same in both languages; only the words change. English error messages
@@ -41,6 +43,21 @@ import { fill, langOf, textFor } from './i18n.js';
 // ---------------------------------------------------------------------------
 // Page constants
 // ---------------------------------------------------------------------------
+
+/**
+ * Apparent attenuation (as shown, to 1 decimal) below this gets the "check
+ * your readings" note. The same bound as LOW_ATTENUATION_PERCENT in
+ * abv-page.js (a test keeps the two equal); it is written out here because
+ * this file imports only refractometer.js and i18n.js.
+ */
+export const LOW_ATTENUATION_PERCENT = 50;
+
+/**
+ * Apparent attenuation (as shown, to 1 decimal) above this gets the "check
+ * your readings" note. The same bound as HIGH_ATTENUATION_PERCENT in
+ * abv-page.js.
+ */
+export const HIGH_ATTENUATION_PERCENT = 100;
 
 /**
  * What the fields hold when the page opens. computeRefractometerView() also
@@ -135,6 +152,7 @@ export function refractometerErrorMessage(err, lang = 'en') {
  *   fgText: string,
  *   abvText: string,
  *   attenuationText: string,
+ *   notes: string[],
  *   errors: Object<string, string>,
  *   prompt: string,
  *   result: object|null
@@ -145,6 +163,9 @@ export function refractometerErrorMessage(err, lang = 'en') {
  *   and attenuationText apparent attenuation to 1 decimal, without the unit.
  *   Each is '' when it isn't shown, and never Infinity, NaN, -0 or in
  *   exponent form.
+ *   notes holds the ABV page's attenuation note when attenuationText is
+ *   below LOW_ATTENUATION_PERCENT or above HIGH_ATTENUATION_PERCENT, as on
+ *   the ABV page. Empty without a final reading.
  *   errors maps a field (originalBrix, finalBrix, correctionFactor) to the
  *   message shown next to it, one per field.
  *   prompt is the line shown in the results area when there is no result.
@@ -187,13 +208,23 @@ export function computeRefractometerView(raw = {}, options = {}) {
   }
 
   const hasFinal = result !== null && result.fg !== null;
+  const attenuationText = hasFinal ? fixed(result.attenuationPercent, 1) : '';
+  // Judged on the figure shown, as on the ABV page: 49.97 shows as 50.0, so no note.
+  const notes = [];
+  if (hasFinal) {
+    const shown = Number(attenuationText);
+    if (shown < LOW_ATTENUATION_PERCENT) notes.push(fill(t.abv.notes.lowAttenuation, { percent: LOW_ATTENUATION_PERCENT }));
+    if (shown > HIGH_ATTENUATION_PERCENT) notes.push(fill(t.abv.notes.highAttenuation, { percent: HIGH_ATTENUATION_PERCENT }));
+  }
+
   return {
     hasResult: result !== null,
     hasFinal,
     ogText: result ? fixed(result.og, 4) : '',
     fgText: hasFinal ? fixed(result.fg, 4) : '',
     abvText: hasFinal ? fixed(result.abvPercent, 2) : '',
-    attenuationText: hasFinal ? fixed(result.attenuationPercent, 1) : '',
+    attenuationText,
+    notes,
     errors,
     prompt,
     result,
@@ -209,7 +240,8 @@ export function computeRefractometerView(raw = {}, options = {}) {
  *     marked, the "fix the marked fields" prompt.
  *   - Before fermentation: "Starting gravity {og}."
  *   - With a final reading: "Starting gravity {og}, final gravity {fg},
- *     {abv} % ABV, {attenuation} % apparent attenuation."
+ *     {abv} % ABV, {attenuation} % apparent attenuation.", plus the
+ *     attenuation note when it has just appeared (as on the ABV page).
  *   - Otherwise the prompt in the results area.
  *
  * The page writes the line into its live region only when it differs from
@@ -232,12 +264,15 @@ export function refractometerAnnouncement(view, before = null, lang = 'en') {
     return fixedOne ? t.promptFix : '';
   }
   if (view.hasFinal) {
-    return fill(t.refractometer.announceResult, {
+    const line = fill(t.refractometer.announceResult, {
       og: view.ogText,
       fg: view.fgText,
       abv: view.abvText,
       attenuation: view.attenuationText,
     });
+    const notesBefore = before?.notes ?? [];
+    const newNotes = (view.notes ?? []).filter((note) => !notesBefore.includes(note));
+    return [line, ...newNotes].join(' ');
   }
   if (view.hasResult) return fill(t.refractometer.announceOg, { og: view.ogText });
   return view.prompt;
@@ -342,6 +377,7 @@ function initPage(doc) {
 
   const out = {
     prompt: byId('result-prompt'),
+    note: byId('note-attenuation'),
     values: byId('result-values'),
     og: byId('og-value'),
     finalRows: ['result-fg', 'result-abv', 'result-attenuation'].map(byId),
@@ -372,6 +408,9 @@ function initPage(doc) {
 
     setText(out.prompt, view.prompt);
     setHidden(out.prompt, view.prompt === '');
+    const note = view.notes.join(' ');
+    setText(out.note, note);
+    setHidden(out.note, note === '');
     setHidden(out.values, !view.hasResult);
     for (const row of out.finalRows) setHidden(row, !view.hasFinal);
     if (view.hasResult) setText(out.og, view.ogText);
@@ -401,8 +440,8 @@ function initPage(doc) {
     }, ANNOUNCE_DELAY_MS);
   };
 
-  // Last resort for a bug: hide the figures rather than leave old ones on
-  // screen, then let the error through so the browser logs it.
+  // Last resort for a bug: hide the figures and the note rather than leave
+  // old ones on screen, then let the error through so the browser logs it.
   // The opening render reads nothing out; it is what the first line compares with.
   const render = ({ announce = true } = {}) => {
     let view;
@@ -411,9 +450,10 @@ function initPage(doc) {
       paint(view);
     } catch (err) {
       setHidden(out.values, true);
+      setHidden(out.note, true);
       setText(out.prompt, t.promptCheck);
       setHidden(out.prompt, false);
-      if (announce) announceLater({ hasResult: false, hasFinal: false, errors: {}, prompt: t.promptCheck });
+      if (announce) announceLater({ hasResult: false, hasFinal: false, errors: {}, notes: [], prompt: t.promptCheck });
       throw err;
     }
     if (announce) announceLater(view);

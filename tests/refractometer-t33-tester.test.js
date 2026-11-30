@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 
 import { RefractometerInputError, calculateRefractometer } from '../docs/js/refractometer.js';
 import { DEFAULT_VALUES, computeRefractometerView, refractometerAnnouncement } from '../docs/js/refractometer-page.js';
+import { computeAbvView } from '../docs/js/abv-page.js';
 import { TEXT, fill } from '../docs/js/i18n.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -682,12 +683,27 @@ describe('T33 tester: the refractometer and ABV pages link to each other in each
 // ==========================================================================
 
 describe('T33 tester: odd readings, as a brewer sees them', () => {
-  test(
-    'readings that give attenuation over 100 % or under 50 % get a "check your readings" note, as on the ABV page',
-    { todo: 'Not in the T33 ticket. 12.5 / 0.7 shows FG 0.9805, 8.92 % ABV and 140.3 % attenuation with no comment; 12.5 / 10 shows 48.4 %. The ABV page gives a note for the same gravities (LOW_ATTENUATION_PERCENT 50, HIGH_ATTENUATION_PERCENT 100 in abv-page.js). computeRefractometerView has no notes.' },
-    () => {
-      const v = view({ originalBrix: '12.5', finalBrix: '0.7' });
-      assert.ok(Array.isArray(v.notes) && v.notes.length === 1, 'a note for 140 % attenuation');
-    },
-  );
+  // Was a todo in the T33 run; T36 added the notes. 12.5 / 0.7 shows FG
+  // 0.9805, 8.92 % ABV and 140.3 % attenuation; 12.5 / 10 shows 48.4 %.
+  for (const lang of LANGS) {
+    test(`${lang}: readings that give attenuation over 100 % or under 50 % get a "check your readings" note, as on the ABV page`, () => {
+      const words = TEXT[lang].abv.notes;
+      const high = view({ originalBrix: '12.5', finalBrix: '0.7' }, lang);
+      assert.deepEqual([high.fgText, high.abvText, high.attenuationText], ['0.9805', '8.92', '140.3']);
+      assert.deepEqual(high.notes, [fill(words.highAttenuation, { percent: 100 })], 'a note for 140 % attenuation');
+
+      const low = view({ originalBrix: '12.5', finalBrix: '10' }, lang);
+      assert.equal(low.attenuationText, '48.4');
+      assert.deepEqual(low.notes, [fill(words.lowAttenuation, { percent: 50 })], 'a note for 48 % attenuation');
+
+      // The ABV page, given the gravities this page shows, gives the same note.
+      for (const v of [high, low]) {
+        assert.deepEqual(computeAbvView({ og: v.ogText, fg: v.fgText }, { lang }).notes, v.notes, `${v.ogText} / ${v.fgText}`);
+      }
+
+      // A usual beer, and the same original before fermentation: no note.
+      assert.deepEqual(view({ originalBrix: '12.5', finalBrix: '6.5' }, lang).notes, []);
+      assert.deepEqual(view({ originalBrix: '12.5' }, lang).notes, []);
+    });
+  }
 });
