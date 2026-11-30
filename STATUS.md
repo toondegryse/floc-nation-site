@@ -1,5 +1,27 @@
 # Status
 
+## Mon 30 Nov 2026 · Day 10
+- **Done:**
+  - Sunday evening's session (no entry then): T28 (the ABV page) and T33 (the refractometer calculator) passed review. T32 went back once for wording, and T36 was opened from the T33 review.
+  - T32: the keg carbonation calculator. A zero result now says what it means: cold beer takes up the target with the gauge at 0, so set the regulator as low as it goes. Above 2 bar there's a note to check the keg, regulator and fittings are rated for it. Tester and security pass.
+  - T36: the refractometer page shows the ABV page's "check your readings" notes when attenuation is below 50 % or above 100 %. Tester and security pass.
+  - T31: the menu is Home · Tools · ไทย on every page, and a new Tools page lists every tool. Tester and security pass.
+  - T34: the unit converter for US recipes (°F/°C, US gallons/litres, ounces and pounds/grams, psi/bar, gravity/Plato), in English and Thai. Tester and security pass. Follow-up T37 (low priority): iPhone number keypads have no minus key, so a negative °C can't be typed straight in.
+  - Tests: 3407, 0 fail, 2 todo.
+- **Doing:** T35, the printable brew day sheet, is built and waits for review in the next run. This run used its 12 worker tasks. After that: T37.
+- **Needs you:**
+  - G4: read `FIXES.md` and tick, or comment `no:`. The card now also has the Tools page wording (COPY.md, "New in T31/T34/T35") and one keg note question.
+  - G5: dispenser notes and photos (five questions on the card).
+  - G-TH: the native-speaker read of `THAI.md`. It now covers every tool; two new points on the card.
+  - Still open: tick the preview-link card if the site loads, G2 on your phone, the social kit upload, the font files and the domain.
+- **Try it:** https://toondegryse.github.io/floc-nation-site/tools.html lists all six tools. In the unit converter, type 5 in US gallons: it shows 18.93 L. The brew day sheet prints as two pages; it isn't reviewed yet.
+- **Risks:**
+  - Every ticket left before go-live now waits on you: T25 on G4, T29 on G5, T30 on T25 and T29, T10 on G2, T17 on the Thai check.
+  - The Thai check is the biggest single item: `THAI.md` is now about 700 lines.
+  - The preview link still can't be opened or checked from here. The repo is public; whether Pages is on can't be read from the cloud.
+  - The fonts still load from Google Fonts and must be self-hosted before G3. All layout checks used fallback fonts.
+  - The usage limit cut off the T34 builder once. It resumed after the reset with nothing lost.
+
 ## Sun 29 Nov 2026 · Day 9 · afternoon, with Toon
 - **Decided (Toon):** build out the site before go-live with four additions: a fixes library, an ABV calculator, calculator extras (settings link, bottling card, offline) and a dextrose dispenser page. G3 waits on them. They're in `PROJECT.md` under "Added by Toon (Sun 29 Nov 2026)", and the board has T24–T30 plus gates G4 (fixes copy) and G5 (dispenser notes).
 - **Decided later (Toon, after comparing with Brewer's Friend):** four more tools before go-live: keg carbonation, refractometer, unit converter and a printable brew day sheet (T32–T35), with reference formulas in `PROJECT.md`. To make room, the menu becomes Home · Tools · Fixes · ไทย, with a Tools page listing every tool (T31, first in line after T28).
