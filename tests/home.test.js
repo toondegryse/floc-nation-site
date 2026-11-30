@@ -29,10 +29,13 @@ const CALC = { en: read('docs/calculator.html'), th: read('docs/th/calculator.ht
 const ABV = { en: read('docs/abv.html'), th: read('docs/th/abv.html') };
 const KEG = { en: read('docs/keg.html'), th: read('docs/th/keg.html') };
 const REFRACTOMETER = { en: read('docs/refractometer.html'), th: read('docs/th/refractometer.html') };
+const TOOLS = { en: read('docs/tools.html'), th: read('docs/th/tools.html') };
 // The tool pages, which keep the short footer: the priming and ABV
-// calculators (T28), the keg carbonation calculator (T32) and the
-// refractometer calculator (T33).
+// calculators (T28), the keg carbonation calculator (T32), the
+// refractometer calculator (T33) and the Tools page that lists them (T31).
 const TOOL_PAGES = [
+  ['tools.html', TOOLS.en, 'en'],
+  ['th/tools.html', TOOLS.th, 'th'],
   ['calculator.html', CALC.en, 'en'],
   ['th/calculator.html', CALC.th, 'th'],
   ['abv.html', ABV.en, 'en'],
@@ -194,15 +197,17 @@ describe('home page links (T5)', () => {
       assert.equal(resolveFrom(HOME_FILE[lang], buttons[0].href), join(DOCS, lang === 'en' ? '' : 'th', 'calculator.html'));
     });
 
-    test(`${HOME_FILE[lang]}: the calculator section links the ABV calculator in the same language, after the button (T28)`, () => {
+    test(`${HOME_FILE[lang]}: the calculator section links the ABV calculator after the button (T28), then the Tools page (T31), in the same language`, () => {
       const calc = HOME[lang].match(/<section class="section" aria-labelledby="calculator-heading">([\s\S]*?)<\/section>/)?.[1] ?? '';
       const links = anchors(calc);
       assert.deepEqual(links.map((a) => resolveFrom(HOME_FILE[lang], a.href)), [
         join(DOCS, lang === 'en' ? '' : 'th', 'calculator.html'),
         join(DOCS, lang === 'en' ? '' : 'th', 'abv.html'),
+        join(DOCS, lang === 'en' ? '' : 'th', 'tools.html'),
       ]);
       assert.equal(links[1].text, lang === 'en' ? 'ABV calculator' : 'เครื่องคำนวณ ABV');
-      assert.equal(attr(links[1].tag, 'class'), null, 'a plain text link, not a second button');
+      assert.equal(links[2].text, lang === 'en' ? 'Tools page' : 'หน้าเครื่องมือ');
+      for (const link of links.slice(1)) assert.equal(attr(link.tag, 'class'), null, `${link.text}: a plain text link, not a second button`);
     });
 
     test(`${HOME_FILE[lang]}: the footer links to the COPY.md accounts, in the order Instagram, YouTube, TikTok, Facebook`, () => {
@@ -238,7 +243,7 @@ describe('home page links (T5)', () => {
   });
 });
 
-describe('calculator pages keep their own footer and look (T5; ABV pages T28)', () => {
+describe('calculator pages keep their own footer and look (T5; ABV pages T28; Tools page T31)', () => {
   for (const [file, html, lang] of TOOL_PAGES) {
     test(`${file}: the footer is still the short one: tagline, then "${CALC_FOOTER_LABEL[lang]}", then the links, with no heading`, () => {
       const footer = section(html, 'footer');

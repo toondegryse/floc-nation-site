@@ -422,8 +422,10 @@ a:hover {
   border-color: var(--teal-deep);
 }
 
-/* Current page: deep-teal text with a hop-teal underline. */
-.site-nav a[aria-current="page"] {
+/* Current page: deep-teal text with a hop-teal underline. On a tool page
+   the Tools link is marked the same way, as the section you're in (T31). */
+.site-nav a[aria-current="page"],
+.site-nav a[aria-current="true"] {
   color: var(--teal-deep);
   text-decoration: underline;
   text-decoration-color: var(--teal);
@@ -881,6 +883,21 @@ button[aria-disabled="true"]:hover,
   display: grid;
   gap: var(--space-4);
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+
+/* --------------------------------------------------------------------------
+   Tools page (T31): one pale card per tool, one column on phones, two side
+   by side on wider screens (20rem cards never fit three across the
+   container, so four or six tools make even rows).
+   -------------------------------------------------------------------------- */
+.tool-list {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;
 }

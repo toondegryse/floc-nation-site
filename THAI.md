@@ -4,7 +4,7 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 
 **How to check:** read the Thai column. Change any Thai that sounds unnatural, too formal or wrong for Bangkok homebrewers. Write the fix next to it (a comment on the Trello card is fine). The builder copies the changes into the site.
 
-**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/calculator.html`, `docs/th/abv.html`, `docs/th/keg.html` and `docs/th/refractometer.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
+**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/tools.html`, `docs/th/calculator.html`, `docs/th/abv.html`, `docs/th/keg.html` and `docs/th/refractometer.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
 
 **Choices worth a second look:**
 - *Volumes* (the unit for CO2) is written วอลุ่ม. Decided: Toon keeps วอลุ่ม rather than the English word (Sat 21 Nov).
@@ -32,7 +32,7 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 | Floc Nation brews beer at home in Bangkok and builds its own tools along the way. | Floc Nation ต้มเบียร์ที่บ้านในกรุงเทพฯ และสร้างเครื่องมือเองไปด้วย |
 | Home | หน้าแรก |
 
-The header's calculator links changed in T28: see "Added Sun 29 Nov (T28)" below.
+The header changed in T28 and again in T31. It now reads หน้าแรก · เครื่องมือ · English on every page: see "Added Mon 30 Nov (T31)" below.
 
 ## Home page copy (T16, draft)
 
@@ -54,6 +54,7 @@ The approved home page text from `COPY.md`, with a Thai draft. It is on the prev
 | Bottling soon? The priming-sugar calculator tells you how much sugar to add, for the whole batch and per bottle. | ถ้าใกล้จะบรรจุขวดแล้ว เครื่องคำนวณน้ำตาลไพรมิ่งจะบอกว่าต้องใส่น้ำตาลเท่าไร ทั้งแบตช์และต่อขวด |
 | Open the calculator | เปิดเครื่องคำนวณ |
 | Fermentation finished? The ABV calculator works out how strong your beer is from the starting and final gravity. | ถ้าหมักเสร็จแล้ว เครื่องคำนวณ ABV จะบอกว่าเบียร์ของคุณแรงแค่ไหน จากค่า OG และ FG |
+| Kegging, or using a refractometer? The Tools page has those calculators, and all the others. | ถ้าจะใส่ถังเคก หรือวัดด้วยรีแฟรกโตมิเตอร์ หน้าเครื่องมือ มีเครื่องคำนวณสำหรับงานนั้น และเครื่องมืออื่นๆ ทั้งหมด |
 | Questions and fixes | คำถามและวิธีแก้ |
 | Brewing at home, in Bangkok or anywhere else? Bring your questions and your fixes to any of the accounts below. | ถ้าคุณก็ต้มเบียร์เอง ไม่ว่าจะในกรุงเทพฯ หรือที่ไหนก็ตาม มาถามหรือแชร์วิธีแก้ของคุณได้ทุกช่องทางด้านล่าง |
 | Follow along | ติดตามเรา |
@@ -232,7 +233,7 @@ The calculator's settings link, the Copy link button and the printed bottling ca
 The ABV calculator (`docs/th/abv.html`), the shorter calculator links in the header of every page, and one new line on the home page. Draft Thai, for the same check as the rest of this list. The ABV page's skip link, home link, menu name, JavaScript note and footer are the same as on the calculator page, so they aren't listed again.
 
 **Choices worth a second look:**
-- *Header links* are short now, so a fifth link (the fixes library) still fits on a phone: ไพรมิ่ง for the priming calculator and ABV for the ABV calculator. ABV stays in Latin letters. Clear enough on their own, or is น้ำตาลไพรมิ่ง better?
+- *Header links:* no need to check these any more. T31 (Mon 30 Nov) replaced the two calculator links, ไพรมิ่ง and ABV, with one เครื่องมือ link: see "Added Mon 30 Nov (T31)".
 - *Apparent attenuation* is ค่าการย่อยน้ำตาล, with the English term in brackets on the result. Is there a word Thai homebrewers already use, such as อัตราการหมัก, or just "attenuation"?
 - *Specific gravity* is ค่าความถ่วงจำเพาะ, with OG and FG in Latin letters (ค่า OG, ค่า FG). *Starting* and *final* gravity are เริ่มต้น and สุดท้าย. OK?
 - *Wort* is เวิร์ต, *hydrometer* ไฮโดรมิเตอร์, *calibration temperature* อุณหภูมิสอบเทียบ, and *gravity points* (1.050 is 50 points) พอยต์. OK?
@@ -269,10 +270,7 @@ The ABV calculator (`docs/th/abv.html`), the shorter calculator links in the hea
 
 ### Header links on every page (`docs/th/index.html`, `docs/th/calculator.html`, `docs/th/abv.html`)
 
-| English | ไทย (Thai) |
-|---|---|
-| Priming | ไพรมิ่ง |
-| ABV | ABV |
+No longer on the site. T31 (Mon 30 Nov) replaced Priming (ไพรมิ่ง) and ABV with one Tools link, เครื่องมือ: see "Added Mon 30 Nov (T31)" below.
 
 ### Home page copy (`docs/th/index.html`)
 
@@ -447,3 +445,50 @@ No new Thai. With a final reading, the refractometer page (`docs/th/refractomete
 **Worth a second look:**
 - The notes now also follow Brix readings. Does ลองตรวจค่าที่วัดอีกครั้ง read as well for a refractometer reading as for a hydrometer reading?
 - On the refractometer page the screen reader reads a note once, when it first shows, after the four figures, e.g. "ค่า OG 1.0485 ค่า FG 0.9805 แอลกอฮอล์ 8.92 % ค่าการย่อยน้ำตาล 140.3 % ค่าการย่อยน้ำตาลเกิน 100 % …". Does it sound natural read aloud?
+
+## Added Mon 30 Nov (T31)
+
+The Tools page (`docs/th/tools.html`), the shorter menu on every page and one new line on the home page. Draft Thai, for the same check as the rest of this list. The Tools page's skip link, home link, menu name and footer are the same as on the calculator page, so they aren't listed again. The four tool names and the line under each are the tools' own page headings and opening lines, word for word. They are listed again below so the page can be read in one place, but they need no new check.
+
+**Choices worth a second look:**
+- *Tools* (the menu link, the page heading and the browser tab) is เครื่องมือ, the word the tagline and the hero already use for the tools Floc Nation builds. Clear as a menu item next to หน้าแรก? Every tool on the page is a calculator for now (เครื่องคำนวณ), but a unit converter and a printable brew day sheet are coming, so เครื่องมือ is the wider word.
+- The tool names are the pages' own headings, which start with คำนวณ ("work out"), e.g. คำนวณ ABV. In a list of tools, would เครื่องคำนวณ ABV ("ABV calculator") read better? If so, the page headings would change with them.
+- *Brew day, fermentation, bottling and kegging* is วันต้ม ช่วงหมัก ตอนบรรจุขวด และตอนใส่ถังเคก, and *Pick the one for the step you're on* is เลือกตัวที่ตรงกับขั้นตอนที่คุณทำอยู่. OK?
+- Home page line: the link is หน้าเครื่องมือ ("the Tools page"), with a space on each side, so the line reads ถ้าจะใส่ถังเคก หรือวัดด้วยรีแฟรกโตมิเตอร์ หน้าเครื่องมือ มีเครื่องคำนวณสำหรับงานนั้น และเครื่องมืออื่นๆ ทั้งหมด. Natural, or is ดูได้ที่หน้าเครื่องมือ ("see the Tools page") better? *Those calculators* is เครื่องคำนวณสำหรับงานนั้น ("the calculators for that job").
+- On the calculator, ABV, keg and refractometer pages, a screen reader says the เครื่องมือ link is the current item, because those pages are part of the tools section. There are no Thai words for this on the page: the screen reader adds its own.
+
+### Header links on every page (`docs/th/*.html`)
+
+The menu now reads หน้าแรก · เครื่องมือ · English. หน้าแรก is listed under the home page above.
+
+| English | ไทย (Thai) |
+|---|---|
+| Tools | เครื่องมือ |
+
+### Tools page (`docs/th/tools.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Tools · Floc Nation | เครื่องมือ · Floc Nation |
+| Calculators for home brewing: priming sugar, ABV, keg carbonation and refractometer readings. | เครื่องคำนวณสำหรับคนต้มเบียร์เอง ทั้งน้ำตาลไพรมิ่ง ABV แรงดันอัดแก๊สถังเคก และค่าจากรีแฟรกโตมิเตอร์ |
+| Tools | เครื่องมือ |
+| Calculators for brew day, fermentation, bottling and kegging. Pick the one for the step you're on. | เครื่องคำนวณสำหรับวันต้ม ช่วงหมัก ตอนบรรจุขวด และตอนใส่ถังเคก เลือกตัวที่ตรงกับขั้นตอนที่คุณทำอยู่ |
+| Priming-sugar calculator | คำนวณน้ำตาลไพรมิ่ง |
+| How much sugar to add at bottling, for the whole batch and for each bottle. | ต้องใส่น้ำตาลเท่าไรตอนบรรจุขวด ทั้งแบตช์และต่อขวด |
+| ABV calculator | คำนวณ ABV |
+| How strong your beer is, from its starting and final gravity. | เบียร์ของคุณแรงแค่ไหน ดูได้จากค่า OG และ FG |
+| Keg carbonation calculator | คำนวณแรงดันอัดแก๊สถังเคก |
+| What to set the regulator to, so the beer in your keg reaches the CO2 level you want. | ตั้งตัวปรับแรงดันไว้เท่าไร เบียร์ในถังเคกถึงจะได้ระดับ CO2 ที่ต้องการ |
+| Refractometer calculator | คำนวณค่าจากรีแฟรกโตมิเตอร์ |
+| Gravity from your refractometer's Brix readings, and the ABV once the beer has fermented. | ค่าความถ่วงจำเพาะจากค่าบริกซ์ที่อ่านได้จากรีแฟรกโตมิเตอร์ และค่า ABV เมื่อเบียร์หมักเสร็จแล้ว |
+
+### Home page copy (`docs/th/index.html`)
+
+The new line is also in the home page copy table above, in page order. It is listed whole first, then in the parts the page splits it into: before the link, the link, after the link.
+
+| English | ไทย (Thai) |
+|---|---|
+| Kegging, or using a refractometer? The Tools page has those calculators, and all the others. | ถ้าจะใส่ถังเคก หรือวัดด้วยรีแฟรกโตมิเตอร์ หน้าเครื่องมือ มีเครื่องคำนวณสำหรับงานนั้น และเครื่องมืออื่นๆ ทั้งหมด |
+| Kegging, or using a refractometer? The (before the link) | ถ้าจะใส่ถังเคก หรือวัดด้วยรีแฟรกโตมิเตอร์ |
+| Tools page (the link) | หน้าเครื่องมือ |
+| has those calculators, and all the others. (after the link) | มีเครื่องคำนวณสำหรับงานนั้น และเครื่องมืออื่นๆ ทั้งหมด |
