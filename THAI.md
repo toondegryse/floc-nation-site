@@ -4,7 +4,7 @@ Every Thai string on the site, next to its English one. Toon's native-speaker co
 
 **How to check:** read the Thai column. Change any Thai that sounds unnatural, too formal or wrong for Bangkok homebrewers. Write the fix next to it (a comment on the Trello card is fine). The builder copies the changes into the site.
 
-**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/tools.html`, `docs/th/calculator.html`, `docs/th/abv.html`, `docs/th/keg.html` and `docs/th/refractometer.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
+**Where it lives:** the page text is in `docs/th/index.html`, `docs/th/tools.html`, `docs/th/calculator.html`, `docs/th/abv.html`, `docs/th/keg.html`, `docs/th/refractometer.html`, `docs/th/units.html` and `docs/th/brew-day.html`. The text the calculators write while you type is in `docs/js/i18n.js`. The beer style guides are in `docs/js/styles.js`. Change both the file and this list.
 
 **Choices worth a second look:**
 - *Volumes* (the unit for CO2) is written วอลุ่ม. Decided: Toon keeps วอลุ่ม rather than the English word (Sat 21 Nov).
@@ -467,12 +467,14 @@ The menu now reads หน้าแรก · เครื่องมือ · En
 
 ### Tools page (`docs/th/tools.html`)
 
+The description and the opening line changed in T35 (Mon 30 Nov), when the brew day sheet joined the list. The rows below are the new ones. They are listed for checking under "Added Mon 30 Nov (T35)".
+
 | English | ไทย (Thai) |
 |---|---|
 | Tools · Floc Nation | เครื่องมือ · Floc Nation |
-| Calculators for home brewing: priming sugar, ABV, keg carbonation and refractometer readings. | เครื่องคำนวณสำหรับคนต้มเบียร์เอง ทั้งน้ำตาลไพรมิ่ง ABV แรงดันอัดแก๊สถังเคก และค่าจากรีแฟรกโตมิเตอร์ |
+| Tools for home brewing: priming sugar, ABV, keg carbonation and refractometer calculators, a unit converter and a brew day sheet. | เครื่องมือสำหรับคนต้มเบียร์เอง ทั้งเครื่องคำนวณน้ำตาลไพรมิ่ง ABV แรงดันอัดแก๊สถังเคก ค่าจากรีแฟรกโตมิเตอร์ ตัวแปลงหน่วย และใบบันทึกวันต้ม |
 | Tools | เครื่องมือ |
-| Calculators for brew day, fermentation, bottling and kegging. Pick the one for the step you're on. | เครื่องคำนวณสำหรับวันต้ม ช่วงหมัก ตอนบรรจุขวด และตอนใส่ถังเคก เลือกตัวที่ตรงกับขั้นตอนที่คุณทำอยู่ |
+| Tools for the recipe, brew day, fermentation, bottling and kegging. Pick the one for the step you're on. | เครื่องมือสำหรับตอนอ่านสูตร วันต้ม ช่วงหมัก ตอนบรรจุขวด และตอนใส่ถังเคก เลือกตัวที่ตรงกับขั้นตอนที่คุณทำอยู่ |
 | Priming-sugar calculator | คำนวณน้ำตาลไพรมิ่ง |
 | How much sugar to add at bottling, for the whole batch and for each bottle. | ต้องใส่น้ำตาลเท่าไรตอนบรรจุขวด ทั้งแบตช์และต่อขวด |
 | ABV calculator | คำนวณ ABV |
@@ -591,3 +593,117 @@ The converter's name and line are its page's own heading and opening line, liste
 | (sg.out-of-range) | ค่าความถ่วงจำเพาะต้องอยู่ระหว่าง {min} ถึง {max} |
 | (plato.not-number) | องศาเพลโตต้องเป็นตัวเลข เช่น 12.5 |
 | (plato.out-of-range) | องศาเพลโตต้องอยู่ระหว่าง {min} ถึง {max} |
+
+## Added Mon 30 Nov (T35)
+
+The brew day sheet (`docs/th/brew-day.html`), its card on the Tools page and new wording at the top of the Tools page. Draft Thai, for the same check as the rest of this list. The sheet's skip link, home link, menu and footer are the same as on the calculator page, so they aren't listed again. The sheet's script writes no words of its own, so nothing is new in `docs/js/i18n.js`.
+
+**Choices worth a second look:**
+- *Brew day sheet* is ใบบันทึกวันต้ม ("brew day record sheet"). The other tool names start with a verb (คำนวณ ABV, แปลงหน่วย); this one doesn't, because it isn't a calculator. OK, or is ใบเช็กลิสต์วันต้ม better?
+- *Checklist* is เช็กลิสต์, as Thai homebrewers usually say it, and *log* is บันทึก. *Print it blank* is พิมพ์ออกมาเปล่าๆ. Natural?
+- The brewing steps keep the words Thai homebrewers borrow from English: แมชอิน (mash in), แมชเอาต์ (mash out), สปาร์จ (sparge) and เวิร์ต (wort). *Mash* (the heading) is การแมช. A *rest* (a mash step) is ช่วงพัก, e.g. ช่วงพักที่ 1. Or do Bangkok homebrewers say เรสต์?
+- *Strike water* is น้ำสำหรับแมชอิน, *stir out any dough balls* is คนให้มอลต์ไม่จับกันเป็นก้อน, and the *grain bag* (brew in a bag) is ถุงมอลต์. Clear?
+- *Flame-out* is ตอนปิดไฟ ("when the heat goes off"). Does it read right for an electric kettle too?
+- *Pitch the yeast* is ใส่ยีสต์, and *pitch temperature* is อุณหภูมิตอนใส่ยีสต์. The OG's *sample temperature* is อุณหภูมิตอนวัด, as on the ABV page (อุณหภูมิตอนวัด OG).
+- *Hops and other additions* is ฮอปส์และวัตถุดิบอื่นที่ใส่ระหว่างต้ม, and each row is a รายการ ("item"). OK?
+- Some words are read out by screen readers only. Next to a checkbox the page shows ช่วงพักที่ 1, ค่า OG or ยีสต์, and a screen reader also says เสร็จแล้ว, วัดแล้ว or ใส่แล้ว ("done", "taken", "pitched"), so those rows give both together, e.g. ช่วงพักที่ 1 เสร็จแล้ว. The boxes for times, amounts and additions have no label on the page; a screen reader reads a full name for each, e.g. อุณหภูมิช่วงพักที่ 1 เป็น °C. After each link a screen reader says เปิดในแท็บใหม่ ("opens in a new tab"). Do they sound natural read aloud?
+- The Tools page now starts with เครื่องมือ ("tools") instead of เครื่องคำนวณ ("calculators"), as the brew day sheet isn't a calculator. *The recipe* (the step the unit converter helps with) is ตอนอ่านสูตร ("when reading the recipe"). Natural?
+- The lines with links are listed whole first, then in the parts the page splits them into.
+
+### Brew day sheet (`docs/th/brew-day.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Brew day sheet · Floc Nation | ใบบันทึกวันต้ม · Floc Nation |
+| A printable checklist and log for brew day: mash steps, boil and hop additions, OG, yeast and notes. | เช็กลิสต์และบันทึกสำหรับพิมพ์ไปใช้ในวันต้ม ทั้งขั้นตอนแมช การต้มและการใส่ฮอปส์ ค่า OG ยีสต์ และบันทึกเพิ่มเติม |
+| Brew day sheet | ใบบันทึกวันต้ม |
+| A checklist and log for brew day. Print it blank, or fill it in here first. | เช็กลิสต์และบันทึกสำหรับวันต้ม พิมพ์ออกมาเปล่าๆ หรือกรอกในหน้านี้ก่อนก็ได้ |
+| Tick each step as you go, and fill in the figures you want to keep. Boxes you leave empty print as lines to write on. | ติ๊กแต่ละขั้นตอนเมื่อทำเสร็จ และกรอกตัวเลขที่อยากเก็บไว้ ช่องที่เว้นว่างไว้จะพิมพ์ออกมาเป็นเส้นให้เขียนเอง |
+| Nothing you type is saved or sent. Reloading or leaving the page clears the sheet, so print it before you close it. Links to the other tools open in a new tab, so the sheet stays as it is. | สิ่งที่คุณพิมพ์จะไม่ถูกบันทึกหรือส่งไปที่ไหน ถ้าโหลดหน้าใหม่หรือออกจากหน้านี้ ทุกอย่างในใบบันทึกจะหายไป จึงควรพิมพ์ก่อนปิดหน้า ลิงก์ไปยังเครื่องมืออื่นจะเปิดในแท็บใหม่ ใบบันทึกนี้จึงอยู่ครบเหมือนเดิม |
+| Following a recipe in US units? The unit converter gives the metric figures. | ถ้าทำตามสูตรที่ใช้หน่วยอเมริกัน ตัวแปลงหน่วย จะให้ตัวเลขแบบเมตริก |
+| Following a recipe in US units? The (before the link) | ถ้าทำตามสูตรที่ใช้หน่วยอเมริกัน |
+| unit converter, opens in a new tab (the link) | ตัวแปลงหน่วย เปิดในแท็บใหม่ |
+| gives the metric figures. (after the link) | จะให้ตัวเลขแบบเมตริก |
+| The batch | แบตช์นี้ |
+| Recipe | สูตร |
+| Brew date | วันที่ต้ม |
+| Batch size in litres | ขนาดแบตช์ เป็นลิตร |
+| L | ลิตร |
+| Mash | การแมช |
+| Clean the kit and heat the strike water. | ล้างอุปกรณ์ และอุ่นน้ำสำหรับแมชอิน |
+| Mash in. Stir out any dough balls. | แมชอิน คนให้มอลต์ไม่จับกันเป็นก้อน |
+| Rest 1 done | ช่วงพักที่ 1 เสร็จแล้ว |
+| Rest 1 temperature in °C | อุณหภูมิช่วงพักที่ 1 เป็น °C |
+| Rest 1 time in minutes | เวลาช่วงพักที่ 1 เป็นนาที |
+| min | นาที |
+| Rest 2 done | ช่วงพักที่ 2 เสร็จแล้ว |
+| Rest 2 temperature in °C | อุณหภูมิช่วงพักที่ 2 เป็น °C |
+| Rest 2 time in minutes | เวลาช่วงพักที่ 2 เป็นนาที |
+| Rest 3 done | ช่วงพักที่ 3 เสร็จแล้ว |
+| Rest 3 temperature in °C | อุณหภูมิช่วงพักที่ 3 เป็น °C |
+| Rest 3 time in minutes | เวลาช่วงพักที่ 3 เป็นนาที |
+| Mash out done | แมชเอาต์ เสร็จแล้ว |
+| Mash out temperature in °C | อุณหภูมิแมชเอาต์ เป็น °C |
+| Mash out time in minutes | เวลาแมชเอาต์ เป็นนาที |
+| Sparge, or lift out the grain bag. Collect the wort for the boil. | สปาร์จ หรือยกถุงมอลต์ออก แล้วเก็บเวิร์ตไว้ต้ม |
+| Boil | การต้ม |
+| Boil length in minutes | เวลาต้ม เป็นนาที |
+| Hops and other additions. The time is minutes left in the boil: 60 at the start of a 60-minute boil, 0 at flame-out. | ฮอปส์และวัตถุดิบอื่นที่ใส่ระหว่างต้ม เวลาคือจำนวนนาทีที่เหลือก่อนต้มเสร็จ เช่น ต้ม 60 นาที ของที่ใส่ตอนเริ่มต้มคือ 60 และตอนปิดไฟคือ 0 |
+| Addition 1 added | ใส่รายการที่ 1 แล้ว |
+| Addition 1: hop or other addition | รายการที่ 1 ฮอปส์หรือวัตถุดิบอื่น |
+| Addition 1 amount in grams | ปริมาณรายการที่ 1 เป็นกรัม |
+| g | กรัม |
+| Addition 1 time in minutes left in the boil | เวลารายการที่ 1 เป็นนาทีที่เหลือก่อนต้มเสร็จ |
+| Addition 2 added | ใส่รายการที่ 2 แล้ว |
+| Addition 2: hop or other addition | รายการที่ 2 ฮอปส์หรือวัตถุดิบอื่น |
+| Addition 2 amount in grams | ปริมาณรายการที่ 2 เป็นกรัม |
+| Addition 2 time in minutes left in the boil | เวลารายการที่ 2 เป็นนาทีที่เหลือก่อนต้มเสร็จ |
+| Addition 3 added | ใส่รายการที่ 3 แล้ว |
+| Addition 3: hop or other addition | รายการที่ 3 ฮอปส์หรือวัตถุดิบอื่น |
+| Addition 3 amount in grams | ปริมาณรายการที่ 3 เป็นกรัม |
+| Addition 3 time in minutes left in the boil | เวลารายการที่ 3 เป็นนาทีที่เหลือก่อนต้มเสร็จ |
+| Addition 4 added | ใส่รายการที่ 4 แล้ว |
+| Addition 4: hop or other addition | รายการที่ 4 ฮอปส์หรือวัตถุดิบอื่น |
+| Addition 4 amount in grams | ปริมาณรายการที่ 4 เป็นกรัม |
+| Addition 4 time in minutes left in the boil | เวลารายการที่ 4 เป็นนาทีที่เหลือก่อนต้มเสร็จ |
+| Addition 5 added | ใส่รายการที่ 5 แล้ว |
+| Addition 5: hop or other addition | รายการที่ 5 ฮอปส์หรือวัตถุดิบอื่น |
+| Addition 5 amount in grams | ปริมาณรายการที่ 5 เป็นกรัม |
+| Addition 5 time in minutes left in the boil | เวลารายการที่ 5 เป็นนาทีที่เหลือก่อนต้มเสร็จ |
+| While it boils, sanitise the fermenter and everything that touches the cooled wort. | ระหว่างรอต้ม ฆ่าเชื้อถังหมักและทุกอย่างที่จะโดนเวิร์ตหลังทำให้เย็นแล้ว |
+| Into the fermenter | ลงถังหมัก |
+| Chill the wort to pitch temperature. | ทำให้เวิร์ตเย็นลงถึงอุณหภูมิที่จะใส่ยีสต์ |
+| OG taken | ค่า OG วัดแล้ว |
+| OG, the starting gravity | ค่า OG ค่าความถ่วงจำเพาะเริ่มต้น |
+| Sample temperature in °C | อุณหภูมิตอนวัด เป็น °C |
+| Write it like 1.050. Read warm, or with a refractometer? The ABV calculator corrects for temperature, and the refractometer calculator converts Brix. | เขียนแบบ 1.050 ถ้าวัดตอนยังอุ่น หรือวัดด้วยรีแฟรกโตมิเตอร์ เครื่องคำนวณ ABV ปรับค่าตามอุณหภูมิให้ได้ ส่วน เครื่องคำนวณรีแฟรกโตมิเตอร์ แปลงค่าบริกซ์ให้ |
+| Write it like 1.050. Read warm, or with a refractometer? The (before the first link) | เขียนแบบ 1.050 ถ้าวัดตอนยังอุ่น หรือวัดด้วยรีแฟรกโตมิเตอร์ |
+| ABV calculator, opens in a new tab (the first link) | เครื่องคำนวณ ABV เปิดในแท็บใหม่ |
+| corrects for temperature, and the (between the links) | ปรับค่าตามอุณหภูมิให้ได้ ส่วน |
+| refractometer calculator, opens in a new tab (the second link) | เครื่องคำนวณรีแฟรกโตมิเตอร์ เปิดในแท็บใหม่ |
+| converts Brix. (after the second link) | แปลงค่าบริกซ์ให้ |
+| Yeast pitched | ยีสต์ ใส่แล้ว |
+| Yeast name | ชื่อยีสต์ |
+| Pitch temperature in °C | อุณหภูมิตอนใส่ยีสต์ เป็น °C |
+| Clean up. Rinse the kit before anything dries on. | เก็บล้าง ล้างอุปกรณ์ก่อนคราบจะแห้งติด |
+| Notes | บันทึกเพิ่มเติม |
+| What went well, and what to change next time. | อะไรที่ทำได้ดี และอะไรที่จะเปลี่ยนในครั้งหน้า |
+| Print the sheet | พิมพ์ใบบันทึก |
+
+### Tools page, the new description and opening line (`docs/th/tools.html`)
+
+They replace the T31 ones, which named only the calculators. The T31 table above shows them in their place on the page.
+
+| English | ไทย (Thai) |
+|---|---|
+| Tools for home brewing: priming sugar, ABV, keg carbonation and refractometer calculators, a unit converter and a brew day sheet. | เครื่องมือสำหรับคนต้มเบียร์เอง ทั้งเครื่องคำนวณน้ำตาลไพรมิ่ง ABV แรงดันอัดแก๊สถังเคก ค่าจากรีแฟรกโตมิเตอร์ ตัวแปลงหน่วย และใบบันทึกวันต้ม |
+| Tools for the recipe, brew day, fermentation, bottling and kegging. Pick the one for the step you're on. | เครื่องมือสำหรับตอนอ่านสูตร วันต้ม ช่วงหมัก ตอนบรรจุขวด และตอนใส่ถังเคก เลือกตัวที่ตรงกับขั้นตอนที่คุณทำอยู่ |
+
+### Tools page, the brew day sheet's card (`docs/th/tools.html`)
+
+The sheet's name and line are its page's own heading and opening line, listed above, so they need no new check.
+
+| English | ไทย (Thai) |
+|---|---|
+| Brew day sheet | ใบบันทึกวันต้ม |
+| A checklist and log for brew day. Print it blank, or fill it in here first. | เช็กลิสต์และบันทึกสำหรับวันต้ม พิมพ์ออกมาเปล่าๆ หรือกรอกในหน้านี้ก่อนก็ได้ |

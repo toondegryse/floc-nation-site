@@ -104,11 +104,15 @@ Floc Nation is **flocnationbrew** on:
 
 *Browser tab:* **Tools · Floc Nation**
 
-*Description (search results and link previews):* **Calculators for home brewing: priming sugar, ABV, keg carbonation and refractometer readings.**
+*Description (search results and link previews):* **Tools for home brewing: priming sugar, ABV, keg carbonation and refractometer calculators, a unit converter and a brew day sheet.**
+
+*New in T35 (Mon 30 Nov), not signed off yet. This goes to you with gate G4 too. It now names all six tools. It was: "Calculators for home brewing: priming sugar, ABV, keg carbonation and refractometer readings."*
 
 *Page heading:* **Tools**
 
-Calculators for brew day, fermentation, bottling and kegging. Pick the one for the step you're on.
+Tools for the recipe, brew day, fermentation, bottling and kegging. Pick the one for the step you're on.
+
+*New in T35 (Mon 30 Nov), not signed off yet. The brew day sheet isn't a calculator, so the line starts with "Tools", and "the recipe" is the step the unit converter helps with. The second sentence is as before. It was: "Calculators for brew day, fermentation, bottling and kegging."*
 
 *Then one card per tool: the tool's name, which links to it, and one line on what it's for. The names and the lines are each tool's own page heading and opening line, word for word, so the list and the pages say the same thing.*
 
@@ -122,9 +126,11 @@ Calculators for brew day, fermentation, bottling and kegging. Pick the one for t
 
 **Unit converter** Metric figures for a recipe written in US units: temperature, volume, weight, pressure and gravity.
 
-*New in T34 (Mon 30 Nov), not signed off yet. This goes to you with gate G4 too. The name and the line are the converter page's own heading and opening line, as for the other four. A converter fits "Calculators" in the opening line well enough, so that line stays as it is. The description above still names the first four tools only.*
+*New in T34 (Mon 30 Nov), not signed off yet. This goes to you with gate G4 too. The name and the line are the converter page's own heading and opening line, as for the other four.*
 
-*The brew day sheet joins the list in its own ticket. It isn't a calculator, so "Calculators" in the opening line and the description will need a wider word then.*
+**Brew day sheet** A checklist and log for brew day. Print it blank, or fill it in here first.
+
+*New in T35 (Mon 30 Nov), not signed off yet. This goes to you with gate G4 too. The name and the line are the brew day sheet's own heading and opening line, as for the other five.*
 
 ### Home page
 

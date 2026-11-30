@@ -36,8 +36,8 @@ const NAV_LABELS = {
 const NAV_PAGES = ['index.html', 'tools.html'];
 // The tool pages, which sit under Tools: their menu marks the Tools link as
 // the current section, aria-current="true" (T31). The unit converter joined
-// in T34.
-const TOOL_SECTION_PAGES = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html'];
+// in T34, the brew day sheet in T35.
+const TOOL_SECTION_PAGES = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html', 'brew-day.html'];
 const read = (p) => readFileSync(p, 'utf8');
 const css = read(CSS_PATH);
 const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');

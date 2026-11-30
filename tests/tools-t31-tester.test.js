@@ -34,8 +34,8 @@ const COPY_MD = read('COPY.md');
 const THAI_MD = read('THAI.md');
 const LANGS = ['en', 'th'];
 const DIR = { en: '', th: 'th/' };
-// The unit converter joined in T34.
-const TOOLS = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html'];
+// The unit converter joined in T34, the brew day sheet in T35.
+const TOOLS = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html', 'brew-day.html'];
 const pagesIn = (dir) => readdirSync(join(DOCS, dir)).filter((f) => f.endsWith('.html')).sort();
 const ALL_PAGES = [...pagesIn('').map((f) => f), ...pagesIn('th').map((f) => `th/${f}`)];
 

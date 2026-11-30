@@ -255,7 +255,7 @@ describe('T28 tester: THAI.md pairs the Thai on the ABV page with the English in
 
   // T31 replaced the menu's Priming and ABV links with one Tools link, so the
   // menu has two page links now, on every page, the Tools page included.
-  for (const file of ['index.html', 'tools.html', 'calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html']) {
+  for (const file of ['index.html', 'tools.html', 'calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html', 'brew-day.html']) {
     test(`th/${file}: each Thai menu label sits on a THAI.md row next to the English label of ${file}`, () => {
       const nav = (html) => [...html.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0].matchAll(/<a\b(?![^>]*hreflang)[^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
       const enNav = nav(read(`../docs/${file}`));

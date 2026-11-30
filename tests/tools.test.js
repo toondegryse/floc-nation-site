@@ -31,8 +31,8 @@ const DIR = { en: '', th: 'th/' };
 const THAI = /[฀-๿]/;
 
 // The tools that exist, in the order the Tools page lists them. The unit
-// converter joined in T34; the brew day sheet joins in its own ticket.
-const TOOLS = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html'];
+// converter joined in T34, the brew day sheet in T35.
+const TOOLS = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html', 'units.html', 'brew-day.html'];
 
 const MENU = {
   en: { home: 'Home', tools: 'Tools', switchLabel: 'ไทย', other: 'th' },
@@ -332,29 +332,45 @@ describe('T31: THAI.md lists the new Thai next to its English, in "Added Mon 30 
     assert.ok(from >= 0);
   });
 
-  // The unit converter's card came later (T34), in THAI.md's T34 section, so
-  // the T31 table and the T34 card table together cover the page, in order.
-  const t34CardRows = () => {
-    const at = THAI_MD.indexOf('\n## Added Mon 30 Nov (T34)');
-    assert.ok(at >= 0, 'THAI.md has the T34 section');
+  // The unit converter's card came later (T34), in THAI.md's T34 section, and
+  // the brew day sheet's card later still (T35), so the T31 table and the two
+  // card tables together cover the page, in order.
+  const laterRows = (ticket, heading) => {
+    const at = THAI_MD.indexOf(`\n## Added Mon 30 Nov (${ticket})`);
+    assert.ok(at >= 0, `THAI.md has the ${ticket} section`);
     const next = THAI_MD.indexOf('\n## ', at + 1);
-    const t34 = THAI_MD.slice(at, next < 0 ? undefined : next);
-    const start = t34.indexOf("\n### Tools page, the unit converter's card (`docs/th/tools.html`)");
-    assert.ok(start >= 0, 'T34 section has the Tools page card table');
-    const end = t34.indexOf('\n#', start + 1);
-    return t34.slice(start, end < 0 ? undefined : end).split('\n')
+    const part = THAI_MD.slice(at, next < 0 ? undefined : next);
+    const start = part.indexOf(`\n### ${heading}`);
+    assert.ok(start >= 0, `${ticket} section has "### ${heading}"`);
+    const end = part.indexOf('\n#', start + 1);
+    return part.slice(start, end < 0 ? undefined : end).split('\n')
       .filter((l) => l.startsWith('| ') && !l.startsWith('| English |'))
       .map((l) => l.slice(2, -2).split(' | '));
   };
 
-  test('the Tools page tables (T31, then the converter card from T34) pair every piece of text on th/tools.html with the English in the same place on tools.html', () => {
+  test('the Tools page tables (T31, then the converter card from T34 and the brew day sheet\'s card from T35) pair every piece of text on th/tools.html with the English in the same place on tools.html', () => {
     const en = toolsPieces(read('docs/tools.html'));
     const th = toolsPieces(read('docs/th/tools.html'));
     assert.equal(th.length, en.length, 'same number of pieces');
     const t31 = table('Tools page (`docs/th/tools.html`)');
-    const t34 = t34CardRows();
+    const t34 = laterRows('T34', "Tools page, the unit converter's card (`docs/th/tools.html`)");
+    const t35 = laterRows('T35', "Tools page, the brew day sheet's card (`docs/th/tools.html`)");
     assert.equal(t34.length, 2, 'the converter card: its name and its line');
-    assert.deepEqual([...t31, ...t34], en.map((e, i) => [e, th[i]]));
+    assert.equal(t35.length, 2, 'the brew day sheet\'s card: its name and its line');
+    assert.deepEqual([...t31, ...t34, ...t35], en.map((e, i) => [e, th[i]]));
+  });
+
+  test('the new description and opening line (T35) are listed for checking in the T35 section, as they are on the pages', () => {
+    const en = toolsPieces(read('docs/tools.html'));
+    const th = toolsPieces(read('docs/th/tools.html'));
+    // Pieces 1 and 3: the description, then the opening line under the heading.
+    assert.deepEqual(laterRows('T35', 'Tools page, the new description and opening line (`docs/th/tools.html`)'), [[en[1], th[1]], [en[3], th[3]]]);
+    assert.match(section, /changed in T35 \(Mon 30 Nov\)/, 'the T31 section says the two rows changed');
+  });
+
+  test('the old description and opening line, which named only the calculators, are no longer listed for checking', () => {
+    assert.doesNotMatch(THAI_MD, /เครื่องคำนวณสำหรับคนต้มเบียร์เอง ทั้งน้ำตาลไพรมิ่ง/);
+    assert.doesNotMatch(THAI_MD, /\| เครื่องคำนวณสำหรับวันต้ม ช่วงหมัก/);
   });
 
   test('the menu label is listed: Tools, เครื่องมือ', () => {

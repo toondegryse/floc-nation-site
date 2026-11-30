@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Google Fonts entries in style-src and font-src are for the preview only. Remove them once Manrope and Noto Sans Thai are self-hosted (before gate G3). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Brew day sheet · Floc Nation</title>
+<meta name="description" content="A printable checklist and log for brew day: mash steps, boil and hop additions, OG, yeast and notes.">
+<meta name="theme-color" content="#FDFDFD">
+<link rel="alternate" hreflang="en" href="brew-day.html">
+<link rel="alternate" hreflang="th" href="th/brew-day.html">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/brew-day-page.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="logo" href="./" aria-label="Floc Nation, home">
+      <img src="assets/floc-nation-badge.svg" alt="Floc Nation" width="173" height="123">
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="./">Home</a></li>
+        <li><a href="tools.html" aria-current="true">Tools</a></li>
+        <li class="site-nav__lang"><a href="th/brew-day.html" hreflang="th" lang="th">ไทย</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="site-main site-main--sheet">
+  <div class="container">
+    <h1>Brew day sheet</h1>
+    <p class="lead no-print">A checklist and log for brew day. Print it blank, or fill it in here first.</p>
+    <p class="no-print">Tick each step as you go, and fill in the figures you want to keep. Boxes you leave empty print as lines to write on.</p>
+    <p class="no-print">Nothing you type is saved or sent. Reloading or leaving the page clears the sheet, so print it before you close it. Links to the other tools open in a new tab, so the sheet stays as it is.</p>
+    <p class="no-print">Following a recipe in US units? The <a href="units.html" target="_blank" rel="noopener noreferrer">unit converter<span class="visually-hidden">, opens in a new tab</span></a> gives the metric figures.</p>
+
+    <!-- The sheet: plain fields and no form element, so nothing is stored or
+         sent. What is typed shows on the printout; empty boxes print as lines
+         to write on and checkboxes as empty boxes (site.css, print). brew-day-page.js
+         adds the Print button, copies the notes onto the printout and clears
+         anything the browser puts back on a fresh load. -->
+    <div class="sheet" id="sheet">
+      <section class="card card--accent sheet__part" aria-labelledby="batch-heading">
+        <h2 class="card__title" id="batch-heading">The batch</h2>
+        <div class="log-row">
+          <span class="log-field log-field--grow">
+            <label for="recipe">Recipe</label>
+            <input type="text" id="recipe" maxlength="50" autocomplete="off" spellcheck="false">
+          </span>
+        </div>
+        <div class="log-row">
+          <span class="log-field">
+            <label for="brew-date">Brew date</label>
+            <input type="text" id="brew-date" class="log-field__input--date" maxlength="16" autocomplete="off" spellcheck="false">
+          </span>
+          <span class="log-field">
+            <label for="batch-size">Batch size<span class="visually-hidden"> in litres</span></label>
+            <input type="text" id="batch-size" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+            <span class="log-field__unit" aria-hidden="true">L</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="card card--accent sheet__part" aria-labelledby="mash-heading">
+        <h2 class="card__title" id="mash-heading">Mash</h2>
+        <ul class="checklist">
+          <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-clean"> Clean the kit and heat the strike water.</label>
+          </li>
+          <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-mash-in"> Mash in. Stir out any dough balls.</label>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="rest-1-done"> Rest 1<span class="visually-hidden"> done</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label class="visually-hidden" for="rest-1-temp">Rest 1 temperature in °C</label>
+                <input type="text" id="rest-1-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="rest-1-time">Rest 1 time in minutes</label>
+                <input type="text" id="rest-1-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="rest-2-done"> Rest 2<span class="visually-hidden"> done</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label class="visually-hidden" for="rest-2-temp">Rest 2 temperature in °C</label>
+                <input type="text" id="rest-2-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="rest-2-time">Rest 2 time in minutes</label>
+                <input type="text" id="rest-2-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="rest-3-done"> Rest 3<span class="visually-hidden"> done</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label class="visually-hidden" for="rest-3-temp">Rest 3 temperature in °C</label>
+                <input type="text" id="rest-3-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="rest-3-time">Rest 3 time in minutes</label>
+                <input type="text" id="rest-3-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="mash-out-done"> Mash out<span class="visually-hidden"> done</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label class="visually-hidden" for="mash-out-temp">Mash out temperature in °C</label>
+                <input type="text" id="mash-out-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="mash-out-time">Mash out time in minutes</label>
+                <input type="text" id="mash-out-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-sparge"> Sparge, or lift out the grain bag. Collect the wort for the boil.</label>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card card--accent sheet__part" aria-labelledby="boil-heading">
+        <h2 class="card__title" id="boil-heading">Boil</h2>
+        <div class="log-row">
+          <span class="log-field">
+            <label for="boil-length">Boil length<span class="visually-hidden"> in minutes</span></label>
+            <input type="text" id="boil-length" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+            <span class="log-field__unit" aria-hidden="true">min</span>
+          </span>
+        </div>
+        <p class="sheet__caption" id="additions-note">Hops and other additions. The time is minutes left in the boil: 60 at the start of a 60-minute boil, 0 at flame-out.</p>
+        <ul class="checklist">
+          <li class="log-row log-row--addition">
+            <label class="choice"><input type="checkbox" id="addition-1-done"><span class="visually-hidden">Addition 1 added</span></label>
+            <span class="log-row__fields">
+              <span class="log-field log-field--grow">
+                <label class="visually-hidden" for="addition-1-name">Addition 1: hop or other addition</label>
+                <input type="text" id="addition-1-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-1-grams">Addition 1 amount in grams</label>
+                <input type="text" id="addition-1-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">g</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-1-time">Addition 1 time in minutes left in the boil</label>
+                <input type="text" id="addition-1-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row log-row--addition">
+            <label class="choice"><input type="checkbox" id="addition-2-done"><span class="visually-hidden">Addition 2 added</span></label>
+            <span class="log-row__fields">
+              <span class="log-field log-field--grow">
+                <label class="visually-hidden" for="addition-2-name">Addition 2: hop or other addition</label>
+                <input type="text" id="addition-2-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-2-grams">Addition 2 amount in grams</label>
+                <input type="text" id="addition-2-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">g</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-2-time">Addition 2 time in minutes left in the boil</label>
+                <input type="text" id="addition-2-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row log-row--addition">
+            <label class="choice"><input type="checkbox" id="addition-3-done"><span class="visually-hidden">Addition 3 added</span></label>
+            <span class="log-row__fields">
+              <span class="log-field log-field--grow">
+                <label class="visually-hidden" for="addition-3-name">Addition 3: hop or other addition</label>
+                <input type="text" id="addition-3-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-3-grams">Addition 3 amount in grams</label>
+                <input type="text" id="addition-3-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">g</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-3-time">Addition 3 time in minutes left in the boil</label>
+                <input type="text" id="addition-3-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row log-row--addition">
+            <label class="choice"><input type="checkbox" id="addition-4-done"><span class="visually-hidden">Addition 4 added</span></label>
+            <span class="log-row__fields">
+              <span class="log-field log-field--grow">
+                <label class="visually-hidden" for="addition-4-name">Addition 4: hop or other addition</label>
+                <input type="text" id="addition-4-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-4-grams">Addition 4 amount in grams</label>
+                <input type="text" id="addition-4-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">g</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-4-time">Addition 4 time in minutes left in the boil</label>
+                <input type="text" id="addition-4-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row log-row--addition">
+            <label class="choice"><input type="checkbox" id="addition-5-done"><span class="visually-hidden">Addition 5 added</span></label>
+            <span class="log-row__fields">
+              <span class="log-field log-field--grow">
+                <label class="visually-hidden" for="addition-5-name">Addition 5: hop or other addition</label>
+                <input type="text" id="addition-5-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-5-grams">Addition 5 amount in grams</label>
+                <input type="text" id="addition-5-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">g</span>
+              </span>
+              <span class="log-field">
+                <label class="visually-hidden" for="addition-5-time">Addition 5 time in minutes left in the boil</label>
+                <input type="text" id="addition-5-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-sanitise"> While it boils, sanitise the fermenter and everything that touches the cooled wort.</label>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card card--accent sheet__part" aria-labelledby="fermenter-heading">
+        <h2 class="card__title" id="fermenter-heading">Into the fermenter</h2>
+        <ul class="checklist">
+          <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-chill"> Chill the wort to pitch temperature.</label>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="og-done"> OG<span class="visually-hidden"> taken</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label class="visually-hidden" for="og">OG, the starting gravity</label>
+                <input type="text" id="og" class="log-field__input--gravity" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false" aria-describedby="og-hint">
+              </span>
+              <span class="log-field">
+                <label for="og-temp-c">Sample temperature<span class="visually-hidden"> in °C</span></label>
+                <input type="text" id="og-temp-c" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+            <p class="hint log-row__hint" id="og-hint">Write it like 1.050. Read warm, or with a refractometer? The <a href="abv.html" target="_blank" rel="noopener noreferrer">ABV calculator<span class="visually-hidden">, opens in a new tab</span></a> corrects for temperature, and the <a href="refractometer.html" target="_blank" rel="noopener noreferrer">refractometer calculator<span class="visually-hidden">, opens in a new tab</span></a> converts Brix.</p>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="yeast-done"> Yeast<span class="visually-hidden"> pitched</span></label>
+            <span class="log-row__fields">
+              <span class="log-field log-field--grow">
+                <label class="visually-hidden" for="yeast">Yeast name</label>
+                <input type="text" id="yeast" maxlength="28" autocomplete="off" spellcheck="false">
+              </span>
+              <span class="log-field">
+                <label for="pitch-temp-c">Pitch temperature<span class="visually-hidden"> in °C</span></label>
+                <input type="text" id="pitch-temp-c" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-clean-up"> Clean up. Rinse the kit before anything dries on.</label>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card card--accent sheet__part" aria-labelledby="notes-heading">
+        <h2 class="card__title" id="notes-heading">Notes</h2>
+        <label class="visually-hidden" for="notes">Notes</label>
+        <p class="hint" id="notes-hint">What went well, and what to change next time.</p>
+        <div class="print-only sheet__copy" id="notes-print" hidden></div>
+        <textarea id="notes" class="sheet__textarea" rows="6" maxlength="1000" autocomplete="off" aria-describedby="notes-hint"></textarea>
+        <div class="print-only sheet__lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </section>
+    </div>
+
+    <div class="no-print sheet__actions">
+      <button type="button" id="print-sheet" hidden>Print the sheet</button>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="site-footer__tagline">Brewed and built in Bangkok</p>
+    <p class="site-footer__label" id="social-label">Find us as flocnationbrew on</p>
+    <nav aria-labelledby="social-label">
+      <ul class="social-links">
+        <li><a href="https://www.instagram.com/flocnationbrew/">Instagram</a></li>
+        <li><a href="https://www.youtube.com/@flocnationbrew">YouTube</a></li>
+        <li><a href="https://www.tiktok.com/@flocnationbrew">TikTok</a></li>
+        <li><a href="https://www.facebook.com/flocnationbrew">Facebook</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
