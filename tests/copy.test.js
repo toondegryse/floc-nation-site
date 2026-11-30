@@ -94,19 +94,27 @@ describe('home page copy: Thai draft in COPY.md and THAI.md (T16)', () => {
     for (const p of flat(TH)) assert.doesNotMatch(p.text, thai, p.text);
   });
 
-  // Until T28 the heading was also the Thai nav label. The nav now has short
-  // labels (ไพรมิ่ง, ABV), so the heading matches the page's own h1, as in English.
+  // Until T28 the heading was also the Thai nav label. T28 gave the nav short
+  // labels (ไพรมิ่ง, ABV) and T31 one Tools link (เครื่องมือ), so the heading
+  // matches the page's own h1, as in English.
   test('the Thai calculator heading is the Thai calculator page\'s own heading, as in English (T28)', () => {
     const h1 = (file) => read(file).match(/<h1>([^<]+)<\/h1>/)?.[1];
     const heading = (secs) => secs.find((s) => s.num === 4)?.pieces.find((p) => p.kind === 'heading')?.text;
     assert.equal(heading(TH), h1('../docs/th/calculator.html'));
     assert.equal(heading(EN), h1('../docs/calculator.html'));
-    assert.ok(TH_HOME.includes('<a href="calculator.html">'), 'docs/th/index.html still links calculator.html from its nav');
+    assert.ok(TH_HOME.includes('<a class="button" href="calculator.html">'), 'docs/th/index.html still links calculator.html, from the button');
+    assert.ok(TH_HOME.includes('<li><a href="tools.html">เครื่องมือ</a></li>'), 'and its nav links the Thai Tools page (T31)');
   });
 
   test('the calculator section mentions the ABV calculator in English and Thai (T28)', () => {
     const texts = (secs) => secs.find((s) => s.num === 4)?.pieces.filter((p) => p.kind === 'text').map((p) => p.text) ?? [];
     assert.ok(texts(EN).some((t) => t.includes('ABV calculator')), texts(EN).join(' / '));
     assert.ok(texts(TH).some((t) => t.includes('เครื่องคำนวณ ABV')), texts(TH).join(' / '));
+  });
+
+  test('the calculator section ends with a line that points to the Tools page, in English and Thai (T31)', () => {
+    const texts = (secs) => secs.find((s) => s.num === 4)?.pieces.filter((p) => p.kind === 'text').map((p) => p.text) ?? [];
+    assert.match(texts(EN).at(-1), /\bTools page\b/);
+    assert.match(texts(TH).at(-1), /หน้าเครื่องมือ/);
   });
 });

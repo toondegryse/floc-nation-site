@@ -26,15 +26,17 @@ const PER_LANG = {
   en: { up: '', homeLabel: 'Floc Nation, home', navLabel: 'Main', tagline: /Brewed and built in Bangkok/ },
   th: { up: '../', homeLabel: 'Floc Nation หน้าแรก', navLabel: 'เมนูหลัก', tagline: /ต้มเบียร์และสร้างเครื่องมือเองในกรุงเทพฯ/ },
 };
-// Header links, in order: home, priming calculator, ABV calculator (T28).
+// Header links, in order: home, then the Tools page (T31). Until T31 the menu
+// was home, priming calculator, ABV calculator (T28).
 const NAV_LABELS = {
-  en: ['Home', 'Priming', 'ABV'],
-  th: ['หน้าแรก', 'ไพรมิ่ง', 'ABV'],
+  en: ['Home', 'Tools'],
+  th: ['หน้าแรก', 'เครื่องมือ'],
 };
-// The pages the header links to. Other pages (the keg calculator, T32, and the
-// refractometer calculator, T33) keep the same menu but mark no link as
-// current: a later ticket adds a Tools page.
-const NAV_PAGES = ['index.html', 'calculator.html', 'abv.html'];
+// The pages the header links to, in menu order.
+const NAV_PAGES = ['index.html', 'tools.html'];
+// The tool pages, which sit under Tools: their menu marks the Tools link as
+// the current section, aria-current="true" (T31).
+const TOOL_SECTION_PAGES = ['calculator.html', 'abv.html', 'keg.html', 'refractometer.html'];
 const read = (p) => readFileSync(p, 'utf8');
 const css = read(CSS_PATH);
 const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -511,23 +513,31 @@ for (const page of pages) {
     const navLinks = links(nav).filter((l) => !attr(l.tag, 'hreflang'));
     const pageOf = (href) => (['./', '.', 'index.html', './index.html'].includes(href) ? 'index.html' : href);
 
-    test('header nav links to the home page and both calculators (T28)', () => {
+    test('header nav links to the home page and the Tools page, in the same language (T31)', () => {
       const targets = navLinks.map((l) => pageOf(l.href)).sort();
-      assert.deepEqual(targets, ['abv.html', 'calculator.html', 'index.html']);
+      assert.deepEqual(targets, [...NAV_PAGES].sort());
+      for (const { href } of navLinks) {
+        let p = join(DOCS, pageDir, href);
+        if (href.endsWith('/')) p = join(p, 'index.html');
+        assert.equal(dirname(p), join(DOCS, pageDir), `${href} stays in this language's folder`);
+      }
     });
 
-    test(`header nav reads ${NAV_LABELS[lang].join(', ')}, in that order, then the language switch (T28)`, () => {
+    test(`header nav reads ${NAV_LABELS[lang].join(', ')}, in that order, then the language switch (T31)`, () => {
       assert.deepEqual(
         navLinks.map((l) => [pageOf(l.href), nav.match(new RegExp(`<a href="${l.href.replace(/[.]/g, '\\.')}"[^>]*>([^<]*)</a>`))?.[1]]),
-        [['index.html', NAV_LABELS[lang][0]], ['calculator.html', NAV_LABELS[lang][1]], ['abv.html', NAV_LABELS[lang][2]]],
+        NAV_PAGES.map((p, i) => [p, NAV_LABELS[lang][i]]),
       );
       assert.match(nav, /<\/li>\s*<li class="site-nav__lang">[\s\S]*<\/li>\s*<\/ul>\s*$/, 'the language switch is the last item');
     });
 
-    test('header nav marks this page, and only this page, as current (none when the page is not in the menu, T32)', () => {
-      const current = navLinks.filter((l) => attr(l.tag, 'aria-current') === 'page').map((l) => pageOf(l.href));
-      assert.deepEqual(current, NAV_PAGES.includes(baseName) ? [baseName] : []);
-      assert.equal((nav.match(/aria-current=/g) ?? []).length, current.length, 'no other aria-current in the menu');
+    test('header nav marks this page as current, or Tools as the current section on a tool page (T31)', () => {
+      const marked = navLinks.filter((l) => attr(l.tag, 'aria-current') !== null).map((l) => [pageOf(l.href), attr(l.tag, 'aria-current')]);
+      let expected = [];
+      if (NAV_PAGES.includes(baseName)) expected = [[baseName, 'page']];
+      else if (TOOL_SECTION_PAGES.includes(baseName)) expected = [['tools.html', 'true']];
+      assert.deepEqual(marked, expected);
+      assert.equal((nav.match(/aria-current=/g) ?? []).length, marked.length, 'no other aria-current in the menu, the language switch included');
     });
   });
 
@@ -810,9 +820,10 @@ describe('keg.html and th/keg.html: page wiring (T32)', () => {
       assert.equal(cspTag(page), cspTag(read(join(DOCS, file.replace('keg.html', 'calculator.html')))));
     });
 
-    test(`${file}: the header menu is the one the other pages have, Home · Priming · ABV, then the language switch`, () => {
-      const nav = (h) => h.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1].replace(/\s+aria-current="page"/g, '').replace(/href="[^"]*" hreflang/, 'hreflang');
+    test(`${file}: the header menu is the one the other tool pages have, Home · Tools, then the language switch, with Tools as the current section (T31)`, () => {
+      const nav = (h) => h.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1].replace(/href="[^"]*" hreflang/, 'hreflang');
       assert.equal(nav(page), nav(read(join(DOCS, file.replace('keg.html', 'abv.html')))));
+      assert.match(nav(page), /<a href="tools\.html" aria-current="true">/);
     });
 
     test(`${file}: the beer style menu has a label and the hint it is described by, and the options come from the script`, () => {
@@ -944,10 +955,11 @@ describe('refractometer.html and th/refractometer.html: page wiring (T33)', () =
       assert.equal(cspTag(page), cspTag(read(join(DOCS, file.replace('refractometer.html', 'calculator.html')))));
     });
 
-    test(`${file}: the header menu is the one the other pages have, Home · Priming · ABV, then the language switch, with no current item`, () => {
-      const nav = (h) => h.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1].replace(/\s+aria-current="page"/g, '').replace(/href="[^"]*" hreflang/, 'hreflang');
+    test(`${file}: the header menu is the one the other tool pages have, Home · Tools, then the language switch, with Tools as the current section (T31)`, () => {
+      const nav = (h) => h.match(/<nav class="site-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1].replace(/href="[^"]*" hreflang/, 'hreflang');
       assert.equal(nav(page), nav(read(join(DOCS, file.replace('refractometer.html', 'abv.html')))));
-      assert.doesNotMatch(page, /aria-current=/);
+      assert.deepEqual(page.match(/aria-current="[^"]*"/g), ['aria-current="true"'], 'one aria-current, on the Tools link');
+      assert.match(nav(page), /<a href="tools\.html" aria-current="true">/);
     });
 
     test(`${file}: each field is a text field with a label, a hint it is described by, and an error slot that starts hidden`, () => {

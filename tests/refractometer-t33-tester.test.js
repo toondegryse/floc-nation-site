@@ -663,11 +663,15 @@ describe('T33 tester: the refractometer and ABV pages link to each other in each
     assert.match(ABV_HTML.th, /<p class="no-print">[^<]*<a href="refractometer\.html">[^<]+<\/a>/);
   });
 
-  test('the header menu on the refractometer pages is Home · Priming · ABV and the language switch, with no current item', () => {
+  // T31: the menu's Priming and ABV links became one Tools link, and a tool
+  // page marks Tools as the section it belongs to.
+  test('the header menu on the refractometer pages is Home · Tools and the language switch, with Tools as the current section', () => {
     const items = (html) => [...html.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0].matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => `${m[1]} ${m[2]}`);
-    assert.deepEqual(items(PAGE_HTML.en), ['./ Home', 'calculator.html Priming', 'abv.html ABV', 'th/refractometer.html ไทย']);
-    assert.deepEqual(items(PAGE_HTML.th), ['./ หน้าแรก', 'calculator.html ไพรมิ่ง', 'abv.html ABV', '../refractometer.html English']);
-    for (const lang of LANGS) assert.doesNotMatch(PAGE_HTML[lang], /aria-current/, lang);
+    assert.deepEqual(items(PAGE_HTML.en), ['./ Home', 'tools.html Tools', 'th/refractometer.html ไทย']);
+    assert.deepEqual(items(PAGE_HTML.th), ['./ หน้าแรก', 'tools.html เครื่องมือ', '../refractometer.html English']);
+    for (const lang of LANGS) {
+      assert.deepEqual(PAGE_HTML[lang].match(/<a [^>]*aria-current="[^"]*"[^>]*>/g), ['<a href="tools.html" aria-current="true">'], lang);
+    }
   });
 
   test('both pages keep noindex and set their own lang', () => {
