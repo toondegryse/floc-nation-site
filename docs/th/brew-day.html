@@ -45,7 +45,13 @@
          to write on and checkboxes as empty boxes (site.css, print). brew-day-page.js
          adds the Print button, copies the notes onto the printout (typed
          lines take the place of ruled ones) and clears anything the browser
-         puts back on a fresh load. -->
+         puts back on a fresh load.
+         T42: the steps before the boil depend on how you brew. Every setup's
+         steps are on the page; brew-day-page.js shows the chosen setup's and
+         hides the rest (the hidden attribute, so they don't print either).
+         SETUPS in brew-day-page.js lists each setup's steps by their tick
+         box ids. As the HTML stands, it shows Brew in a bag, which is what a
+         browser without JavaScript shows and prints. -->
     <div class="sheet" id="sheet">
       <section class="card card--accent sheet__part" aria-labelledby="batch-heading">
         <h2 class="card__title" id="batch-heading">แบตช์นี้</h2>
@@ -66,15 +72,80 @@
             <span class="log-field__unit" aria-hidden="true">ลิตร</span>
           </span>
         </div>
+        <p class="print-only sheet__setup-name" id="setup-print">วิธีต้ม: <span id="setup-name">ต้มในถุงมอลต์ (BIAB)</span></p>
       </section>
+
+      <!-- How do you brew? (T42). Hidden until brew-day-page.js runs, and
+           never printed: the printout names the setup in The batch instead
+           (#setup-name, copied from the chosen button's label). One radio
+           button per setup: its id is "setup-" and its key in SETUPS, its
+           value the key, which is also what the address holds (#setup=biab). -->
+      <div class="card card--accent sheet__part sheet__setup no-print" id="setup-part" hidden>
+        <fieldset aria-describedby="setup-hint">
+          <legend><h2 class="card__title" id="setup-heading">คุณต้มเบียร์แบบไหน</h2></legend>
+          <p class="hint" id="setup-hint">ขั้นตอนด้านล่างจะเปลี่ยนตามแบบที่เลือก แบบที่เลือกจะเก็บไว้ในที่อยู่เว็บ จึงยังอยู่เมื่อโหลดหน้าใหม่หรือเปิดจากบุ๊กมาร์ก</p>
+          <label class="choice"><input type="radio" name="setup" id="setup-biab" value="biab" autocomplete="off" checked> ต้มในถุงมอลต์ (BIAB)</label>
+          <label class="choice"><input type="radio" name="setup" id="setup-all-in-one" value="all-in-one" autocomplete="off"> เครื่องต้มแบบ all-in-one (BrewZilla และรุ่นที่คล้ายกัน)</label>
+          <label class="choice"><input type="radio" name="setup" id="setup-three-vessel" value="three-vessel" autocomplete="off"> ชุดต้มแบบสามหม้อ</label>
+          <label class="choice"><input type="radio" name="setup" id="setup-extract" value="extract" autocomplete="off"> ต้มด้วยมอลต์สกัด (extract)</label>
+        </fieldset>
+      </div>
 
       <section class="card card--accent sheet__part" aria-labelledby="mash-heading">
         <h2 class="card__title" id="mash-heading">การแมช</h2>
         <ul class="checklist">
           <li class="log-row">
-            <label class="choice"><input type="checkbox" id="step-clean"> ล้างอุปกรณ์ และอุ่นน้ำสำหรับแมชอิน</label>
+            <label class="choice"><input type="checkbox" id="biab-heat-done"> อุ่นน้ำทั้งหมดที่จะใช้ให้ถึงอุณหภูมิแมชอิน</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="biab-water">น้ำ<span class="visually-hidden">ทั้งหมดที่ใช้ เป็นลิตร</span></label>
+                <input type="text" id="biab-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+              <span class="log-field">
+                <label for="biab-strike-temp">อุณหภูมิแมชอิน<span class="visually-hidden">ของน้ำทั้งหมด เป็น °C</span></label>
+                <input type="text" id="biab-strike-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
           </li>
           <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-biab-mash-in"> ใส่ถุงมอลต์ลงหม้อ แมชอิน แล้วคนให้มอลต์ไม่จับกันเป็นก้อน</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="all-in-one-heat-done"> เติมน้ำสำหรับแมช แล้วอุ่นให้ถึงอุณหภูมิแมชอิน</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="all-in-one-water">น้ำ<span class="visually-hidden">สำหรับแมช เป็นลิตร</span></label>
+                <input type="text" id="all-in-one-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+              <span class="log-field">
+                <label for="all-in-one-strike-temp">อุณหภูมิแมชอิน<span class="visually-hidden">ของน้ำสำหรับแมช เป็น °C</span></label>
+                <input type="text" id="all-in-one-strike-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-all-in-one-mash-in"> ใส่ malt pipe ลงในเครื่อง แมชอิน แล้วคนให้ทั่ว จากนั้นเปิดปั๊ม</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="three-vessel-heat-done"> อุ่นน้ำสำหรับแมชอินและน้ำสปาร์จในหม้อน้ำร้อน (HLT)</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="three-vessel-water">น้ำ<span class="visually-hidden">ในหม้อน้ำร้อน เป็นลิตร</span></label>
+                <input type="text" id="three-vessel-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+              <span class="log-field">
+                <label for="three-vessel-strike-temp">อุณหภูมิแมชอิน<span class="visually-hidden">จากหม้อน้ำร้อน เป็น °C</span></label>
+                <input type="text" id="three-vessel-strike-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
             <label class="choice"><input type="checkbox" id="step-mash-in"> แมชอิน คนให้มอลต์ไม่จับกันเป็นก้อน</label>
           </li>
           <li class="log-row log-row--step">
@@ -138,7 +209,81 @@
             </span>
           </li>
           <li class="log-row">
-            <label class="choice"><input type="checkbox" id="step-sparge"> สปาร์จ หรือยกถุงมอลต์ออก แล้วเก็บเวิร์ตไว้ต้ม</label>
+            <label class="choice"><input type="checkbox" id="step-biab-lift"> ยกถุงมอลต์ขึ้น แล้วปล่อยให้เวิร์ตไหลลงหม้อจนหมด</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="all-in-one-sparge-done"> ยก malt pipe ขึ้น แล้วสปาร์จ</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="all-in-one-sparge-water">น้ำสปาร์จ<span class="visually-hidden">สำหรับ malt pipe เป็นลิตร</span></label>
+                <input type="text" id="all-in-one-sparge-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+              <span class="log-field">
+                <label for="all-in-one-sparge-temp">อุณหภูมิ<span class="visually-hidden">น้ำสปาร์จสำหรับ malt pipe เป็น °C</span></label>
+                <input type="text" id="all-in-one-sparge-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-recirculate"> เวียนเวิร์ตกลับจนไหลออกมาใส</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="three-vessel-sparge-done"> สปาร์จลงหม้อต้ม แบบ batch หรือ fly ก็ได้</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="three-vessel-sparge-water">น้ำสปาร์จ<span class="visually-hidden">สำหรับถังแมช เป็นลิตร</span></label>
+                <input type="text" id="three-vessel-sparge-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+              <span class="log-field">
+                <label for="three-vessel-sparge-temp">อุณหภูมิ<span class="visually-hidden">น้ำสปาร์จสำหรับถังแมช เป็น °C</span></label>
+                <input type="text" id="three-vessel-sparge-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="preboil-done"> ก่อนต้ม<span class="visually-hidden"> วัดปริมาตรและค่าความถ่วงแล้ว</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="preboil-volume">ปริมาตร<span class="visually-hidden">ก่อนต้ม เป็นลิตร</span></label>
+                <input type="text" id="preboil-volume" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+              <span class="log-field">
+                <label for="preboil-gravity">ค่าความถ่วง<span class="visually-hidden">ก่อนต้ม</span></label>
+                <input type="text" id="preboil-gravity" class="log-field__input--gravity" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+              </span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card card--accent sheet__part" aria-labelledby="steep-heading" hidden>
+        <h2 class="card__title" id="steep-heading">การแช่มอลต์</h2>
+        <ul class="checklist">
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="extract-steep-done"> อุ่นน้ำ แล้วแช่มอลต์พิเศษ (specialty grain)</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="extract-steep-temp">อุณหภูมิ<span class="visually-hidden">ตอนแช่มอลต์ เป็น °C</span></label>
+                <input type="text" id="extract-steep-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+              <span class="log-field">
+                <label for="extract-steep-time">เวลา<span class="visually-hidden">ที่แช่มอลต์ เป็นนาที</span></label>
+                <input type="text" id="extract-steep-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">นาที</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-extract-lift"> ยกถุงมอลต์ขึ้น แล้วปล่อยให้น้ำไหลลงหม้อจนหมด</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-extract-add"> ต้มให้เดือด แล้วยกลงจากไฟก่อนคนมอลต์สกัดลงไป จะได้ไม่ไหม้ติดก้นหม้อ</label>
           </li>
         </ul>
       </section>
@@ -260,6 +405,16 @@
         <ul class="checklist">
           <li class="log-row">
             <label class="choice"><input type="checkbox" id="step-chill"> ทำให้เวิร์ตเย็นลงถึงอุณหภูมิที่จะใส่ยีสต์</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="extract-top-up-done"> เติมน้ำสะอาดเย็นๆ จนได้ขนาดแบตช์ คนให้ทั่วก่อนวัดค่า OG</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="extract-top-up-water">น้ำ<span class="visually-hidden">ที่เติม เป็นลิตร</span></label>
+                <input type="text" id="extract-top-up-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">ลิตร</span>
+              </span>
+            </span>
           </li>
           <li class="log-row">
             <label class="choice log-row__name"><input type="checkbox" id="og-done"> ค่า OG<span class="visually-hidden"> วัดแล้ว</span></label>

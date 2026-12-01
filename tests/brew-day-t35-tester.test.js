@@ -6,6 +6,11 @@
 // outside npm test, which has no browser; see the T35 tester reports
 // (review 1, Tue 1 Dec; review 2, Tue 1 Dec, after commit 2d41580).
 // Node's built-in runner only; no packages.
+//
+// T42 (Tue 1 Dec, builder) brought five checks up to date for the "How do
+// you brew?" choice: the checkbox count, the setup radio buttons' shared
+// name and their value and default, the setup kept in the address, and the
+// radio buttons on a fresh load. Each change is marked T42 where it is.
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -153,9 +158,12 @@ for (const lang of ['en', 'th']) {
         assert.doesNotMatch(label.inner, /<input\b/, `#${id}: its label wraps no other field`);
       }
       const checkboxIds = tags(mainOf(html)).filter((t) => /^<input\b[^>]*type="checkbox"/.test(t)).map((t) => attr(t, 'id'));
-      // Clean, mash in, rests 1 to 3, mash out, sparge, five additions,
-      // sanitise, chill, OG, yeast, clean up.
-      assert.equal(checkboxIds.length, 17, `${checkboxIds.length} checkboxes`);
+      // T42 (updated from 17): heat the water and mash in for each of the
+      // three all-grain setups, rests 1 to 3, mash out, lift the bag, sparge
+      // (all-in-one), recirculate and sparge (three-vessel), pre-boil, the
+      // three extract steeping steps, five additions, sanitise, chill, top up
+      // (extract), OG, yeast, clean up. Each setup shows its own.
+      assert.equal(checkboxIds.length, 29, `${checkboxIds.length} checkboxes`);
       for (const id of checkboxIds) {
         const ls = labelFor(html, id);
         assert.equal(ls.length, 1, `#${id}: one label`);
@@ -284,7 +292,11 @@ describe('T35 tester: nothing typed is stored or sent', () => {
   test('the pages have no form, nothing to submit and no field named for sending', () => {
     for (const html of Object.values(PAGE)) {
       assert.doesNotMatch(html, /<form\b|\saction=|\smethod=|formaction|type="submit"|type="image"/i);
-      assert.doesNotMatch(mainOf(html), /\sname="/);
+      // T42: the only names are the four setup radio buttons', which make
+      // them one group. Without a form a name sends nothing.
+      const named = tags(mainOf(html)).filter((t) => /\sname="/.test(t));
+      assert.equal(named.length, 4);
+      for (const t of named) assert.match(t, /^<input type="radio" name="setup" /, t);
     }
   });
 
@@ -302,12 +314,20 @@ describe('T35 tester: nothing typed is stored or sent', () => {
   });
 
   test('the script keeps nothing between page loads: no storage of any kind', () => {
-    assert.doesNotMatch(SCRIPT, /localStorage|sessionStorage|indexedDB|cookie|caches\b|history\.|location\.|window\.name|win\.name|opener/);
+    assert.doesNotMatch(SCRIPT, /localStorage|sessionStorage|indexedDB|cookie|caches\b|window\.name|win\.name|opener/);
+    // T42: the address keeps the setup, and only that. The script reads
+    // location.hash and writes it with history.replaceState, nothing else.
+    const uses = new Set([...SCRIPT.matchAll(/\b(history|location)\??\.(\w+)/g)].map((m) => `${m[1]}.${m[2]}`));
+    assert.deepEqual([...uses].sort(), ['history.replaceState', 'history.state', 'location.hash']);
   });
 
   test('no field starts filled in or ticked in the HTML', () => {
     for (const html of Object.values(PAGE)) {
-      for (const t of tags(mainOf(html)).filter((x) => /^<input\b/.test(x))) assert.doesNotMatch(t, /\svalue=|\schecked\b/, t);
+      // T42: the setup radio buttons carry their values, and Brew in a bag
+      // is chosen as the page opens.
+      const inputs = tags(mainOf(html)).filter((x) => /^<input\b/.test(x));
+      for (const t of inputs.filter((x) => !/type="radio"/.test(x))) assert.doesNotMatch(t, /\svalue=|\schecked\b/, t);
+      assert.deepEqual(inputs.filter((x) => /\schecked\b/.test(x)).map((x) => attr(x, 'id')), ['setup-biab']);
       assert.match(html, /<textarea [^>]*><\/textarea>/);
     }
   });
@@ -358,7 +378,10 @@ describe('T35 tester: brew-day-page.js on a fresh load', () => {
     p.fire('notes', 'input');
     assert.equal(p.notesPrint.textContent, 'old notes');
     p.fire('window', 'pageshow', { persisted: false });
-    assert.deepEqual(p.fields.filter((f) => f.value !== '' || f.checked).map((f) => f.id), []);
+    // T42: the setup radio buttons aren't cleared; the setup is the one in
+    // the address, Brew in a bag here.
+    assert.deepEqual(p.fields.filter((f) => f.type !== 'radio' && (f.value !== '' || f.checked)).map((f) => f.id), []);
+    assert.deepEqual(p.fields.filter((f) => f.type === 'radio' && f.checked).map((f) => f.id), ['setup-biab']);
     assert.equal(p.notesPrint.textContent, '');
   });
 
@@ -373,12 +396,13 @@ describe('T35 tester: brew-day-page.js on a fresh load', () => {
   });
 
   test('ticking a box counts as touching the sheet: a later pageshow leaves the tick', () => {
+    // T42: step-clean is gone; step-chill shows for every setup.
     const p = standIn({ readyState: 'interactive' });
     initPage(p.doc);
-    p.field('step-clean').checked = true;
+    p.field('step-chill').checked = true;
     p.fire('sheet', 'change');
     p.fire('window', 'pageshow', { persisted: false });
-    assert.equal(p.field('step-clean').checked, true);
+    assert.equal(p.field('step-chill').checked, true);
   });
 
   test('the Print button prints once per press and never before it is pressed', () => {

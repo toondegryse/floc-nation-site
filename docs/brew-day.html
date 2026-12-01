@@ -45,7 +45,13 @@
          to write on and checkboxes as empty boxes (site.css, print). brew-day-page.js
          adds the Print button, copies the notes onto the printout (typed
          lines take the place of ruled ones) and clears anything the browser
-         puts back on a fresh load. -->
+         puts back on a fresh load.
+         T42: the steps before the boil depend on how you brew. Every setup's
+         steps are on the page; brew-day-page.js shows the chosen setup's and
+         hides the rest (the hidden attribute, so they don't print either).
+         SETUPS in brew-day-page.js lists each setup's steps by their tick
+         box ids. As the HTML stands, it shows Brew in a bag, which is what a
+         browser without JavaScript shows and prints. -->
     <div class="sheet" id="sheet">
       <section class="card card--accent sheet__part" aria-labelledby="batch-heading">
         <h2 class="card__title" id="batch-heading">The batch</h2>
@@ -66,15 +72,80 @@
             <span class="log-field__unit" aria-hidden="true">L</span>
           </span>
         </div>
+        <p class="print-only sheet__setup-name" id="setup-print">Setup: <span id="setup-name">Brew in a bag</span></p>
       </section>
+
+      <!-- How do you brew? (T42). Hidden until brew-day-page.js runs, and
+           never printed: the printout names the setup in The batch instead
+           (#setup-name, copied from the chosen button's label). One radio
+           button per setup: its id is "setup-" and its key in SETUPS, its
+           value the key, which is also what the address holds (#setup=biab). -->
+      <div class="card card--accent sheet__part sheet__setup no-print" id="setup-part" hidden>
+        <fieldset aria-describedby="setup-hint">
+          <legend><h2 class="card__title" id="setup-heading">How do you brew?</h2></legend>
+          <p class="hint" id="setup-hint">The steps below change to match. Your choice goes in the address, so a reload or a bookmark keeps it.</p>
+          <label class="choice"><input type="radio" name="setup" id="setup-biab" value="biab" autocomplete="off" checked> Brew in a bag</label>
+          <label class="choice"><input type="radio" name="setup" id="setup-all-in-one" value="all-in-one" autocomplete="off"> All-in-one system (BrewZilla and similar)</label>
+          <label class="choice"><input type="radio" name="setup" id="setup-three-vessel" value="three-vessel" autocomplete="off"> Three-vessel setup</label>
+          <label class="choice"><input type="radio" name="setup" id="setup-extract" value="extract" autocomplete="off"> Extract</label>
+        </fieldset>
+      </div>
 
       <section class="card card--accent sheet__part" aria-labelledby="mash-heading">
         <h2 class="card__title" id="mash-heading">Mash</h2>
         <ul class="checklist">
           <li class="log-row">
-            <label class="choice"><input type="checkbox" id="step-clean"> Clean the kit and heat the strike water.</label>
+            <label class="choice"><input type="checkbox" id="biab-heat-done"> Heat the full volume of water to strike temperature.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="biab-water">Water<span class="visually-hidden"> in total, in litres</span></label>
+                <input type="text" id="biab-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+              <span class="log-field">
+                <label for="biab-strike-temp">Strike temp<span class="visually-hidden"> for the full volume, in °C</span></label>
+                <input type="text" id="biab-strike-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
           </li>
           <li class="log-row">
+            <label class="choice"><input type="checkbox" id="step-biab-mash-in"> Put the bag in, mash in and stir out any dough balls.</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="all-in-one-heat-done"> Fill with the mash water and heat it to strike temperature.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="all-in-one-water">Water<span class="visually-hidden"> for the mash, in litres</span></label>
+                <input type="text" id="all-in-one-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+              <span class="log-field">
+                <label for="all-in-one-strike-temp">Strike temp<span class="visually-hidden"> for the mash water, in °C</span></label>
+                <input type="text" id="all-in-one-strike-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-all-in-one-mash-in"> Put the malt pipe in. Mash in, stir, then start the pump.</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="three-vessel-heat-done"> Heat the strike and sparge water in the hot liquor tank.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="three-vessel-water">Water<span class="visually-hidden"> in the hot liquor tank, in litres</span></label>
+                <input type="text" id="three-vessel-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+              <span class="log-field">
+                <label for="three-vessel-strike-temp">Strike temp<span class="visually-hidden"> from the hot liquor tank, in °C</span></label>
+                <input type="text" id="three-vessel-strike-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
             <label class="choice"><input type="checkbox" id="step-mash-in"> Mash in. Stir out any dough balls.</label>
           </li>
           <li class="log-row log-row--step">
@@ -138,7 +209,81 @@
             </span>
           </li>
           <li class="log-row">
-            <label class="choice"><input type="checkbox" id="step-sparge"> Sparge, or lift out the grain bag. Collect the wort for the boil.</label>
+            <label class="choice"><input type="checkbox" id="step-biab-lift"> Lift the bag and let it drain into the kettle.</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="all-in-one-sparge-done"> Lift the malt pipe and sparge.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="all-in-one-sparge-water">Sparge water<span class="visually-hidden"> for the malt pipe, in litres</span></label>
+                <input type="text" id="all-in-one-sparge-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+              <span class="log-field">
+                <label for="all-in-one-sparge-temp">Temp<span class="visually-hidden"> of the sparge water for the malt pipe, in °C</span></label>
+                <input type="text" id="all-in-one-sparge-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-recirculate"> Recirculate until the wort runs clear.</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="three-vessel-sparge-done"> Sparge into the kettle, batch or fly.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="three-vessel-sparge-water">Sparge water<span class="visually-hidden"> for the mash tun, in litres</span></label>
+                <input type="text" id="three-vessel-sparge-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+              <span class="log-field">
+                <label for="three-vessel-sparge-temp">Temp<span class="visually-hidden"> of the sparge water for the mash tun, in °C</span></label>
+                <input type="text" id="three-vessel-sparge-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row">
+            <label class="choice log-row__name"><input type="checkbox" id="preboil-done"> Pre-boil<span class="visually-hidden"> volume and gravity taken</span></label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="preboil-volume">Volume<span class="visually-hidden"> before the boil, in litres</span></label>
+                <input type="text" id="preboil-volume" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+              <span class="log-field">
+                <label for="preboil-gravity">Gravity<span class="visually-hidden"> before the boil</span></label>
+                <input type="text" id="preboil-gravity" class="log-field__input--gravity" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+              </span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card card--accent sheet__part" aria-labelledby="steep-heading" hidden>
+        <h2 class="card__title" id="steep-heading">Steep</h2>
+        <ul class="checklist">
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="extract-steep-done"> Heat the water and steep the specialty grain.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="extract-steep-temp">Temp<span class="visually-hidden"> for steeping the grain, in °C</span></label>
+                <input type="text" id="extract-steep-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">°C</span>
+              </span>
+              <span class="log-field">
+                <label for="extract-steep-time">Time<span class="visually-hidden"> for steeping the grain, in minutes</span></label>
+                <input type="text" id="extract-steep-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">min</span>
+              </span>
+            </span>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-extract-lift"> Lift out the grain bag and let it drain.</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="step-extract-add"> Bring it to the boil. Take it off the heat and stir in the extract, so it can't scorch.</label>
           </li>
         </ul>
       </section>
@@ -260,6 +405,16 @@
         <ul class="checklist">
           <li class="log-row">
             <label class="choice"><input type="checkbox" id="step-chill"> Chill the wort to pitch temperature.</label>
+          </li>
+          <li class="log-row" hidden>
+            <label class="choice"><input type="checkbox" id="extract-top-up-done"> Top up to the batch size with clean, cold water. Stir well before you take the OG.</label>
+            <span class="log-row__fields">
+              <span class="log-field">
+                <label for="extract-top-up-water">Water<span class="visually-hidden"> added to top up, in litres</span></label>
+                <input type="text" id="extract-top-up-water" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
+                <span class="log-field__unit" aria-hidden="true">L</span>
+              </span>
+            </span>
           </li>
           <li class="log-row">
             <label class="choice log-row__name"><input type="checkbox" id="og-done"> OG<span class="visually-hidden"> taken</span></label>

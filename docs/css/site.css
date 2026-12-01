@@ -981,6 +981,16 @@ button[aria-disabled="true"]:hover,
   margin-top: var(--space-6);
 }
 
+/* T42: the steps of the setups not chosen, and a part with none of its
+   steps showing, carry the hidden attribute (brew-day-page.js), on screen
+   and on paper. Without this rule .log-row's display: flex would win over
+   the browser's own rule for [hidden]. The same goes for the Print button
+   (button's display: inline-flex), which showed without JavaScript. */
+.sheet [hidden],
+.sheet__actions [hidden] {
+  display: none;
+}
+
 .checklist {
   margin: 0;
   padding: 0;
@@ -1137,6 +1147,34 @@ button[aria-disabled="true"]:hover,
 
 .sheet__actions {
   margin-top: var(--space-5);
+}
+
+/* How do you brew? (T42): a part of its own, after The batch, with the
+   part's heading as the legend. The four setups sit one per line; a long
+   name wraps, with its button on the first line, like a step's checkbox.
+   The part is .no-print: the printout names the setup in The batch. */
+.sheet__setup fieldset {
+  margin: 0;
+}
+
+.sheet__setup legend {
+  margin: 0;
+}
+
+.sheet__setup .hint {
+  margin-bottom: var(--space-2);
+}
+
+.sheet__setup .choice {
+  display: flex;
+  align-items: flex-start;
+  margin-right: 0;
+  padding-block: var(--space-2);
+}
+
+.sheet__setup .choice input {
+  flex: none;
+  margin-top: 0.25rem;
 }
 
 
@@ -1487,11 +1525,17 @@ button[aria-disabled="true"]:hover,
     font-size: 0.8125rem;
   }
 
+  /* T42: the setup's name, the last line of The batch. */
+  .sheet__setup-name {
+    margin: var(--space-1) 0 0;
+  }
+
   /* The notes print from #notes-print, a copy of what was typed made by
      brew-day-page.js, so long notes aren't cut off at the box's height.
-     Without the script the textarea prints as it is. Ruled lines follow,
-     for notes written by hand (borders, which always print): eight under
-     empty notes, one fewer for each typed line. */
+     Without the script the textarea prints as it is, as the notes box
+     (T42, below). Ruled lines follow the copy, for notes written by hand
+     (borders, which always print): eight under empty notes, one fewer for
+     each typed line. */
   .sheet__copy:not([hidden]) + .sheet__textarea {
     display: none;
   }
@@ -1522,6 +1566,14 @@ button[aria-disabled="true"]:hover,
 
   /* A typed line takes the place of a ruled one (brew-day-page.js). */
   .sheet__lines span[hidden] {
+    display: none;
+  }
+
+  /* T42: without the script the notes copy stays hidden and the textarea
+     prints as the notes box, the room to write by hand. The ruled lines
+     are left off under it, so the sheet without JavaScript stays on two
+     pages now that the setups' steps make page 1 fuller. */
+  .sheet__copy[hidden] ~ .sheet__lines {
     display: none;
   }
 

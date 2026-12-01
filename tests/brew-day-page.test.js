@@ -9,6 +9,11 @@
 // Letter, empty and filled in, both languages) were checked in Chromium
 // outside npm test, which has no browser (see the T35 builder report).
 // Node's built-in runner only; no packages.
+//
+// T42 (Tue 1 Dec) added the "How do you brew?" choice and each setup's
+// steps. The checks here that listed the T35 fields, parts and steps, or
+// said the script never touches the address, are brought up to date and
+// marked T42; the new behaviour is tested in brew-day-t42.test.js.
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,22 +71,34 @@ const labelText = (html, id) => {
   return wrapped ? plain(wrapped[1]) : null;
 };
 
-// The sheet's fields, in page order, the same on both pages.
+// The sheet's fields, in page order, the same on both pages. T42 added the
+// boxes and steps of the four setups (each setup shows its own; see
+// brew-day-t42.test.js) and took out step-clean and step-sparge.
 const TEXT_IDS = [
   'recipe', 'brew-date', 'batch-size',
+  'biab-water', 'biab-strike-temp', 'all-in-one-water', 'all-in-one-strike-temp', 'three-vessel-water', 'three-vessel-strike-temp',
   'rest-1-temp', 'rest-1-time', 'rest-2-temp', 'rest-2-time', 'rest-3-temp', 'rest-3-time', 'mash-out-temp', 'mash-out-time',
+  'all-in-one-sparge-water', 'all-in-one-sparge-temp', 'three-vessel-sparge-water', 'three-vessel-sparge-temp',
+  'preboil-volume', 'preboil-gravity',
+  'extract-steep-temp', 'extract-steep-time',
   'boil-length',
   ...[1, 2, 3, 4, 5].flatMap((n) => [`addition-${n}-name`, `addition-${n}-grams`, `addition-${n}-time`]),
-  'og', 'og-temp-c', 'yeast', 'pitch-temp-c',
+  'extract-top-up-water', 'og', 'og-temp-c', 'yeast', 'pitch-temp-c',
 ];
 const CHECKBOX_IDS = [
-  'step-clean', 'step-mash-in', 'rest-1-done', 'rest-2-done', 'rest-3-done', 'mash-out-done', 'step-sparge',
+  'biab-heat-done', 'step-biab-mash-in', 'all-in-one-heat-done', 'step-all-in-one-mash-in', 'three-vessel-heat-done', 'step-mash-in',
+  'rest-1-done', 'rest-2-done', 'rest-3-done', 'mash-out-done',
+  'step-biab-lift', 'all-in-one-sparge-done', 'step-recirculate', 'three-vessel-sparge-done', 'preboil-done',
+  'extract-steep-done', 'step-extract-lift', 'step-extract-add',
   ...[1, 2, 3, 4, 5].map((n) => `addition-${n}-done`), 'step-sanitise',
-  'step-chill', 'og-done', 'yeast-done', 'step-clean-up',
+  'step-chill', 'extract-top-up-done', 'og-done', 'yeast-done', 'step-clean-up',
 ];
+// The "How do you brew?" radio buttons (T42).
+const RADIO_IDS = ['setup-biab', 'setup-all-in-one', 'setup-three-vessel', 'setup-extract'];
 // Boxes for figures: a number keypad on a phone.
 const FIGURE_IDS = TEXT_IDS.filter((id) => !['recipe', 'brew-date', 'yeast'].includes(id) && !/-name$/.test(id));
-const PARTS = ['batch', 'mash', 'boil', 'fermenter', 'notes'];
+// T42: Steep, the extract part, after Mash. Only one of the two shows.
+const PARTS = ['batch', 'mash', 'steep', 'boil', 'fermenter', 'notes'];
 
 // ==========================================================================
 // The pages
@@ -137,18 +154,22 @@ for (const lang of LANGS) {
     });
 
     test('the parts come in brew day order, each a card with its h2: the batch, mash, boil, into the fermenter, notes', () => {
-      const parts = [...main.matchAll(/<section class="card card--accent sheet__part( sheet__part--notes)?" aria-labelledby="(\w+)-heading">/g)]
+      // T42: Steep (extract) sits after Mash and starts hidden, as Brew in a
+      // bag is the setup the page opens with; the "How do you brew?" part,
+      // after The batch, has its h2 in its legend (brew-day-t42.test.js).
+      const parts = [...main.matchAll(/<section class="card card--accent sheet__part( sheet__part--notes)?" aria-labelledby="(\w+)-heading"( hidden)?>/g)]
         .map((m) => [m[2], Boolean(m[1])]);
       assert.deepEqual(parts.map(([p]) => p), PARTS);
       assert.deepEqual(parts.filter(([, notes]) => notes).map(([p]) => p), ['notes'], 'only the notes part may run on to another page in print');
       for (const p of PARTS) assert.match(main, new RegExp(`<h2 class="card__title" id="${p}-heading">[^<]+</h2>`));
       const headings = [...html.matchAll(/<(h[1-6])\b[^>]*>/g)].map((m) => m[1]);
-      assert.deepEqual(headings, ['h1', ...PARTS.map(() => 'h2')], 'one h1, then one h2 per part');
+      assert.deepEqual(headings, ['h1', ...PARTS.map(() => 'h2'), 'h2'], 'one h1, then one h2 per part and one for the setup choice');
     });
 
     test('has every field the ticket asks for: recipe, batch size, mash and boil steps with times and temperatures, OG and its temperature, yeast and pitch temperature, notes', () => {
       const ids = tags(main).filter((t) => /^<(input|textarea)\b/.test(t)).map((t) => attr(t, 'id'));
-      assert.deepEqual(ids, [...CHECKBOX_IDS, ...TEXT_IDS, 'notes'].sort((a, b) => ids.indexOf(a) - ids.indexOf(b)), 'no field missing or extra');
+      assert.deepEqual([...ids].sort(), [...RADIO_IDS, ...CHECKBOX_IDS, ...TEXT_IDS, 'notes'].sort(), 'no field missing or extra (T42: the setup radios and steps too)');
+      assert.deepEqual(ids.filter((id) => RADIO_IDS.includes(id)), RADIO_IDS, 'radio buttons in page order');
       assert.deepEqual(ids.filter((id) => TEXT_IDS.includes(id)), TEXT_IDS, 'boxes in page order');
       assert.deepEqual(ids.filter((id) => CHECKBOX_IDS.includes(id)), CHECKBOX_IDS, 'checkboxes in page order');
       assert.equal(ids.at(-1), 'notes', 'notes last');
@@ -249,18 +270,24 @@ for (const lang of LANGS) {
     });
 
     test('a row that repeats the boxes of the row above is marked, for the printed column heads', () => {
+      // T42: a setup's own rows may start hidden (<li class="log-row" hidden>).
       const rowOf = (id) => {
         const at = main.indexOf(`id="${id}"`);
-        return main.slice(main.lastIndexOf('<li ', at), at).match(/^<li class="([^"]*)">/)[1];
+        return main.slice(main.lastIndexOf('<li ', at), at).match(/^<li class="([^"]*)"(?: hidden)?>/)[1];
       };
       for (const id of ['rest-1-done', 'rest-2-done', 'rest-3-done', 'mash-out-done']) assert.equal(rowOf(id), 'log-row log-row--step', id);
       for (const n of [1, 2, 3, 4, 5]) assert.equal(rowOf(`addition-${n}-done`), 'log-row log-row--addition');
-      for (const id of ['og-done', 'yeast-done', 'step-mash-in', 'step-sparge']) assert.equal(rowOf(id), 'log-row', id);
+      // T42's rows with boxes have boxes of their own, so they keep their labels on paper.
+      const own = ['biab-heat-done', 'all-in-one-heat-done', 'three-vessel-heat-done', 'all-in-one-sparge-done', 'three-vessel-sparge-done', 'preboil-done', 'extract-steep-done', 'extract-top-up-done'];
+      for (const id of ['og-done', 'yeast-done', 'step-mash-in', 'step-biab-lift', ...own]) assert.equal(rowOf(id), 'log-row', id);
     });
 
     test('no form, no submit, nothing named for sending: nothing typed is stored or sent', () => {
       assert.doesNotMatch(html, /<form\b|type="submit"|formaction|\saction=|\smethod=/i);
-      assert.doesNotMatch(main, /\sname="/);
+      // T42: the four setup radio buttons share a name, so they work as one
+      // group (one Tab stop, arrow keys). With no form, nothing is sent.
+      assert.deepEqual(main.match(/\sname="[^"]*"/g), RADIO_IDS.map(() => ' name="setup"'));
+      for (const id of RADIO_IDS) assert.equal(attr(byId(html, id), 'name'), 'setup', id);
       assert.equal(tags(html).filter((t) => /^<button\b/.test(t)).length, 1, 'one button');
       assert.equal(byId(html, IDS.print), '<button type="button" id="print-sheet" hidden>');
     });
@@ -290,7 +317,8 @@ for (const lang of LANGS) {
       assert.match(main, /<main id="main" class="site-main site-main--sheet">|<div class="container">/);
       assert.match(html, /<main id="main" class="site-main site-main--sheet">/, 'the main area marks the sheet page, for the print footer rule');
       const sheet = elementHtml(html, '<div class="sheet" id="sheet">');
-      assert.doesNotMatch(tags(sheet).join(''), /no-print/, 'nothing in the sheet itself is no-print');
+      // T42: but the setup choice, which prints as the setup line in The batch.
+      assert.deepEqual(tags(sheet).filter((t) => /no-print/.test(t)), ['<div class="card card--accent sheet__part sheet__setup no-print" id="setup-part" hidden>'], 'nothing else in the sheet itself is no-print');
       // The OG hint with its links is a .hint, which print hides.
       assert.match(byId(html, 'og-hint'), /class="hint log-row__hint"/);
       for (const a of tags(sheet).filter((t) => /^<a\b/.test(t))) {
@@ -355,8 +383,11 @@ describe('brew-day.html: the English words', () => {
   });
 
   test('the checklist covers a brew day in order: clean, mash in, rests, mash out, sparge, boil and additions, sanitise, chill, OG, pitch, clean up', () => {
+    // T42: as the page opens, with Brew in a bag: heat the water, bag in and
+    // mash in, rests, mash out, lift the bag, pre-boil. Each setup's order is
+    // checked in brew-day-t42.test.js.
     const labels = CHECKBOX_IDS.map((id) => labelText(html, id));
-    const order = [/^Clean the kit/, /^Mash in/, /^Rest 1/, /^Mash out/, /^Sparge/, /^Addition 1/, /sanitise the fermenter/, /^Chill the wort/, /^OG/, /^Yeast/, /^Clean up/];
+    const order = [/^Heat the full volume/, /^Put the bag in, mash in/, /^Rest 1/, /^Mash out/, /^Lift the bag/, /^Pre-boil/, /^Addition 1/, /sanitise the fermenter/, /^Chill the wort/, /^OG/, /^Yeast/, /^Clean up/];
     let at = -1;
     for (const re of order) {
       const i = labels.findIndex((l, k) => k > at && re.test(l));
@@ -400,7 +431,11 @@ describe('brew-day-page.js: nothing is stored or sent', () => {
   test('uses no storage, cookies, network, address or history', () => {
     assert.doesNotMatch(code, /localStorage|sessionStorage|indexedDB|caches\b|document\.cookie|cookieStore/);
     assert.doesNotMatch(code, /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|navigator\./);
-    assert.doesNotMatch(code, /location\b|history\b|pushState|replaceState/);
+    // T42: the setup is kept in the address after the #. The script reads
+    // location.hash and changes it with history.replaceState only: no new
+    // history entry, no page load, no other part of the address.
+    assert.doesNotMatch(code, /pushState|location\s*(\.\s*\w+\s*)?=(?!=)|\.(assign|reload)\(|location\??\.replace\(/);
+    assert.deepEqual([...new Set([...code.matchAll(/\b(location|history)\??\.(\w+)/g)].map((m) => `${m[1]}.${m[2]}`))].sort(), ['history.replaceState', 'history.state', 'location.hash']);
   });
 
   test('writes text only as text: no innerHTML, no eval, no import of other code', () => {
@@ -885,7 +920,11 @@ describe('THAI.md: the T35 section pairs every new Thai string with its English'
     const en = pieces(PAGE.en);
     const th = pieces(PAGE.th);
     assert.equal(th.length, en.length, 'the same pieces of text, in the same order');
-    const rows = table(SHEET_TABLE).map(([e, t]) => [e.replace(LINK_PART, ''), t]);
+    // T42: the setup choice and the setups' steps are in the T42 part of the
+    // T35 section (its own rows are checked in brew-day-t42.test.js).
+    const T42_TABLE = 'T42, Tue 1 Dec: the brew day sheet asks how you brew (`docs/th/brew-day.html`)';
+    const T42_PART = / \((the printed line|before the setup's name)\)$/;
+    const rows = [...table(SHEET_TABLE), ...table(T42_TABLE)].map(([e, t]) => [e.replace(LINK_PART, '').replace(T42_PART, ''), t]);
     const unpaired = [];
     th.forEach((t, i) => {
       if (THAI.test(t) && !rows.some(([e, x]) => x === t && e === en[i])) unpaired.push(`| ${en[i]} | ${t} |`);
