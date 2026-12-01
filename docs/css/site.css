@@ -166,6 +166,20 @@ svg {
 /* --------------------------------------------------------------------------
    Headings and text
    -------------------------------------------------------------------------- */
+
+/* Large text (T39). With the phone's text at 200 %, a long heading word was
+   wider than its column, and the body's overflow-wrap cut it wherever it ran
+   out ("Temperatur / e"). Now a heading never grows past the size at which
+   an 8 em word still fits its column: the screen width less the two phone
+   gutters (2 x 1.25rem), and on a card less its padding and border as well
+   (2 x 1rem + 2 x 1px). Wider screens have room to spare. The longest
+   heading word, "Refractometer", is about 7 em in the fallback font; 8 em
+   leaves room for Manrope, which is wider. At the normal text size every
+   heading is well under that size from 320 px up, so nothing changes; only
+   enlarged text is held back, and words stay whole. hyphens: auto can't do
+   this: Chrome never hyphenates a word that starts with a capital, like
+   "Temperature". min() needs Safari 11.1 or Chrome 79; clamp() already
+   needed Safari 13.1. */
 h1,
 h2,
 h3 {
@@ -177,7 +191,7 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 2.75rem);
+  font-size: min(clamp(1.75rem, 1.25rem + 2.5vw, 2.75rem), (100vw - 2.5rem) / 8);
 }
 
 /* Thai has marks above and below the line, so it needs more room, and
@@ -209,12 +223,14 @@ html:lang(th) .site-footer__tagline {
 }
 
 h2 {
-  font-size: clamp(1.375rem, 1.1rem + 1.4vw, 1.875rem);
+  font-size: min(clamp(1.375rem, 1.1rem + 1.4vw, 1.875rem), (100vw - 2.5rem) / 8);
   margin-top: var(--space-6);
 }
 
+/* The plain size first, for browsers without min(). */
 h3 {
   font-size: 1.125rem;
+  font-size: min(1.125rem, (100vw - 2.5rem) / 8);
   margin-top: var(--space-5);
 }
 
@@ -524,9 +540,11 @@ a:hover {
   margin-bottom: 0;
 }
 
+/* Held to an 8 em word across the card (T39, see "Headings and text"). */
 .card__title {
   margin: 0 0 var(--space-3);
   font-size: 1.125rem;
+  font-size: min(1.125rem, (100vw - 4.5rem - 2px) / 8);
 }
 
 /* Accent: hop-teal rule along the top. */
@@ -900,7 +918,7 @@ button[aria-disabled="true"]:hover,
    with lines kept even so a short last word doesn't sit alone. */
 .hero {
   max-width: 20em;
-  font-size: clamp(1.875rem, 1.3rem + 2.8vw, 3rem);
+  font-size: min(clamp(1.875rem, 1.3rem + 2.8vw, 3rem), (100vw - 2.5rem) / 8);
   text-wrap: balance;
 }
 
