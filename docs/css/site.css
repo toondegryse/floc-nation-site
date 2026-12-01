@@ -709,6 +709,22 @@ legend {
   border-color: var(--navy);
 }
 
+/* Large text (T38). With the phone's text at 150 or 200 %, box, unit and
+   minus no longer fit on one line, and the box shrank to a single digit.
+   Rows with a minus button may now wrap: the box keeps room for five digits
+   (a figure like "-17.8") plus its padding and border, and what doesn't fit
+   beside it moves to the next line, the minus first, then the unit. At the
+   normal text size all three still fit on one line, so nothing moves. Only
+   the unit converter's °C, °F and °P rows have the button, so no other
+   tool's boxes match these rules. */
+.input-unit:has(> .input-unit__sign) {
+  flex-wrap: wrap;
+}
+
+.input-unit:has(> .input-unit__sign) > input {
+  flex-basis: calc(5ch + 1.5rem + 4px);
+}
+
 /* Invalid field. Stays on the brand palette: a heavier navy border plus the
    error text below, never colour alone. */
 [aria-invalid="true"] {
