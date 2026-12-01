@@ -17,9 +17,23 @@
  * is the group's source: the page never writes into it, so the caret and
  * what they typed stay as they are. The other boxes of the group fill in
  * with the source converted and rounded (UNITS[unit].decimals). A blank
- * source empties them. A source the page can't use gets its message under
- * it, and the other boxes of its group empty: no figures for that group.
- * Until the brewer types in a group, its source is its first (metric) box.
+ * source, or one that holds only a sign so far ("-" or "+"), empties them.
+ * A source the page can't use gets its message under it, and the other
+ * boxes of its group empty: no figures for that group. Until the brewer
+ * types in a group, its source is its first (metric) box.
+ *
+ * Minus buttons (T37): phone decimal keypads, the iPhone's among them, have
+ * no minus key. So each box that takes figures below zero (°C, °F and °P,
+ * SIGNED_FIELDS) has a button after it, '<id>-sign', that puts a minus in
+ * front of the figure or takes it off (flipSign()). It is the one place the
+ * page writes into a box the brewer is using, and only when they press it:
+ * the figure stays as typed, and the caret stays where it was in it. The
+ * sign is the plain hyphen-minus "-" that units.js takes, never the
+ * typographic minus (U+2212), which it turns down. The box then becomes its
+ * group's source, as if the brewer had typed the minus. Each button is a
+ * toggle: aria-pressed is "true" while its box's figure starts with a minus,
+ * whoever put it there. A mouse or finger on the button keeps the focus,
+ * and so the keypad, in the box.
  *
  * Languages: the page's <html lang> picks English or Thai. The figures are
  * the same in both languages; only the words change. English error messages
@@ -36,7 +50,7 @@
  * that keeps the figures.
  */
 
-import { GROUPS, UNITS, UnitInputError, convert } from './units.js';
+import { GROUPS, RANGES, UNITS, UnitInputError, convert } from './units.js';
 import { fill, langOf, textFor } from './i18n.js';
 
 // ---------------------------------------------------------------------------
@@ -66,6 +80,13 @@ export const FIELD_IDS = Object.freeze({
   sg: 'sg',
   plato: 'plato',
 });
+
+/**
+ * The boxes that take figures below zero, from the limits in units.js: °C,
+ * °F and °P. Each has a minus button after it on units.html, with the id
+ * '<box id>-sign' (T37).
+ */
+export const SIGNED_FIELDS = Object.freeze(FIELDS.filter((unit) => RANGES[unit].min < 0));
 
 /**
  * How long the page waits after the last key press before the screen-reader
@@ -124,10 +145,12 @@ export function unitsErrorMessage(err, lang = 'en') {
  * }}
  *   sources is the source of every group. filled maps each box that is not
  *   a source to the text the page puts in it: the converted figure, rounded
- *   to UNITS[unit].decimals, or '' when the source is blank or can't be
- *   used. Never Infinity, NaN, "-0" or in exponent form. errors maps a
- *   source the page can't use to the message shown under it, one per box.
- *   results holds what convert() returned for each group, or null.
+ *   to UNITS[unit].decimals, or '' when the source is blank, holds only a
+ *   sign so far, or can't be used. Never Infinity, NaN, "-0" or in exponent
+ *   form. errors maps a source the page can't use to the message shown
+ *   under it, one per box. A sign on its own is not an error: the brewer
+ *   has pressed minus and is about to type the figure. results holds what
+ *   convert() returned for each group, or null.
  */
 export function computeUnitsView(raw = {}, options = {}) {
   const lang = options.lang === 'th' ? 'th' : 'en';
@@ -140,7 +163,7 @@ export function computeUnitsView(raw = {}, options = {}) {
     const source = sources[group];
     const value = raw && typeof raw === 'object' ? ownValue(raw, source) : undefined;
     let result = null;
-    if (!isEmpty(value)) {
+    if (!isEmpty(value) && !isSignOnly(value)) {
       try {
         result = convert(source, value);
       } catch (err) {
@@ -196,6 +219,57 @@ export function unitsAnnouncement(view, before = null, lang = 'en') {
   return lines.join(' ');
 }
 
+/**
+ * What a box holds once its minus button is pressed (T37).
+ *
+ * The sign is the first character after any leading spaces. A minus there
+ * comes off; a plus becomes a minus; otherwise a minus goes in front of the
+ * figure. So "18" becomes "-18" and back, and an empty box gets "-" on its
+ * own, ready for the figure. Everything else stays as typed. The minus is
+ * the hyphen-minus "-" that units.js reads, never U+2212.
+ *
+ * @param {string} text What the box holds now.
+ * @param {number|null} [start] Where the caret or selection starts, when the
+ *   box has the focus. null (or anything that isn't a whole number): no caret.
+ * @param {number|null} [end] Where the selection ends.
+ * @returns {{ text: string, start: number|null, end: number|null }} The new
+ *   text, and the caret moved with the figure, so it stays where it was in
+ *   it: after the new minus when it was at the front, before the figure when
+ *   it was just after the minus that came off. null where none was given.
+ */
+export function flipSign(text, start = null, end = null) {
+  const before = typeof text === 'string' ? text : '';
+  const at = before.length - before.trimStart().length;
+  let after;
+  let shift;
+  if (before[at] === '-') {
+    after = before.slice(0, at) + before.slice(at + 1);
+    shift = -1;
+  } else if (before[at] === '+') {
+    after = `${before.slice(0, at)}-${before.slice(at + 1)}`;
+    shift = 0;
+  } else {
+    after = `${before.slice(0, at)}-${before.slice(at)}`;
+    shift = 1;
+  }
+  const move = (pos) => {
+    if (!Number.isInteger(pos) || pos < 0) return null;
+    if (pos < at) return pos;
+    return Math.min(Math.max(pos + shift, at), after.length);
+  };
+  return { text: after, start: move(start), end: move(end) };
+}
+
+/**
+ * True when a box's text starts with a minus, after any spaces: its minus
+ * button shows as pressed.
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function hasMinus(text) {
+  return typeof text === 'string' && text.trimStart().startsWith('-');
+}
+
 /** DEFAULT_SOURCES, with each group's source from `given` when it is a box of that group. */
 function sourcesFrom(given) {
   const sources = { ...DEFAULT_SOURCES };
@@ -210,6 +284,11 @@ function sourcesFrom(given) {
 
 function isEmpty(value) {
   return value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+}
+
+// "-" or "+" with nothing else but spaces: the start of a figure, not yet one.
+function isSignOnly(value) {
+  return typeof value === 'string' && /^\s*[+-]\s*$/.test(value);
 }
 
 // The built-in hasOwn check needs iOS 15.4 or Chrome 93; this works on older phones too.
@@ -239,6 +318,13 @@ function initPage(doc) {
   // Hint ids from the HTML; the error id is added only while there is an error.
   const baseDescribedBy = new Map(FIELDS.map((unit) => [unit, field(unit).getAttribute('aria-describedby') ?? '']));
   const readValues = () => Object.fromEntries(FIELDS.map((unit) => [unit, field(unit).value]));
+  // The minus buttons on the page, by box (T37). A page without them still works.
+  const signs = SIGNED_FIELDS.map((unit) => [unit, byId(`${FIELD_IDS[unit]}-sign`)]).filter(([, button]) => button);
+
+  // Pressed while the box's figure starts with a minus, typed or filled in.
+  const paintSigns = () => {
+    for (const [unit, button] of signs) setAttr(button, 'aria-pressed', hasMinus(field(unit).value) ? 'true' : 'false');
+  };
 
   const paint = (view) => {
     for (const unit of FIELDS) {
@@ -253,6 +339,7 @@ function initPage(doc) {
       const ids = [baseDescribedBy.get(unit), message ? errorEl.id : ''].filter(Boolean).join(' ');
       setAttr(control, 'aria-describedby', ids || null);
     }
+    paintSigns();
   };
 
   // Screen-reader line: worked out ANNOUNCE_DELAY_MS after the last change,
@@ -294,6 +381,11 @@ function initPage(doc) {
           // A box that can't be read or written: go on with the others.
         }
       }
+      try {
+        paintSigns();
+      } catch {
+        // The error below is the one that counts.
+      }
       if (announce) {
         say(() => {
           announced = null;
@@ -308,6 +400,25 @@ function initPage(doc) {
 
   for (const unit of FIELDS) {
     field(unit).addEventListener('input', () => {
+      sources[UNITS[unit].group] = unit;
+      render();
+    });
+  }
+
+  for (const [unit, button] of signs) {
+    // A mouse or a finger: keep the focus, and so the phone's keypad, in the
+    // box. A keyboard press doesn't come through here: the focus stays on
+    // the button, as it does for any button.
+    button.addEventListener('mousedown', (event) => event.preventDefault());
+    button.addEventListener('click', () => {
+      const control = field(unit);
+      const focused = doc.activeElement === control;
+      const next = flipSign(control.value, focused ? control.selectionStart : null, focused ? control.selectionEnd : null);
+      control.value = next.text;
+      if (focused && next.start !== null && next.end !== null && typeof control.setSelectionRange === 'function') {
+        control.setSelectionRange(next.start, next.end);
+      }
+      // As if the brewer had typed the minus in the box.
       sources[UNITS[unit].group] = unit;
       render();
     });

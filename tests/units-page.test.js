@@ -700,8 +700,13 @@ for (const lang of LANGS) {
       assert.ok(main.indexOf('id="result-announce"') > main.lastIndexOf('</section>'));
     });
 
-    test('no form, no button, no link in the page itself: nothing is stored or sent', () => {
-      assert.doesNotMatch(html, /<(form|button|textarea|select)\b/i);
+    // T37 added a minus button after the °C, °F and °P boxes. It only edits
+    // its own box (tests/units-t37.test.js), so it stores and sends nothing.
+    test('no form, no link and no button but the three minus buttons (T37) in the page itself: nothing is stored or sent', () => {
+      assert.doesNotMatch(html, /<(form|textarea|select)\b/i);
+      const buttons = allTags.filter((x) => /^<button\b/i.test(x));
+      assert.deepEqual(buttons.map((x) => attr(x, 'id')), ['celsius-sign', 'fahrenheit-sign', 'plato-sign']);
+      for (const button of buttons) assert.equal(attr(button, 'type'), 'button', 'never a submit button');
       assert.doesNotMatch(main, /<a\b/);
     });
   });

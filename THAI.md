@@ -707,3 +707,19 @@ The sheet's name and line are its page's own heading and opening line, listed ab
 |---|---|
 | Brew day sheet | ใบบันทึกวันต้ม |
 | A checklist and log for brew day. Print it blank, or fill it in here first. | เช็กลิสต์และบันทึกสำหรับวันต้ม พิมพ์ออกมาเปล่าๆ หรือกรอกในหน้านี้ก่อนก็ได้ |
+
+## Added Tue 1 Dec (T37)
+
+The unit converter (`docs/th/units.html`) has a minus button after the °C, °F and °P boxes. Phone number keypads, the iPhone's among them, have no minus key, so without it a brewer can't type -1 °C for lagering or -18 °C for a freezer. Draft Thai, for the same check as the rest of this list. The converter writes no new words while you type, so nothing is new in `docs/js/i18n.js`.
+
+**Worth a second look:**
+- The button shows only a minus sign (−). The words below are what a screen reader says for each button. *Minus sign* is เครื่องหมายลบ. Natural read aloud, or is ค่าติดลบ ("a figure below zero") clearer?
+- While the figure in the box is below zero, a screen reader also says the button is pressed, in its own words. There are no Thai words for this on the page.
+
+### Unit converter page, the minus buttons (`docs/th/units.html`)
+
+| English | ไทย (Thai) |
+|---|---|
+| Minus sign for degrees Celsius | เครื่องหมายลบสำหรับองศาเซลเซียส |
+| Minus sign for degrees Fahrenheit | เครื่องหมายลบสำหรับองศาฟาเรนไฮต์ |
+| Minus sign for degrees Plato | เครื่องหมายลบสำหรับองศาเพลโต |

@@ -680,6 +680,35 @@ legend {
   font-weight: var(--weight-strong);
 }
 
+/* Minus button after the unit converter's °C, °F and °P boxes (T37). Phone
+   decimal keypads have no minus key, so it puts one in front of the figure,
+   or takes it off. Outlined like the box; navy while the figure is below
+   zero. A 44 px square; manipulation stops a quick second tap zooming. */
+.input-unit__sign {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--navy);
+  background: var(--white);
+  border-color: var(--muted);
+  touch-action: manipulation;
+}
+
+.input-unit__sign:hover {
+  color: var(--navy);
+  background: var(--white);
+  border-color: var(--navy);
+}
+
+.input-unit__sign[aria-pressed="true"],
+.input-unit__sign[aria-pressed="true"]:hover {
+  color: var(--white);
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
 /* Invalid field. Stays on the brand palette: a heavier navy border plus the
    error text below, never colour alone. */
 [aria-invalid="true"] {
