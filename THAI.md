@@ -635,7 +635,6 @@ The brew day sheet (`docs/th/brew-day.html`), its card on the Tools page and new
 | Batch size in litres | ขนาดแบตช์ เป็นลิตร |
 | L | ลิตร |
 | Mash | การแมช |
-| Clean the kit and heat the strike water. | ล้างอุปกรณ์ และอุ่นน้ำสำหรับแมชอิน |
 | Mash in. Stir out any dough balls. | แมชอิน คนให้มอลต์ไม่จับกันเป็นก้อน |
 | Rest 1 done | ช่วงพักที่ 1 เสร็จแล้ว |
 | Temp for Rest 1, in °C | อุณหภูมิช่วงพักที่ 1 เป็น °C |
@@ -650,7 +649,6 @@ The brew day sheet (`docs/th/brew-day.html`), its card on the Tools page and new
 | Mash out done | แมชเอาต์ เสร็จแล้ว |
 | Temp for Mash out, in °C | อุณหภูมิแมชเอาต์ เป็น °C |
 | Time for Mash out, in minutes | เวลาแมชเอาต์ เป็นนาที |
-| Sparge, or lift out the grain bag. Collect the wort for the boil. | สปาร์จ หรือยกถุงมอลต์ออก แล้วเก็บเวิร์ตไว้ต้ม |
 | Boil | การต้ม |
 | Boil length in minutes | เวลาต้ม เป็นนาที |
 | Hops and other additions. The time is minutes left in the boil: 60 at the start of a 60-minute boil, 0 at flame-out. | ฮอปส์และวัตถุดิบอื่นที่ใส่ระหว่างต้ม เวลาคือจำนวนนาทีที่เหลือก่อนต้มเสร็จ เช่น ต้ม 60 นาที ของที่ใส่ตอนเริ่มต้มคือ 60 และตอนปิดไฟคือ 0 |
@@ -712,6 +710,63 @@ The sheet's name and line are its page's own heading and opening line, listed ab
 |---|---|
 | Brew day sheet | ใบบันทึกวันต้ม |
 | A checklist and log for brew day. Print it blank, or fill it in here first. | เช็กลิสต์และบันทึกสำหรับวันต้ม พิมพ์ออกมาเปล่าๆ หรือกรอกในหน้านี้ก่อนก็ได้ |
+
+### T42, Tue 1 Dec: the brew day sheet asks how you brew (`docs/th/brew-day.html`)
+
+The sheet now starts with a choice of setup: brew in a bag, an all-in-one system, a three-vessel setup or extract. It shows that setup's steps before the boil, and the printout names the setup. Draft Thai, for the same check as the rest of this list. The script writes no words of its own (the printed setup name is the chosen button's label), so nothing is new in `docs/js/i18n.js`.
+
+The setups' own steps take the place of two T35 steps, now gone from the page and from the table above: *Clean the kit and heat the strike water.* (ล้างอุปกรณ์ และอุ่นน้ำสำหรับแมชอิน) and *Sparge, or lift out the grain bag. Collect the wort for the boil.* (สปาร์จ หรือยกถุงมอลต์ออก แล้วเก็บเวิร์ตไว้ต้ม). The other T35 rows are unchanged.
+
+**Worth a second look:**
+- *How do you brew?* is คุณต้มเบียร์แบบไหน. On the printout, *Setup:* is วิธีต้ม: ("brewing method"), because the four choices mix kit and method. OK?
+- Words kept in Latin letters, as Thai homebrewers usually write them: BIAB (after ต้มในถุงมอลต์), all-in-one, BrewZilla (a product name), malt pipe (the grain basket of an all-in-one), HLT (after หม้อน้ำร้อน, the hot liquor tank), batch and fly (the two ways to sparge), extract (after มอลต์สกัด) and specialty grain (after มอลต์พิเศษ). Would Thai words read better for any of them, such as ออลอินวัน?
+- *Three-vessel setup* is ชุดต้มแบบสามหม้อ ("three-pot brewing set"). *Strike temperature* is อุณหภูมิแมชอิน, after T35's น้ำสำหรับแมชอิน for strike water.
+- *Pre-boil* (a row name) is ก่อนต้ม, and *gravity* is ค่าความถ่วง, short for ค่าความถ่วงจำเพาะ. *Steep* (the extract heading) is การแช่มอลต์, like การแมช and การต้ม.
+- *Recirculate until the wort runs clear* is เวียนเวิร์ตกลับจนไหลออกมาใส, and *off the heat, stir in the extract, so it can't scorch* is ยกลงจากไฟก่อนคนมอลต์สกัดลงไป จะได้ไม่ไหม้ติดก้นหม้อ. Natural?
+- *The address* is ที่อยู่เว็บ, as for the calculator's settings link (T27).
+- As in T35, each box's label is listed with the words a screen reader adds: น้ำทั้งหมดที่ใช้ เป็นลิตร shows only น้ำ above its box.
+- The printed setup line uses the button's own words, so it is listed whole first, then in its two parts.
+
+| English | ไทย (Thai) |
+|---|---|
+| Setup: Brew in a bag (the printed line) | วิธีต้ม: ต้มในถุงมอลต์ (BIAB) |
+| Setup: (before the setup's name) | วิธีต้ม: |
+| Brew in a bag | ต้มในถุงมอลต์ (BIAB) |
+| How do you brew? | คุณต้มเบียร์แบบไหน |
+| The steps below change to match. Your choice goes in the address, so a reload or a bookmark keeps it. | ขั้นตอนด้านล่างจะเปลี่ยนตามแบบที่เลือก แบบที่เลือกจะเก็บไว้ในที่อยู่เว็บ จึงยังอยู่เมื่อโหลดหน้าใหม่หรือเปิดจากบุ๊กมาร์ก |
+| All-in-one system (BrewZilla and similar) | เครื่องต้มแบบ all-in-one (BrewZilla และรุ่นที่คล้ายกัน) |
+| Three-vessel setup | ชุดต้มแบบสามหม้อ |
+| Extract | ต้มด้วยมอลต์สกัด (extract) |
+| Heat the full volume of water to strike temperature. | อุ่นน้ำทั้งหมดที่จะใช้ให้ถึงอุณหภูมิแมชอิน |
+| Water in total, in litres | น้ำทั้งหมดที่ใช้ เป็นลิตร |
+| Strike temp for the full volume, in °C | อุณหภูมิแมชอินของน้ำทั้งหมด เป็น °C |
+| Put the bag in, mash in and stir out any dough balls. | ใส่ถุงมอลต์ลงหม้อ แมชอิน แล้วคนให้มอลต์ไม่จับกันเป็นก้อน |
+| Fill with the mash water and heat it to strike temperature. | เติมน้ำสำหรับแมช แล้วอุ่นให้ถึงอุณหภูมิแมชอิน |
+| Water for the mash, in litres | น้ำสำหรับแมช เป็นลิตร |
+| Strike temp for the mash water, in °C | อุณหภูมิแมชอินของน้ำสำหรับแมช เป็น °C |
+| Put the malt pipe in. Mash in, stir, then start the pump. | ใส่ malt pipe ลงในเครื่อง แมชอิน แล้วคนให้ทั่ว จากนั้นเปิดปั๊ม |
+| Heat the strike and sparge water in the hot liquor tank. | อุ่นน้ำสำหรับแมชอินและน้ำสปาร์จในหม้อน้ำร้อน (HLT) |
+| Water in the hot liquor tank, in litres | น้ำในหม้อน้ำร้อน เป็นลิตร |
+| Strike temp from the hot liquor tank, in °C | อุณหภูมิแมชอินจากหม้อน้ำร้อน เป็น °C |
+| Lift the bag and let it drain into the kettle. | ยกถุงมอลต์ขึ้น แล้วปล่อยให้เวิร์ตไหลลงหม้อจนหมด |
+| Lift the malt pipe and sparge. | ยก malt pipe ขึ้น แล้วสปาร์จ |
+| Sparge water for the malt pipe, in litres | น้ำสปาร์จสำหรับ malt pipe เป็นลิตร |
+| Temp of the sparge water for the malt pipe, in °C | อุณหภูมิน้ำสปาร์จสำหรับ malt pipe เป็น °C |
+| Recirculate until the wort runs clear. | เวียนเวิร์ตกลับจนไหลออกมาใส |
+| Sparge into the kettle, batch or fly. | สปาร์จลงหม้อต้ม แบบ batch หรือ fly ก็ได้ |
+| Sparge water for the mash tun, in litres | น้ำสปาร์จสำหรับถังแมช เป็นลิตร |
+| Temp of the sparge water for the mash tun, in °C | อุณหภูมิน้ำสปาร์จสำหรับถังแมช เป็น °C |
+| Pre-boil volume and gravity taken | ก่อนต้ม วัดปริมาตรและค่าความถ่วงแล้ว |
+| Volume before the boil, in litres | ปริมาตรก่อนต้ม เป็นลิตร |
+| Gravity before the boil | ค่าความถ่วงก่อนต้ม |
+| Steep | การแช่มอลต์ |
+| Heat the water and steep the specialty grain. | อุ่นน้ำ แล้วแช่มอลต์พิเศษ (specialty grain) |
+| Temp for steeping the grain, in °C | อุณหภูมิตอนแช่มอลต์ เป็น °C |
+| Time for steeping the grain, in minutes | เวลาที่แช่มอลต์ เป็นนาที |
+| Lift out the grain bag and let it drain. | ยกถุงมอลต์ขึ้น แล้วปล่อยให้น้ำไหลลงหม้อจนหมด |
+| Bring it to the boil. Take it off the heat and stir in the extract, so it can't scorch. | ต้มให้เดือด แล้วยกลงจากไฟก่อนคนมอลต์สกัดลงไป จะได้ไม่ไหม้ติดก้นหม้อ |
+| Top up to the batch size with clean, cold water. Stir well before you take the OG. | เติมน้ำสะอาดเย็นๆ จนได้ขนาดแบตช์ คนให้ทั่วก่อนวัดค่า OG |
+| Water added to top up, in litres | น้ำที่เติม เป็นลิตร |
 
 ## Added Tue 1 Dec (T37)
 
