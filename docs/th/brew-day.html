@@ -37,14 +37,15 @@
     <h1>ใบบันทึกวันต้ม</h1>
     <p class="lead no-print">เช็กลิสต์และบันทึกสำหรับวันต้ม พิมพ์ออกมาเปล่าๆ หรือกรอกในหน้านี้ก่อนก็ได้</p>
     <p class="no-print">ติ๊กแต่ละขั้นตอนเมื่อทำเสร็จ และกรอกตัวเลขที่อยากเก็บไว้ ช่องที่เว้นว่างไว้จะพิมพ์ออกมาเป็นเส้นให้เขียนเอง</p>
-    <p class="no-print">สิ่งที่คุณพิมพ์จะไม่ถูกบันทึกหรือส่งไปที่ไหน ถ้าโหลดหน้าใหม่หรือออกจากหน้านี้ ทุกอย่างในใบบันทึกจะหายไป จึงควรพิมพ์ก่อนปิดหน้า ลิงก์ไปยังเครื่องมืออื่นจะเปิดในแท็บใหม่ ใบบันทึกนี้จึงอยู่ครบเหมือนเดิม</p>
+    <p class="no-print">สิ่งที่คุณพิมพ์จะไม่ถูกบันทึกหรือส่งไปที่ไหน ถ้าโหลดหน้าใหม่หรือปิดหน้านี้ ทุกอย่างในใบบันทึกจะหายไป จึงควรพิมพ์ออกมาก่อน ลิงก์ไปยังเครื่องมืออื่นจะเปิดในแท็บใหม่ ใบบันทึกนี้จึงอยู่ครบเหมือนเดิม</p>
     <p class="no-print">ถ้าทำตามสูตรที่ใช้หน่วยอเมริกัน <a href="units.html" target="_blank" rel="noopener noreferrer">ตัวแปลงหน่วย<span class="visually-hidden"> เปิดในแท็บใหม่</span></a> จะให้ตัวเลขแบบเมตริก</p>
 
     <!-- The sheet: plain fields and no form element, so nothing is stored or
          sent. What is typed shows on the printout; empty boxes print as lines
          to write on and checkboxes as empty boxes (site.css, print). brew-day-page.js
-         adds the Print button, copies the notes onto the printout and clears
-         anything the browser puts back on a fresh load. -->
+         adds the Print button, copies the notes onto the printout (typed
+         lines take the place of ruled ones) and clears anything the browser
+         puts back on a fresh load. -->
     <div class="sheet" id="sheet">
       <section class="card card--accent sheet__part" aria-labelledby="batch-heading">
         <h2 class="card__title" id="batch-heading">แบตช์นี้</h2>
@@ -76,61 +77,61 @@
           <li class="log-row">
             <label class="choice"><input type="checkbox" id="step-mash-in"> แมชอิน คนให้มอลต์ไม่จับกันเป็นก้อน</label>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="rest-1-done"> ช่วงพักที่ 1<span class="visually-hidden"> เสร็จแล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="rest-1-temp">อุณหภูมิช่วงพักที่ 1 เป็น °C</label>
+                <label for="rest-1-temp">อุณหภูมิ<span class="visually-hidden">ช่วงพักที่ 1 เป็น °C</span></label>
                 <input type="text" id="rest-1-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="rest-1-time">เวลาช่วงพักที่ 1 เป็นนาที</label>
+                <label for="rest-1-time">เวลา<span class="visually-hidden">ช่วงพักที่ 1 เป็นนาที</span></label>
                 <input type="text" id="rest-1-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
             </span>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="rest-2-done"> ช่วงพักที่ 2<span class="visually-hidden"> เสร็จแล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="rest-2-temp">อุณหภูมิช่วงพักที่ 2 เป็น °C</label>
+                <label for="rest-2-temp">อุณหภูมิ<span class="visually-hidden">ช่วงพักที่ 2 เป็น °C</span></label>
                 <input type="text" id="rest-2-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="rest-2-time">เวลาช่วงพักที่ 2 เป็นนาที</label>
+                <label for="rest-2-time">เวลา<span class="visually-hidden">ช่วงพักที่ 2 เป็นนาที</span></label>
                 <input type="text" id="rest-2-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
             </span>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="rest-3-done"> ช่วงพักที่ 3<span class="visually-hidden"> เสร็จแล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="rest-3-temp">อุณหภูมิช่วงพักที่ 3 เป็น °C</label>
+                <label for="rest-3-temp">อุณหภูมิ<span class="visually-hidden">ช่วงพักที่ 3 เป็น °C</span></label>
                 <input type="text" id="rest-3-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="rest-3-time">เวลาช่วงพักที่ 3 เป็นนาที</label>
+                <label for="rest-3-time">เวลา<span class="visually-hidden">ช่วงพักที่ 3 เป็นนาที</span></label>
                 <input type="text" id="rest-3-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
             </span>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="mash-out-done"> แมชเอาต์<span class="visually-hidden"> เสร็จแล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="mash-out-temp">อุณหภูมิแมชเอาต์ เป็น °C</label>
+                <label for="mash-out-temp">อุณหภูมิ<span class="visually-hidden">แมชเอาต์ เป็น °C</span></label>
                 <input type="text" id="mash-out-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="mash-out-time">เวลาแมชเอาต์ เป็นนาที</label>
+                <label for="mash-out-time">เวลา<span class="visually-hidden">แมชเอาต์ เป็นนาที</span></label>
                 <input type="text" id="mash-out-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
@@ -157,16 +158,16 @@
             <label class="choice"><input type="checkbox" id="addition-1-done"><span class="visually-hidden">ใส่รายการที่ 1 แล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-1-name">รายการที่ 1 ฮอปส์หรือวัตถุดิบอื่น</label>
+                <label for="addition-1-name">รายการ<span class="visually-hidden">ที่ 1 ฮอปส์หรือวัตถุดิบอื่น</span></label>
                 <input type="text" id="addition-1-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-1-grams">ปริมาณรายการที่ 1 เป็นกรัม</label>
+                <label for="addition-1-grams">ปริมาณ<span class="visually-hidden">รายการที่ 1 เป็นกรัม</span></label>
                 <input type="text" id="addition-1-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">กรัม</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-1-time">เวลารายการที่ 1 เป็นนาทีที่เหลือก่อนต้มเสร็จ</label>
+                <label for="addition-1-time">เวลา<span class="visually-hidden">รายการที่ 1 เป็นนาทีที่เหลือก่อนต้มเสร็จ</span></label>
                 <input type="text" id="addition-1-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
@@ -176,16 +177,16 @@
             <label class="choice"><input type="checkbox" id="addition-2-done"><span class="visually-hidden">ใส่รายการที่ 2 แล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-2-name">รายการที่ 2 ฮอปส์หรือวัตถุดิบอื่น</label>
+                <label for="addition-2-name">รายการ<span class="visually-hidden">ที่ 2 ฮอปส์หรือวัตถุดิบอื่น</span></label>
                 <input type="text" id="addition-2-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-2-grams">ปริมาณรายการที่ 2 เป็นกรัม</label>
+                <label for="addition-2-grams">ปริมาณ<span class="visually-hidden">รายการที่ 2 เป็นกรัม</span></label>
                 <input type="text" id="addition-2-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">กรัม</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-2-time">เวลารายการที่ 2 เป็นนาทีที่เหลือก่อนต้มเสร็จ</label>
+                <label for="addition-2-time">เวลา<span class="visually-hidden">รายการที่ 2 เป็นนาทีที่เหลือก่อนต้มเสร็จ</span></label>
                 <input type="text" id="addition-2-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
@@ -195,16 +196,16 @@
             <label class="choice"><input type="checkbox" id="addition-3-done"><span class="visually-hidden">ใส่รายการที่ 3 แล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-3-name">รายการที่ 3 ฮอปส์หรือวัตถุดิบอื่น</label>
+                <label for="addition-3-name">รายการ<span class="visually-hidden">ที่ 3 ฮอปส์หรือวัตถุดิบอื่น</span></label>
                 <input type="text" id="addition-3-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-3-grams">ปริมาณรายการที่ 3 เป็นกรัม</label>
+                <label for="addition-3-grams">ปริมาณ<span class="visually-hidden">รายการที่ 3 เป็นกรัม</span></label>
                 <input type="text" id="addition-3-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">กรัม</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-3-time">เวลารายการที่ 3 เป็นนาทีที่เหลือก่อนต้มเสร็จ</label>
+                <label for="addition-3-time">เวลา<span class="visually-hidden">รายการที่ 3 เป็นนาทีที่เหลือก่อนต้มเสร็จ</span></label>
                 <input type="text" id="addition-3-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
@@ -214,16 +215,16 @@
             <label class="choice"><input type="checkbox" id="addition-4-done"><span class="visually-hidden">ใส่รายการที่ 4 แล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-4-name">รายการที่ 4 ฮอปส์หรือวัตถุดิบอื่น</label>
+                <label for="addition-4-name">รายการ<span class="visually-hidden">ที่ 4 ฮอปส์หรือวัตถุดิบอื่น</span></label>
                 <input type="text" id="addition-4-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-4-grams">ปริมาณรายการที่ 4 เป็นกรัม</label>
+                <label for="addition-4-grams">ปริมาณ<span class="visually-hidden">รายการที่ 4 เป็นกรัม</span></label>
                 <input type="text" id="addition-4-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">กรัม</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-4-time">เวลารายการที่ 4 เป็นนาทีที่เหลือก่อนต้มเสร็จ</label>
+                <label for="addition-4-time">เวลา<span class="visually-hidden">รายการที่ 4 เป็นนาทีที่เหลือก่อนต้มเสร็จ</span></label>
                 <input type="text" id="addition-4-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
@@ -233,16 +234,16 @@
             <label class="choice"><input type="checkbox" id="addition-5-done"><span class="visually-hidden">ใส่รายการที่ 5 แล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-5-name">รายการที่ 5 ฮอปส์หรือวัตถุดิบอื่น</label>
+                <label for="addition-5-name">รายการ<span class="visually-hidden">ที่ 5 ฮอปส์หรือวัตถุดิบอื่น</span></label>
                 <input type="text" id="addition-5-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-5-grams">ปริมาณรายการที่ 5 เป็นกรัม</label>
+                <label for="addition-5-grams">ปริมาณ<span class="visually-hidden">รายการที่ 5 เป็นกรัม</span></label>
                 <input type="text" id="addition-5-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">กรัม</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-5-time">เวลารายการที่ 5 เป็นนาทีที่เหลือก่อนต้มเสร็จ</label>
+                <label for="addition-5-time">เวลา<span class="visually-hidden">รายการที่ 5 เป็นนาทีที่เหลือก่อนต้มเสร็จ</span></label>
                 <input type="text" id="addition-5-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">นาที</span>
               </span>
@@ -264,7 +265,7 @@
             <label class="choice log-row__name"><input type="checkbox" id="og-done"> ค่า OG<span class="visually-hidden"> วัดแล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="og">ค่า OG ค่าความถ่วงจำเพาะเริ่มต้น</label>
+                <label for="og">ค่า OG ที่วัดได้<span class="visually-hidden"> ค่าความถ่วงจำเพาะเริ่มต้น</span></label>
                 <input type="text" id="og" class="log-field__input--gravity" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false" aria-describedby="og-hint">
               </span>
               <span class="log-field">
@@ -279,7 +280,7 @@
             <label class="choice log-row__name"><input type="checkbox" id="yeast-done"> ยีสต์<span class="visually-hidden"> ใส่แล้ว</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="yeast">ชื่อยีสต์</label>
+                <label for="yeast">ชื่อยีสต์</label>
                 <input type="text" id="yeast" maxlength="28" autocomplete="off" spellcheck="false">
               </span>
               <span class="log-field">
@@ -295,13 +296,12 @@
         </ul>
       </section>
 
-      <section class="card card--accent sheet__part" aria-labelledby="notes-heading">
+      <section class="card card--accent sheet__part sheet__part--notes" aria-labelledby="notes-heading">
         <h2 class="card__title" id="notes-heading">บันทึกเพิ่มเติม</h2>
-        <label class="visually-hidden" for="notes">บันทึกเพิ่มเติม</label>
-        <p class="hint" id="notes-hint">อะไรที่ทำได้ดี และอะไรที่จะเปลี่ยนในครั้งหน้า</p>
+        <label class="hint sheet__prompt" for="notes"><span class="visually-hidden">บันทึกเพิ่มเติม </span>อะไรที่ทำได้ดี และอะไรที่จะเปลี่ยนในครั้งหน้า</label>
         <div class="print-only sheet__copy" id="notes-print" hidden></div>
-        <textarea id="notes" class="sheet__textarea" rows="6" maxlength="1000" autocomplete="off" aria-describedby="notes-hint"></textarea>
-        <div class="print-only sheet__lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <textarea id="notes" class="sheet__textarea" rows="6" maxlength="1000" autocomplete="off"></textarea>
+        <div class="print-only sheet__lines" id="notes-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       </section>
     </div>
 

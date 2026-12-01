@@ -11,7 +11,10 @@
  *   2. The notes on the printout. A textarea prints at its own height and
  *      cuts off longer notes, so what is typed in #notes is copied, as plain
  *      text (textContent, never HTML), into #notes-print, which prints in
- *      its place, above the ruled lines for notes written by hand.
+ *      its place, above the ruled lines for notes written by hand. The
+ *      notes take eight lines on paper: each typed line takes the place of
+ *      a ruled one (ruledLines() below), so long notes run on to a third
+ *      page with their words, never with empty ruled lines alone.
  *   3. An empty sheet on every fresh load. The text boxes have
  *      autocomplete="off", so browsers don't put them back after a reload
  *      or Back, but some put ticked boxes back. When the page is shown
@@ -29,6 +32,7 @@ export const IDS = Object.freeze({
   sheet: 'sheet',
   notes: 'notes',
   notesPrint: 'notes-print',
+  notesLines: 'notes-lines',
   print: 'print-sheet',
 });
 
@@ -43,6 +47,17 @@ export function notesForPrint(text) {
     .replace(/[ \t]+$/gm, '')
     .replace(/\n{3,}/g, '\n\n')
     .replace(/^\n+|\n+$/g, '');
+}
+
+/**
+ * How many of the `total` ruled lines print under the notes, given the
+ * notes as they go on the printout (notesForPrint): one fewer for each
+ * typed line, blank lines between paragraphs included, and none once the
+ * typed lines fill the notes area. Pure.
+ */
+export function ruledLines(printed, total) {
+  const typed = printed === '' ? 0 : String(printed).split('\n').length;
+  return Math.max(0, total - typed);
 }
 
 /**
@@ -72,14 +87,20 @@ export function initPage(doc) {
   if (!sheet || !win) return;
   const notes = doc.getElementById(IDS.notes);
   const notesPrint = doc.getElementById(IDS.notesPrint);
+  const notesLines = doc.getElementById(IDS.notesLines);
+  const rules = notesLines ? Array.from(notesLines.children) : [];
   const printButton = doc.getElementById(IDS.print);
 
   // 2. The notes on the printout. Empty notes leave #notes-print empty, and
-  // only the ruled lines print.
+  // all the ruled lines print; typed lines take the place of ruled ones.
   const copyNotes = () => {
     if (!notes || !notesPrint) return;
     const text = notesForPrint(notes.value);
     if (notesPrint.textContent !== text) notesPrint.textContent = text;
+    const keep = ruledLines(text, rules.length);
+    rules.forEach((rule, i) => {
+      rule.hidden = i >= keep;
+    });
   };
   if (notes && notesPrint) {
     copyNotes();

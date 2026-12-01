@@ -936,8 +936,9 @@ button[aria-disabled="true"]:hover,
    Brew day sheet (T35): a checklist and log to fill in and print, or print
    blank. Each part is a pale card, as on the other tools. A row is a
    checkbox, with its step or a short name such as "Rest 1", and short boxes
-   with their unit. On a phone the boxes sit on the line under the name;
-   from 40em, and on paper (see "print" below), a row is one line.
+   with their unit. Each of those boxes has its own small label above it,
+   such as "Temp" or "Time". On a phone the boxes sit on the line under the
+   name; from 40em, and on paper (see "print" below), a row is one line.
    -------------------------------------------------------------------------- */
 .sheet {
   --box-short: 3.75rem;   /* 4.5rem from 40em and on paper */
@@ -952,10 +953,12 @@ button[aria-disabled="true"]:hover,
   list-style: none;
 }
 
+/* Bottom-aligned, so a row's name lines up with its boxes, not with the
+   labels above them. */
 .log-row {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-2) var(--space-3);
   padding-block: var(--space-1);
 }
@@ -989,9 +992,14 @@ button[aria-disabled="true"]:hover,
 }
 
 /* An addition row has no name, so its boxes sit beside the checkbox, which
-   lines up with the first box. */
+   lines up with the first box: 1.5rem down, the height of the box's label.
+   On a phone the amount and the time take the next line. */
 .log-row--addition {
   align-items: flex-start;
+}
+
+.log-row--addition > .choice {
+  margin-top: 1.5rem;
 }
 
 .log-row--addition .log-row__fields {
@@ -1042,6 +1050,41 @@ button[aria-disabled="true"]:hover,
 .log-field__unit {
   color: var(--muted);
   font-weight: var(--weight-strong);
+}
+
+/* The boxes after a row's name: the label on top, then the box and its
+   unit. The label is tied to its box, so a tap on "Temp" goes to the box;
+   its hidden words add the row's name and the unit for screen readers. A
+   label wider than the box and unit (Sample temperature) widens the unit's
+   column, so the unit stays next to its box. */
+.log-row__fields > .log-field {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  justify-content: start;
+  align-items: center;
+  gap: 0 var(--space-2);
+}
+
+.log-row__fields > .log-field > label {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  color: var(--muted);
+}
+
+.log-row__fields > .log-field--grow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.log-row__fields > .log-field--grow input[type="text"] {
+  width: 100%;
+}
+
+/* The notes box's label: the question the notes answer, under the heading,
+   in the hint style. A .hint, so it stays off the paper like the others. */
+.sheet__prompt {
+  display: block;
+  font-weight: var(--weight-body);
 }
 
 /* The line above the additions, on screen and on paper. */
@@ -1287,12 +1330,22 @@ button[aria-disabled="true"]:hover,
   /* Brew day sheet (T35): the badge, the heading and the sheet, in navy
      under teal rules like the bottling card. The intro, the hints, the
      links and the Print button are .no-print or .hint, and the footer stays
-     off the paper. Each part stays whole on one page, so the sheet prints
-     as two clean pages on A4 and Letter. Every box prints as a thin teal
-     line to write on, with what was typed on it; checkboxes print as boxes,
-     ticked if ticked. */
+     off the paper. Each part but the notes stays whole on one page, so the
+     sheet prints as two clean pages on A4 and Letter; long notes run on to
+     a third. Every box prints as a thin teal line to write on, with what
+     was typed on it; checkboxes print as boxes, ticked if ticked. */
   .site-main--sheet ~ .site-footer {
     display: none;
+  }
+
+  /* Nothing after the notes: notes that end at the foot of a page don't
+     leave a blank page behind them. */
+  .site-main--sheet {
+    padding-bottom: 0;
+  }
+
+  .sheet__part:last-child {
+    margin-bottom: 0;
   }
 
   .sheet {
@@ -1313,6 +1366,16 @@ button[aria-disabled="true"]:hover,
     page-break-inside: avoid;
   }
 
+  /* The notes may run on to the next page, so long notes don't jump whole
+     to page 3 and leave page 2 short. The heading keeps at least three
+     lines with it (break-after on h2 above, orphans below). Typed lines
+     take the place of ruled ones (brew-day-page.js), so ruled lines never
+     make a page of their own. */
+  .sheet__part--notes {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
   .sheet .card__title {
     margin: 0 0 var(--space-1);
     font-size: 1rem;
@@ -1321,6 +1384,28 @@ button[aria-disabled="true"]:hover,
   .log-row {
     gap: 0 var(--space-4);
     padding-block: 0;
+  }
+
+  /* The labels over the boxes print as small column heads: the first mash
+     step and the first addition show them, and the rows under those, with
+     the same boxes, leave them out. The OG and yeast rows keep theirs. */
+  .log-row__fields > .log-field > label {
+    padding-top: var(--space-1);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+  }
+
+  .log-row--step + .log-row--step .log-row__fields label,
+  .log-row--addition + .log-row--addition .log-row__fields label {
+    display: none;
+  }
+
+  .log-row--addition {
+    align-items: flex-end;
+  }
+
+  .log-row--addition > .choice {
+    margin-top: 0;
   }
 
   .checklist > .log-row + .log-row {
@@ -1371,7 +1456,8 @@ button[aria-disabled="true"]:hover,
   /* The notes print from #notes-print, a copy of what was typed made by
      brew-day-page.js, so long notes aren't cut off at the box's height.
      Without the script the textarea prints as it is. Ruled lines follow,
-     for notes written by hand (borders, which always print). */
+     for notes written by hand (borders, which always print): eight under
+     empty notes, one fewer for each typed line. */
   .sheet__copy:not([hidden]) + .sheet__textarea {
     display: none;
   }
@@ -1380,6 +1466,8 @@ button[aria-disabled="true"]:hover,
     margin: var(--space-1) 0 0;
     padding: 0 var(--space-1);
     white-space: pre-wrap;
+    orphans: 3;
+    widows: 3;
   }
 
   .sheet__copy:empty {
@@ -1396,5 +1484,22 @@ button[aria-disabled="true"]:hover,
     display: block;
     height: 1.75rem;
     border-bottom: 1px solid var(--teal);
+  }
+
+  /* A typed line takes the place of a ruled one (brew-day-page.js). */
+  .sheet__lines span[hidden] {
+    display: none;
+  }
+
+  /* If the ruled lines ever split (a printout scaled up in the print
+     dialog), at least three go together on each page. */
+  .sheet__lines span:nth-child(-n+2) {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .sheet__lines span:nth-last-child(-n+2) {
+    break-before: avoid;
+    page-break-before: avoid;
   }
 }

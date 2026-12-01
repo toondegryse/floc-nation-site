@@ -37,14 +37,15 @@
     <h1>Brew day sheet</h1>
     <p class="lead no-print">A checklist and log for brew day. Print it blank, or fill it in here first.</p>
     <p class="no-print">Tick each step as you go, and fill in the figures you want to keep. Boxes you leave empty print as lines to write on.</p>
-    <p class="no-print">Nothing you type is saved or sent. Reloading or leaving the page clears the sheet, so print it before you close it. Links to the other tools open in a new tab, so the sheet stays as it is.</p>
+    <p class="no-print">Nothing you type is saved or sent. Reloading or closing the page clears the sheet, so print it first. Links to the other tools open in a new tab, so the sheet stays as it is.</p>
     <p class="no-print">Following a recipe in US units? The <a href="units.html" target="_blank" rel="noopener noreferrer">unit converter<span class="visually-hidden">, opens in a new tab</span></a> gives the metric figures.</p>
 
     <!-- The sheet: plain fields and no form element, so nothing is stored or
          sent. What is typed shows on the printout; empty boxes print as lines
          to write on and checkboxes as empty boxes (site.css, print). brew-day-page.js
-         adds the Print button, copies the notes onto the printout and clears
-         anything the browser puts back on a fresh load. -->
+         adds the Print button, copies the notes onto the printout (typed
+         lines take the place of ruled ones) and clears anything the browser
+         puts back on a fresh load. -->
     <div class="sheet" id="sheet">
       <section class="card card--accent sheet__part" aria-labelledby="batch-heading">
         <h2 class="card__title" id="batch-heading">The batch</h2>
@@ -76,61 +77,61 @@
           <li class="log-row">
             <label class="choice"><input type="checkbox" id="step-mash-in"> Mash in. Stir out any dough balls.</label>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="rest-1-done"> Rest 1<span class="visually-hidden"> done</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="rest-1-temp">Rest 1 temperature in °C</label>
+                <label for="rest-1-temp">Temp<span class="visually-hidden"> for Rest 1, in °C</span></label>
                 <input type="text" id="rest-1-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="rest-1-time">Rest 1 time in minutes</label>
+                <label for="rest-1-time">Time<span class="visually-hidden"> for Rest 1, in minutes</span></label>
                 <input type="text" id="rest-1-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
             </span>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="rest-2-done"> Rest 2<span class="visually-hidden"> done</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="rest-2-temp">Rest 2 temperature in °C</label>
+                <label for="rest-2-temp">Temp<span class="visually-hidden"> for Rest 2, in °C</span></label>
                 <input type="text" id="rest-2-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="rest-2-time">Rest 2 time in minutes</label>
+                <label for="rest-2-time">Time<span class="visually-hidden"> for Rest 2, in minutes</span></label>
                 <input type="text" id="rest-2-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
             </span>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="rest-3-done"> Rest 3<span class="visually-hidden"> done</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="rest-3-temp">Rest 3 temperature in °C</label>
+                <label for="rest-3-temp">Temp<span class="visually-hidden"> for Rest 3, in °C</span></label>
                 <input type="text" id="rest-3-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="rest-3-time">Rest 3 time in minutes</label>
+                <label for="rest-3-time">Time<span class="visually-hidden"> for Rest 3, in minutes</span></label>
                 <input type="text" id="rest-3-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
             </span>
           </li>
-          <li class="log-row">
+          <li class="log-row log-row--step">
             <label class="choice log-row__name"><input type="checkbox" id="mash-out-done"> Mash out<span class="visually-hidden"> done</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="mash-out-temp">Mash out temperature in °C</label>
+                <label for="mash-out-temp">Temp<span class="visually-hidden"> for Mash out, in °C</span></label>
                 <input type="text" id="mash-out-temp" inputmode="decimal" maxlength="5" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">°C</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="mash-out-time">Mash out time in minutes</label>
+                <label for="mash-out-time">Time<span class="visually-hidden"> for Mash out, in minutes</span></label>
                 <input type="text" id="mash-out-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
@@ -157,16 +158,16 @@
             <label class="choice"><input type="checkbox" id="addition-1-done"><span class="visually-hidden">Addition 1 added</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-1-name">Addition 1: hop or other addition</label>
+                <label for="addition-1-name">Addition<span class="visually-hidden"> 1: hop or other addition</span></label>
                 <input type="text" id="addition-1-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-1-grams">Addition 1 amount in grams</label>
+                <label for="addition-1-grams">Amount<span class="visually-hidden"> for Addition 1, in grams</span></label>
                 <input type="text" id="addition-1-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">g</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-1-time">Addition 1 time in minutes left in the boil</label>
+                <label for="addition-1-time">Time<span class="visually-hidden"> for Addition 1, in minutes left in the boil</span></label>
                 <input type="text" id="addition-1-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
@@ -176,16 +177,16 @@
             <label class="choice"><input type="checkbox" id="addition-2-done"><span class="visually-hidden">Addition 2 added</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-2-name">Addition 2: hop or other addition</label>
+                <label for="addition-2-name">Addition<span class="visually-hidden"> 2: hop or other addition</span></label>
                 <input type="text" id="addition-2-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-2-grams">Addition 2 amount in grams</label>
+                <label for="addition-2-grams">Amount<span class="visually-hidden"> for Addition 2, in grams</span></label>
                 <input type="text" id="addition-2-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">g</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-2-time">Addition 2 time in minutes left in the boil</label>
+                <label for="addition-2-time">Time<span class="visually-hidden"> for Addition 2, in minutes left in the boil</span></label>
                 <input type="text" id="addition-2-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
@@ -195,16 +196,16 @@
             <label class="choice"><input type="checkbox" id="addition-3-done"><span class="visually-hidden">Addition 3 added</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-3-name">Addition 3: hop or other addition</label>
+                <label for="addition-3-name">Addition<span class="visually-hidden"> 3: hop or other addition</span></label>
                 <input type="text" id="addition-3-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-3-grams">Addition 3 amount in grams</label>
+                <label for="addition-3-grams">Amount<span class="visually-hidden"> for Addition 3, in grams</span></label>
                 <input type="text" id="addition-3-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">g</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-3-time">Addition 3 time in minutes left in the boil</label>
+                <label for="addition-3-time">Time<span class="visually-hidden"> for Addition 3, in minutes left in the boil</span></label>
                 <input type="text" id="addition-3-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
@@ -214,16 +215,16 @@
             <label class="choice"><input type="checkbox" id="addition-4-done"><span class="visually-hidden">Addition 4 added</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-4-name">Addition 4: hop or other addition</label>
+                <label for="addition-4-name">Addition<span class="visually-hidden"> 4: hop or other addition</span></label>
                 <input type="text" id="addition-4-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-4-grams">Addition 4 amount in grams</label>
+                <label for="addition-4-grams">Amount<span class="visually-hidden"> for Addition 4, in grams</span></label>
                 <input type="text" id="addition-4-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">g</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-4-time">Addition 4 time in minutes left in the boil</label>
+                <label for="addition-4-time">Time<span class="visually-hidden"> for Addition 4, in minutes left in the boil</span></label>
                 <input type="text" id="addition-4-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
@@ -233,16 +234,16 @@
             <label class="choice"><input type="checkbox" id="addition-5-done"><span class="visually-hidden">Addition 5 added</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="addition-5-name">Addition 5: hop or other addition</label>
+                <label for="addition-5-name">Addition<span class="visually-hidden"> 5: hop or other addition</span></label>
                 <input type="text" id="addition-5-name" maxlength="36" autocomplete="off" spellcheck="false" aria-describedby="additions-note">
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-5-grams">Addition 5 amount in grams</label>
+                <label for="addition-5-grams">Amount<span class="visually-hidden"> for Addition 5, in grams</span></label>
                 <input type="text" id="addition-5-grams" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">g</span>
               </span>
               <span class="log-field">
-                <label class="visually-hidden" for="addition-5-time">Addition 5 time in minutes left in the boil</label>
+                <label for="addition-5-time">Time<span class="visually-hidden"> for Addition 5, in minutes left in the boil</span></label>
                 <input type="text" id="addition-5-time" inputmode="decimal" maxlength="4" autocomplete="off" spellcheck="false">
                 <span class="log-field__unit" aria-hidden="true">min</span>
               </span>
@@ -264,7 +265,7 @@
             <label class="choice log-row__name"><input type="checkbox" id="og-done"> OG<span class="visually-hidden"> taken</span></label>
             <span class="log-row__fields">
               <span class="log-field">
-                <label class="visually-hidden" for="og">OG, the starting gravity</label>
+                <label for="og">OG reading<span class="visually-hidden">, the starting gravity</span></label>
                 <input type="text" id="og" class="log-field__input--gravity" inputmode="decimal" maxlength="6" autocomplete="off" spellcheck="false" aria-describedby="og-hint">
               </span>
               <span class="log-field">
@@ -279,7 +280,7 @@
             <label class="choice log-row__name"><input type="checkbox" id="yeast-done"> Yeast<span class="visually-hidden"> pitched</span></label>
             <span class="log-row__fields">
               <span class="log-field log-field--grow">
-                <label class="visually-hidden" for="yeast">Yeast name</label>
+                <label for="yeast">Yeast name</label>
                 <input type="text" id="yeast" maxlength="28" autocomplete="off" spellcheck="false">
               </span>
               <span class="log-field">
@@ -295,13 +296,12 @@
         </ul>
       </section>
 
-      <section class="card card--accent sheet__part" aria-labelledby="notes-heading">
+      <section class="card card--accent sheet__part sheet__part--notes" aria-labelledby="notes-heading">
         <h2 class="card__title" id="notes-heading">Notes</h2>
-        <label class="visually-hidden" for="notes">Notes</label>
-        <p class="hint" id="notes-hint">What went well, and what to change next time.</p>
+        <label class="hint sheet__prompt" for="notes"><span class="visually-hidden">Notes: </span>What went well, and what to change next time</label>
         <div class="print-only sheet__copy" id="notes-print" hidden></div>
-        <textarea id="notes" class="sheet__textarea" rows="6" maxlength="1000" autocomplete="off" aria-describedby="notes-hint"></textarea>
-        <div class="print-only sheet__lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <textarea id="notes" class="sheet__textarea" rows="6" maxlength="1000" autocomplete="off"></textarea>
+        <div class="print-only sheet__lines" id="notes-lines" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
       </section>
     </div>
 

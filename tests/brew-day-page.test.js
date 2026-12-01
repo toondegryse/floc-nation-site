@@ -16,7 +16,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { IDS, clearSheet, initPage, notesForPrint } from '../docs/js/brew-day-page.js';
+import { IDS, clearSheet, initPage, notesForPrint, ruledLines } from '../docs/js/brew-day-page.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs');
@@ -137,8 +137,10 @@ for (const lang of LANGS) {
     });
 
     test('the parts come in brew day order, each a card with its h2: the batch, mash, boil, into the fermenter, notes', () => {
-      const parts = [...main.matchAll(/<section class="card card--accent sheet__part" aria-labelledby="(\w+)-heading">/g)].map((m) => m[1]);
-      assert.deepEqual(parts, PARTS);
+      const parts = [...main.matchAll(/<section class="card card--accent sheet__part( sheet__part--notes)?" aria-labelledby="(\w+)-heading">/g)]
+        .map((m) => [m[2], Boolean(m[1])]);
+      assert.deepEqual(parts.map(([p]) => p), PARTS);
+      assert.deepEqual(parts.filter(([, notes]) => notes).map(([p]) => p), ['notes'], 'only the notes part may run on to another page in print');
       for (const p of PARTS) assert.match(main, new RegExp(`<h2 class="card__title" id="${p}-heading">[^<]+</h2>`));
       const headings = [...html.matchAll(/<(h[1-6])\b[^>]*>/g)].map((m) => m[1]);
       assert.deepEqual(headings, ['h1', ...PARTS.map(() => 'h2')], 'one h1, then one h2 per part');
@@ -212,17 +214,48 @@ for (const lang of LANGS) {
       assert.equal(new Set(boxLabels).size, boxLabels.length, 'every box has its own name');
     });
 
-    test('a box without a visible label names its row and unit for screen readers', () => {
-      const name = (id) => labelText(html, id);
+    test('every box and the notes show their own label, tied to them, and the name a screen reader hears starts with it', () => {
+      // T35 review 1: the rests, mash out, additions, OG, yeast and notes had
+      // only a visually hidden label. Now each shows a short one (Temp, Time,
+      // Amount, OG reading, ...); its hidden words add the row and the unit.
+      for (const id of [...TEXT_IDS, 'notes']) {
+        const m = html.match(new RegExp(`<label\\b([^>]*)\\sfor="${id}"[^>]*>([\\s\\S]*?)</label>`));
+        assert.ok(m, `#${id} has a label with for=`);
+        assert.doesNotMatch(m[1], /visually-hidden/, `#${id}: the label shows`);
+        const shownText = plain(m[2].replace(/<span class="visually-hidden">[^<]*<\/span>/g, ''));
+        assert.ok(shownText.length > 1, `#${id}: the label has words that show`);
+        const heard = labelText(html, id).replace(/\s+/g, '');
+        if (id === 'notes') assert.ok(heard.includes(shownText.replace(/\s+/g, '')), `#${id}: "${heard}" holds "${shownText}"`);
+        else assert.ok(heard.startsWith(shownText.replace(/\s+/g, '')), `#${id}: "${heard}" starts with "${shownText}"`);
+      }
+    });
+
+    test('screen readers hear each box with its row and unit, and each checkbox with what it ticks', () => {
+      // labelText() puts a space where a tag was; a browser joins the words.
+      const name = (id) => labelText(html, id).replace(/\s+([,:])/g, '$1');
       if (lang === 'en') {
-        assert.equal(name('rest-1-temp'), 'Rest 1 temperature in °C');
-        assert.equal(name('mash-out-time'), 'Mash out time in minutes');
-        assert.equal(name('addition-3-grams'), 'Addition 3 amount in grams');
-        assert.equal(name('addition-3-time'), 'Addition 3 time in minutes left in the boil');
+        assert.equal(name('rest-1-temp'), 'Temp for Rest 1, in °C');
+        assert.equal(name('mash-out-time'), 'Time for Mash out, in minutes');
+        assert.equal(name('addition-3-name'), 'Addition 3: hop or other addition');
+        assert.equal(name('addition-3-grams'), 'Amount for Addition 3, in grams');
+        assert.equal(name('addition-3-time'), 'Time for Addition 3, in minutes left in the boil');
+        assert.equal(name('og'), 'OG reading, the starting gravity');
         assert.equal(name('og-temp-c'), 'Sample temperature in °C');
+        assert.equal(name('yeast'), 'Yeast name');
+        assert.equal(name('notes'), 'Notes: What went well, and what to change next time');
         assert.equal(name('rest-2-done'), 'Rest 2 done');
       }
-      for (const id of [...TEXT_IDS, ...CHECKBOX_IDS]) assert.equal(THAI.test(name(id)), lang === 'th', `#${id}: ${name(id)}`);
+      for (const id of [...TEXT_IDS, ...CHECKBOX_IDS, 'notes']) assert.equal(THAI.test(name(id)), lang === 'th', `#${id}: ${name(id)}`);
+    });
+
+    test('a row that repeats the boxes of the row above is marked, for the printed column heads', () => {
+      const rowOf = (id) => {
+        const at = main.indexOf(`id="${id}"`);
+        return main.slice(main.lastIndexOf('<li ', at), at).match(/^<li class="([^"]*)">/)[1];
+      };
+      for (const id of ['rest-1-done', 'rest-2-done', 'rest-3-done', 'mash-out-done']) assert.equal(rowOf(id), 'log-row log-row--step', id);
+      for (const n of [1, 2, 3, 4, 5]) assert.equal(rowOf(`addition-${n}-done`), 'log-row log-row--addition');
+      for (const id of ['og-done', 'yeast-done', 'step-mash-in', 'step-sparge']) assert.equal(rowOf(id), 'log-row', id);
     });
 
     test('no form, no submit, nothing named for sending: nothing typed is stored or sent', () => {
@@ -240,9 +273,11 @@ for (const lang of LANGS) {
     });
 
     test('the notes have a print copy that starts hidden and empty, then the ruled lines', () => {
-      const notesPart = elementHtml(html, '<section class="card card--accent sheet__part" aria-labelledby="notes-heading">');
+      const notesPart = elementHtml(html, '<section class="card card--accent sheet__part sheet__part--notes" aria-labelledby="notes-heading">');
+      assert.match(notesPart, /<\/h2>\s*<label class="hint sheet__prompt" for="notes">/, 'the notes label comes straight after the heading');
       assert.match(notesPart, /<div class="print-only sheet__copy" id="notes-print" hidden><\/div>\s*<textarea id="notes" class="sheet__textarea"/, 'the copy sits just before the textarea');
-      const lines = notesPart.match(/<div class="print-only sheet__lines" aria-hidden="true">((?:<span><\/span>)+)<\/div>/);
+      assert.doesNotMatch(byId(html, 'notes'), /aria-describedby/, 'the question is the label now, not a hint');
+      const lines = notesPart.match(/<div class="print-only sheet__lines" id="notes-lines" aria-hidden="true">((?:<span><\/span>)+)<\/div>/);
       assert.ok(lines, 'ruled lines for notes written by hand');
       assert.ok(lines[1].match(/<span>/g).length >= 6, 'at least six lines');
     });
@@ -276,15 +311,19 @@ for (const lang of LANGS) {
       assert.match(plain(main), lang === 'en' ? /Links to the other tools open in a new tab/ : /ลิงก์ไปยังเครื่องมืออื่นจะเปิดในแท็บใหม่/);
     });
 
-    test('the page says plainly that nothing typed is saved or sent, and that a reload clears the sheet', () => {
+    test('the page says plainly that nothing typed is saved or sent, and that reloading or closing the page clears the sheet', () => {
+      // Not "leaving": a browser that keeps the page in its back-forward
+      // cache shows the sheet still filled in after Back (T35 review 1).
       const text = plain(main);
       if (lang === 'en') {
         assert.match(text, /Nothing you type is saved or sent\./);
-        assert.match(text, /Reloading or leaving the page clears the sheet, so print it before you close it\./);
+        assert.match(text, /Reloading or closing the page clears the sheet, so print it first\./);
         assert.match(text, /Boxes you leave empty print as lines to write on\./);
+        assert.doesNotMatch(text, /leaving the page/);
       } else {
         assert.match(text, /สิ่งที่คุณพิมพ์จะไม่ถูกบันทึกหรือส่งไปที่ไหน/);
-        assert.match(text, /ถ้าโหลดหน้าใหม่หรือออกจากหน้านี้ ทุกอย่างในใบบันทึกจะหายไป/);
+        assert.match(text, /ถ้าโหลดหน้าใหม่หรือปิดหน้านี้ ทุกอย่างในใบบันทึกจะหายไป จึงควรพิมพ์ออกมาก่อน/);
+        assert.doesNotMatch(text, /ออกจากหน้านี้/);
       }
     });
 
@@ -395,6 +434,24 @@ describe('brew-day-page.js: notesForPrint()', () => {
   });
 });
 
+describe('brew-day-page.js: ruledLines()', () => {
+  test('empty notes keep every ruled line', () => {
+    assert.equal(ruledLines('', 8), 8);
+  });
+
+  test('each typed line takes the place of one ruled line, the blank line between paragraphs too', () => {
+    assert.equal(ruledLines('Mash pH 5.3.', 8), 7);
+    assert.equal(ruledLines(notesForPrint('Chilled to 24 °C.\n\n\n\nPitched at 24 °C.\n'), 8), 5);
+    assert.equal(ruledLines('ค่า pH 5.3\nล้นหม้อ', 8), 6);
+  });
+
+  test('notes as long as the area or longer print no ruled lines, never fewer than none', () => {
+    assert.equal(ruledLines(Array(8).fill('x').join('\n'), 8), 0);
+    assert.equal(ruledLines(Array(40).fill('x').join('\n'), 8), 0);
+    assert.equal(ruledLines('x', 0), 0);
+  });
+});
+
 // A stand-in DOM, just enough for brew-day-page.js.
 class FakeElement {
   constructor(id, props = {}) {
@@ -419,13 +476,15 @@ function fakePage({ readyState = 'interactive' } = {}) {
     return fields;
   };
   const notesPrint = new FakeElement('notes-print', { hidden: true });
+  const rules = Array.from({ length: 8 }, (_, i) => new FakeElement(`rule-${i}`));
+  const notesLines = new FakeElement('notes-lines', { children: rules });
   const print = new FakeElement('print-sheet', { hidden: true });
   const win = new FakeElement('window');
   win.printed = 0;
   win.print = () => {
     win.printed += 1;
   };
-  const all = { sheet, notes, 'notes-print': notesPrint, 'print-sheet': print };
+  const all = { sheet, notes, 'notes-print': notesPrint, 'notes-lines': notesLines, 'print-sheet': print };
   const doc = { readyState, defaultView: win, getElementById: (id) => all[id] ?? fields.find((f) => f.id === id) ?? null };
   /** The brewer types in a field: the field changes, then input bubbles to the sheet. */
   const type = (field, value) => {
@@ -434,7 +493,7 @@ function fakePage({ readyState = 'interactive' } = {}) {
     field.dispatch('input');
     sheet.dispatch('input');
   };
-  return { doc, win, sheet, fields, boxes, checks, notes, notesPrint, print, type };
+  return { doc, win, sheet, fields, boxes, checks, notes, notesPrint, rules, print, type };
 }
 
 describe('brew-day-page.js: initPage() on a stand-in page', () => {
@@ -466,6 +525,30 @@ describe('brew-day-page.js: initPage() on a stand-in page', () => {
     assert.equal(p.notesPrint.textContent, 'Chilled to 24 °C.\n\nPitched at 24 °C.');
     p.type(p.notes, '');
     assert.equal(p.notesPrint.textContent, '');
+  });
+
+  test('typed lines take the place of ruled lines on the printout, and come back as the notes get shorter', () => {
+    const p = fakePage();
+    const shown = () => p.rules.filter((r) => !r.hidden).length;
+    initPage(p.doc);
+    assert.equal(shown(), 8, 'all eight under empty notes');
+    p.type(p.notes, 'Mash pH 5.3.\nBoil-over at 10 min.\n\nNext time: less heat.');
+    assert.equal(shown(), 4);
+    assert.deepEqual(p.rules.map((r) => r.hidden), [false, false, false, false, true, true, true, true], 'the first ones stay');
+    p.type(p.notes, Array(30).fill('A line.').join('\n'));
+    assert.equal(shown(), 0, 'long notes: no ruled lines left to spill on to a page of their own');
+    p.type(p.notes, '');
+    assert.equal(shown(), 8);
+  });
+
+  test('the ruled lines come back on a fresh load, with the notes cleared', () => {
+    const p = fakePage();
+    initPage(p.doc);
+    p.notes.value = Array(10).fill('old').join('\n');
+    p.notes.dispatch('input');
+    assert.equal(p.rules.filter((r) => !r.hidden).length, 0);
+    p.win.dispatch('pageshow', { persisted: false });
+    assert.equal(p.rules.filter((r) => !r.hidden).length, 8);
   });
 
   test('a fresh load clears whatever the browser put back: every box, checkbox and the notes', () => {
@@ -583,12 +666,41 @@ describe('site.css: the brew day sheet in print (T35)', () => {
     assert.equal(printDecl(':root', '--badge-height'), '5rem', 'the badge prints at the bottling card\'s size');
   });
 
-  test('each part stays whole on a page, under a teal rule like the bottling card', () => {
+  test('each part but the notes stays whole on a page, under a teal rule like the bottling card', () => {
     assert.equal(printDecl('.sheet__part', 'break-inside'), 'avoid');
     assert.equal(printDecl('.sheet__part', 'page-break-inside'), 'avoid');
     assert.equal(printDecl('.sheet__part', 'border-top'), '2px solid var(--teal)');
     assert.equal(printDecl('.sheet__part', 'background'), 'none');
     for (const h of ['h1', 'h2', 'h3']) assert.equal(printDecl(h, 'break-after'), 'avoid', `${h} stays with what follows`);
+  });
+
+  test('long notes run on to the next page with their heading and at least three lines, and leave no blank page after them', () => {
+    // T35 review 1: 25 or more lines of notes jumped whole to page 3 and
+    // left page 2 short. Measured in Chromium: 0 to 46 typed lines print
+    // on two pages, or three once the typed lines need it, in both
+    // languages on A4 and Letter; page 3 always has typed lines on it.
+    assert.equal(printDecl('.sheet__part--notes', 'break-inside'), 'auto');
+    assert.equal(printDecl('.sheet__part--notes', 'page-break-inside'), 'auto');
+    const at = (sel) => PRINT.findIndex((r) => r.selectors.includes(sel));
+    assert.ok(at('.sheet__part--notes') > at('.sheet__part'), 'the notes rule comes after the one for every part');
+    assert.equal(printDecl('.sheet__copy', 'orphans'), '3');
+    assert.equal(printDecl('.sheet__copy', 'widows'), '3');
+    assert.ok(hiddenInPrint.has('.sheet__lines span[hidden]'), 'a typed line takes the place of a ruled one');
+    assert.equal(printDecl('.site-main--sheet', 'padding-bottom'), '0');
+    assert.equal(printDecl('.sheet__part:last-child', 'margin-bottom'), '0');
+  });
+
+  test('the labels over the boxes show on screen, and print as column heads over the first mash step and the first addition', () => {
+    const hidesLabels = (r) => r.decls.display === 'none' && r.selectors.some((x) => /label/.test(x) && /log-/.test(x));
+    assert.deepEqual(SCREEN.filter(hidesLabels), [], 'no screen rule hides a box label');
+    const hidden = PRINT.filter(hidesLabels).flatMap((r) => r.selectors);
+    assert.deepEqual(hidden.sort(), [
+      '.log-row--addition + .log-row--addition .log-row__fields label',
+      '.log-row--step + .log-row--step .log-row__fields label',
+    ]);
+    const label = SCREEN.find((r) => r.media === null && r.selectors.includes('.log-row__fields > .log-field > label'));
+    assert.equal(label?.decls.color, 'var(--muted)');
+    assert.equal(label?.decls['grid-column'], '1 / -1', 'the label sits above its box and unit');
   });
 
   test('a box prints as a teal line to write on, with what was typed on it in navy', () => {
