@@ -17,11 +17,17 @@
 // network, 56 printouts on 2 pages, the page without JavaScript, 150 and
 // 200 % text against the page before T42, and contrast. Fallback fonts
 // (Google Fonts is blocked in the test browser).
+//
+// Review 2 (Tue 1 Dec, after 2641663), in Chromium: the dividers of each
+// setup (and none in the address) in both languages at 360 and 320 px, on
+// a fresh load, after every switch (click, arrow keys, address) and
+// without JavaScript; no lines in print, and 2 pages on A4 and Letter for
+// each setup, blank and filled, with the print layout unchanged by the fix.
 // Node's built-in runner only; no packages.
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -315,10 +321,11 @@ function openPage(lang, hash = '') {
 }
 
 // ==========================================================================
-// site.css rules for the screen (any media but print)
+// site.css rules for the screen (any media but print), and for paper
 // ==========================================================================
 
-function screenRules(css) {
+/** Every style rule in the sheet, with its @media (null outside one). */
+function allRules(css) {
   const text = css.replace(/@import\s+url\([^)]*\)\s*;/g, '');
   const rules = [];
   const walk = (start, end, media) => {
@@ -346,20 +353,25 @@ function screenRules(css) {
     }
   };
   walk(0, text.length, null);
-  return rules.filter((r) => r.media === null || !/\bprint\b/.test(r.media));
+  return rules;
 }
 
-const SCREEN = screenRules(CSS);
+const RULES = allRules(CSS);
+// On screen: rules outside @media and in any @media but print. The sheet's
+// only other @media are min-width and reduced motion, which set no borders.
+const SCREEN = RULES.filter((r) => r.media === null || !/\bprint\b/.test(r.media));
+// On paper: rules outside @media and in @media print.
+const PRINT = RULES.filter((r) => r.media === null || r.media === 'print');
 
 /**
- * The top border a row gets on screen, by the cascade: of the rules that
- * set border-top (or border) on it, the most specific, then the last.
- * Only selectors that can reach a row are judged (their last part names
- * li, .log-row or *).
+ * The top border a row gets on screen (or with PRINT, on paper), by the
+ * cascade: of the rules that set border-top (or border) on it, the most
+ * specific, then the last. Only selectors that can reach a row are judged
+ * (their last part names li, .log-row or *).
  */
-function topBorder(row) {
+function topBorder(row, rules = SCREEN) {
   let best = null;
-  for (const r of SCREEN) {
+  for (const r of rules) {
     for (const prop of ['border', 'border-top', 'border-block', 'border-block-start']) {
       if (!(prop in r.decls)) continue;
       for (const sel of r.selectors) {
@@ -501,14 +513,38 @@ test('T42 tester: a second # is not split off or decoded: #setup=extract#x is no
 // The look of each setup's steps (site.css on screen and on paper)
 // ==========================================================================
 
+/**
+ * What is wrong with the dividers of the parts that show: a line above the
+ * first step that shows, or a step after it without the 1 px line. On
+ * paper (rules = PRINT) no step has a line at all.
+ */
+function dividerProblems(root, rules = SCREEN) {
+  const problems = [];
+  const sheet = root.querySelector('[id="sheet"]');
+  assert.ok(sheet, 'the page has #sheet');
+  for (const list of sheet.querySelectorAll('.checklist').filter((ul) => ul.shown)) {
+    list.children.filter((li) => li.shown).forEach((row, i) => {
+      const id = row.querySelector('input')?.id ?? '?';
+      const border = topBorder(row, rules);
+      if (rules === PRINT || i === 0) {
+        if (border) problems.push(`${id} has ${border.sel} { ${border.value} }`);
+      } else if (!border || !/^1px solid var\(--line\)$/.test(border.value)) {
+        problems.push(`${id} (step ${i + 1} that shows) has no 1px divider: ${border ? border.value : 'none'}`);
+      }
+    });
+  }
+  return problems;
+}
+
 for (const lang of LANGS) {
   describe(`T42 tester, ${lang}: the first step in each part`, () => {
     for (const key of KEYS) {
-      // In Chromium (T42 tester): all-in-one and three-vessel showed a 1 px
-      // divider (#D5DEE6) between the Mash heading and the first step,
-      // because the hidden Brew in a bag rows before it still count for
-      // ".checklist > .log-row + .log-row". Brew in a bag and extract have
-      // none.
+      // In Chromium (T42 tester, review 1): all-in-one and three-vessel
+      // showed a 1 px divider (#D5DEE6) between the Mash heading and the
+      // first step, because the hidden Brew in a bag rows before it still
+      // counted for ".checklist > .log-row + .log-row". Fixed in 2641663
+      // (".checklist > :not([hidden]) ~ .log-row"); confirmed in Chromium
+      // in review 2.
       test(`${key}: the first step that shows in each part has no divider line above it, as in Brew in a bag`, () => {
         const p = openPage(lang, `#setup=${key}`);
         const lines = [];
@@ -521,7 +557,81 @@ for (const lang of LANGS) {
       });
     }
   });
+
+  describe(`T42 tester, ${lang}: the steps after the first in each part`, () => {
+    for (const key of ['', ...KEYS]) {
+      const name = key || 'no setup in the address (Brew in a bag)';
+      test(`${name}: every step that shows after the first in each part has the 1 px divider line above it`, () => {
+        const p = openPage(lang, key ? `#setup=${key}` : '');
+        assert.deepEqual(dividerProblems(p.root), []);
+      });
+    }
+  });
+
+  describe(`T42 tester, ${lang}: dividers after switching setups`, () => {
+    test('after every switch from one setup to another, without a reload, no line shows above the first step of a part and every later step has one', () => {
+      const p = openPage(lang);
+      const problems = [];
+      for (const from of KEYS) {
+        for (const to of KEYS) {
+          if (from === to) continue;
+          p.choose(from);
+          p.choose(to);
+          for (const x of dividerProblems(p.root)) problems.push(`${from} -> ${to}: ${x}`);
+        }
+      }
+      assert.deepEqual(problems, []);
+    });
+  });
+
+  describe(`T42 tester, ${lang}: dividers without JavaScript`, () => {
+    test('without JavaScript (Brew in a bag, as the HTML has it) no line shows above the first step of a part and every later step has one', () => {
+      // The page as it arrives: no initPage, so only the HTML's own hidden attributes.
+      const root = parse(PAGE[lang]);
+      assert.deepEqual(dividerProblems(root), []);
+    });
+  });
+
+  describe(`T42 tester, ${lang}: dividers on paper`, () => {
+    for (const key of KEYS) {
+      test(`${key}: in print no step has a divider line (the print rule still wins over the screen one)`, () => {
+        const p = openPage(lang, `#setup=${key}`);
+        assert.deepEqual(dividerProblems(p.root, PRINT), []);
+      });
+    }
+  });
+
+  describe(`T42 tester, ${lang}: what a checklist holds`, () => {
+    // The divider rule ".checklist > :not([hidden]) ~ .log-row" counts any
+    // child that shows, and the print rule ".checklist > .log-row +
+    // .log-row" only rows. In Chromium (review 2) a non-row child first in a
+    // list put a line above the first step, on screen and on paper.
+    // (The batch and the boil length are div.log-row outside any checklist,
+    // as in T35; neither divider rule reaches them.)
+    test('every child of every checklist is a step row (li.log-row)', () => {
+      const root = parse(PAGE[lang]);
+      const lists = root.querySelectorAll('.checklist');
+      assert.equal(lists.length, 4, 'Mash, Steep, Boil, Into the fermenter');
+      const odd = lists.flatMap((ul) => ul.children).filter((k) => !(k.tag === 'li' && k.classes.includes('log-row')))
+        .map((k) => `<${k.tag} class="${k.attrs.class ?? ''}">`);
+      assert.deepEqual(odd, []);
+    });
+  });
 }
+
+test('T42 tester: no page but the brew day sheet uses .checklist or .log-row, so the divider rule reaches nothing else', () => {
+  const pages = [];
+  const walkDir = (dir) => {
+    for (const name of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const rel = `${dir}/${name.name}`;
+      if (name.isDirectory()) walkDir(rel);
+      else if (name.name.endsWith('.html')) pages.push(rel);
+    }
+  };
+  walkDir('docs');
+  const users = pages.filter((p) => /class="[^"]*\b(checklist|log-row)\b/.test(read(p))).sort();
+  assert.deepEqual(users, ['docs/brew-day.html', 'docs/th/brew-day.html']);
+});
 
 test('T42 tester: in print, Rest 1 keeps its Temp and Time column heads in every all-grain setup (no setup row before it repeats its boxes)', () => {
   // print: ".log-row--step + .log-row--step .log-row__fields label" hides the

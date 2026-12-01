@@ -1,5 +1,20 @@
 # Status
 
+## Tue 1 Dec 2026 · Day 11 · afternoon, with Toon
+- **Done:**
+  - T42 (asked by Toon in the chat): the brew day sheet asks "How do you brew?" with four choices: Brew in a bag, All-in-one system (BrewZilla and similar), Three-vessel setup and Extract. The checklist shows that setup's steps, and the printout names the setup and prints only its steps, still on 2 pages. The choice is kept in the address (for example `#setup=all-in-one`), so a bookmark keeps it; nothing is stored or sent. It went back once for a stray divider line above the first Mash step. Tester and security pass.
+  - T39: with the phone's text at 200 %, headings no longer break mid-word. Nothing changes at normal size. Tester pass.
+  - Tests: 3908, 0 fail, 2 todo.
+- **Doing:** nothing. Next: T41 (large text: the brew day sheet, the header and three smaller spots run past the screen or their card), then T40 (scaled-up print of the brew day sheet).
+- **Needs you:**
+  - Two quick answers on T42: is "Kegzilla" the BrewZilla, and do you want Extract as a fourth setup? Also, mash out shows for all three all-grain setups: keep it, or only for all-in-one?
+  - The gates are unchanged (see the entry below).
+- **Try it:** https://toondegryse.github.io/floc-nation-site/brew-day.html: pick each setup under "How do you brew?" and watch the steps change, then tap Print. https://toondegryse.github.io/floc-nation-site/brew-day.html#setup=three-vessel opens straight on the three-vessel steps.
+- **Risks:**
+  - At 200 % text on small phones, headings are now smaller than body text. They still stand out by weight and colour. Look at it again once the real fonts are in.
+  - The room left for the real fonts is small: "Refractometer" has 13.8 % and Thai "ความถ่วงจำเพาะ" 8.8 %. Re-measure both when the fonts are self-hosted (T10).
+  - More Thai for the native speaker: T42 added about 40 rows to `THAI.md`.
+
 ## Tue 1 Dec 2026 · Day 11
 - **Done:**
   - T35: the printable brew day sheet, English and Thai. It went back to the builder once: 26 of its boxes had no visible label, so clicking "OG" ticked the checkbox instead of moving to the box. Now every box has a visible label (Temp, Time, Amount, OG reading, Yeast name), the page says "Reloading or closing the page clears the sheet, so print it first", and long notes run onto a third page instead of jumping whole. Blank and normal sheets print on 2 pages. Tester and security pass.
