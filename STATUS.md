@@ -1,5 +1,24 @@
 # Status
 
+## Tue 1 Dec 2026 · Day 11
+- **Done:**
+  - T35: the printable brew day sheet, English and Thai. It went back to the builder once: 26 of its boxes had no visible label, so clicking "OG" ticked the checkbox instead of moving to the box. Now every box has a visible label (Temp, Time, Amount, OG reading, Yeast name), the page says "Reloading or closing the page clears the sheet, so print it first", and long notes run onto a third page instead of jumping whole. Blank and normal sheets print on 2 pages. Tester and security pass.
+  - T37: the unit converter's °C, °F and °P boxes each have a small "−" button, so −18 °C can be entered on an iPhone keypad. Tester and security pass.
+  - T38 (new, from the T37 review): with the phone's text at 200 %, those three boxes had shrunk to one digit. They now keep room for "-17.8". Tester pass (CSS only).
+  - Tests: 3714, 0 fail, 2 todo.
+- **Doing:** T39 (headings no longer break mid-word with large text) is built and waits for review in the next run. This run used its 12 worker tasks. After that: T41 (large text: the brew day sheet and three smaller spots run past the screen or their card; all were there before) and T40 (brew day print scaled up to 125 % or more can leave ruled lines alone on a page). All three are low priority and come from today's reviews.
+- **Needs you:** nothing new. Still open:
+  - G4: read `FIXES.md` and tick, or comment `no:` (it also has the Tools page wording and one keg note question).
+  - G5: dispenser notes and photos.
+  - G-TH: the native-speaker read of `THAI.md`. Today added the brew day sheet's new labels and line (T35) and the minus button names (T37).
+  - Tick the preview-link card if the site loads, G2 on your phone, the social kit upload, the font files and the domain.
+- **Try it:** https://toondegryse.github.io/floc-nation-site/brew-day.html: type a recipe name and a few notes, then tap Print. In https://toondegryse.github.io/floc-nation-site/units.html, type 18 in °C and tap "−": it shows −18 °C and −0.4 °F.
+- **Risks:**
+  - Every go-live ticket still waits on you: T25 on G4, T29 on G5, T30 on T25 and T29, T10 on G2, T17 on the Thai check. Today's work was small fixes only.
+  - The usage limit cut off two workers mid-run. The T38 tester resumed with nothing lost; T39 had to restart, which used this run's last worker task.
+  - The fonts still load from Google Fonts and must be self-hosted before G3. All of today's layout and print checks used fallback fonts, and the large-text fixes have small margins for Manrope (about 14 % on the longest heading word).
+  - The preview link still can't be opened from here. GitHub reports the repo is public and Pages is on.
+
 ## Mon 30 Nov 2026 · Day 10
 - **Done:**
   - Sunday evening's session (no entry then): T28 (the ABV page) and T33 (the refractometer calculator) passed review. T32 went back once for wording, and T36 was opened from the T33 review.
