@@ -3,7 +3,8 @@
 // docs/css/site.css). These add to the builder's tests in
 // brew-day-page.test.js. The screen at 360 and 320 px, the keyboard, the
 // fresh load and the printed PDFs were also checked in Chromium (Playwright)
-// outside npm test, which has no browser; see the T35 tester report.
+// outside npm test, which has no browser; see the T35 tester reports
+// (review 1, Tue 1 Dec; review 2, Tue 1 Dec, after commit 2d41580).
 // Node's built-in runner only; no packages.
 
 import { describe, test } from 'node:test';
@@ -12,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { IDS, initPage, notesForPrint } from '../docs/js/brew-day-page.js';
+import { IDS, initPage, notesForPrint, ruledLines } from '../docs/js/brew-day-page.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -106,7 +107,10 @@ for (const lang of ['en', 'th']) {
       assert.deepEqual(missing, [], `${missing.length} of ${ALL_FIELDS.length} fields have no visible label tied to them`);
     });
 
-    test('a box whose label is hidden is named with the words that show next to it (label in name)', () => {
+    test('each box\'s spoken name includes the visible name of its row: Rest 1 to 3, Mash out, OG, Yeast, or the Notes heading', () => {
+      // Review 1 named this "a box whose label is hidden is named with the
+      // words that show next to it". Since 2d41580 no box label is hidden;
+      // the check stays, as the row's name must still reach screen readers.
       // The visible words of the row: the checkbox's label for the rests, the
       // mash out, OG and yeast; the h2 for the notes.
       const rowName = (checkboxId) => shown(labelFor(html, checkboxId)[0].inner);
@@ -119,6 +123,61 @@ for (const lang of ['en', 'th']) {
       for (const [id, visible] of pairs) {
         assert.ok(visible.length > 0, `#${id}: the row shows a name`);
         assert.ok(spoken(labelFor(html, id)[0].inner).includes(visible), `#${id}: "${spoken(labelFor(html, id)[0].inner)}" includes "${visible}"`);
+      }
+    });
+
+    test('each box\'s spoken name starts with words shown next to it and holds its label\'s words in full (label in name)', () => {
+      // A box's name starts with its own label's words (Temp, Time, Amount,
+      // OG reading ...). The notes box is the one exception: its name starts
+      // with the Notes heading just above it, then the question its label
+      // shows. Checked in Chromium too (review 2): the names Chromium gives
+      // match these.
+      const notesHeading = spoken(html.match(/<h2 class="card__title" id="notes-heading">([^<]*)<\/h2>/)[1]);
+      const wrong = [];
+      for (const id of ALL_FIELDS) {
+        const label = labelFor(html, id)[0];
+        const name = spoken(label.inner);
+        const visible = shown(label.inner);
+        const startsWith = id === 'notes' ? notesHeading : visible;
+        if (!name.startsWith(startsWith) || !name.includes(visible)) wrong.push(`#${id}: "${name}" (shows "${visible}")`);
+      }
+      assert.deepEqual(wrong, []);
+    });
+
+    test('a box\'s label holds no checkbox, and a checkbox\'s label points at no box: "OG reading" goes to the box, "OG" ticks', () => {
+      // Review 1: the only visible words next to the OG box were "OG", the
+      // checkbox's label, so a click on them ticked the box instead.
+      for (const id of ALL_FIELDS) {
+        const label = labelFor(html, id)[0];
+        assert.equal(label.for, id, `#${id} is labelled by for=`);
+        assert.doesNotMatch(label.inner, /<input\b/, `#${id}: its label wraps no other field`);
+      }
+      const checkboxIds = tags(mainOf(html)).filter((t) => /^<input\b[^>]*type="checkbox"/.test(t)).map((t) => attr(t, 'id'));
+      // Clean, mash in, rests 1 to 3, mash out, sparge, five additions,
+      // sanitise, chill, OG, yeast, clean up.
+      assert.equal(checkboxIds.length, 17, `${checkboxIds.length} checkboxes`);
+      for (const id of checkboxIds) {
+        const ls = labelFor(html, id);
+        assert.equal(ls.length, 1, `#${id}: one label`);
+        assert.equal(ls[0].for, null, `#${id}: its label wraps it and points nowhere else`);
+        assert.equal(ls[0].wraps, id);
+      }
+    });
+
+    test('on paper the column heads show over the first mash step and the first addition only: steps and additions are each one unbroken run of rows', () => {
+      // site.css (print) hides the labels of a step row that follows a step
+      // row, and of an addition row that follows an addition row. So the
+      // heads show once if the rows sit together, and again after any gap.
+      const rows = [...mainOf(html).matchAll(/<li class="([^"]*)">/g)].map((m) => m[1]);
+      for (const kind of ['log-row--step', 'log-row--addition']) {
+        const at = rows.map((c, i) => (c.split(' ').includes(kind) ? i : -1)).filter((i) => i >= 0);
+        assert.equal(at.length, kind === 'log-row--step' ? 4 : 5, kind);
+        assert.deepEqual(at, at.map((_, k) => at[0] + k), `${kind} rows sit together`);
+      }
+      for (const id of ['og', 'yeast']) {
+        const at = mainOf(html).indexOf(`id="${id}"`);
+        const li = mainOf(html).slice(mainOf(html).lastIndexOf('<li ', at), at);
+        assert.match(li, /^<li class="log-row">/, `#${id}'s row keeps its labels on paper`);
       }
     });
 
@@ -269,11 +328,22 @@ function standIn({ readyState }) {
   const sheet = el('sheet', { querySelectorAll: () => fields });
   const notesPrint = el('notes-print');
   const print = el('print-sheet');
+  // The ruled lines, as many as the English page has.
+  const ruleCount = PAGE.en.match(/<div class="print-only sheet__lines" id="notes-lines"[^>]*>((?:<span><\/span>)*)<\/div>/)[1].match(/<span>/g).length;
+  const rules = Array.from({ length: ruleCount }, () => ({ hidden: false }));
+  const notesLines = el('notes-lines', { hidden: false, children: rules });
   const win = { printed: 0, print() { this.printed += 1; }, addEventListener: on('window') };
-  const byId = { sheet, 'notes-print': notesPrint, 'print-sheet': print };
+  const byId = { sheet, 'notes-print': notesPrint, 'print-sheet': print, 'notes-lines': notesLines };
   const doc = { readyState, defaultView: win, getElementById: (id) => byId[id] ?? fields.find((f) => f.id === id) ?? null };
   const field = (id) => fields.find((f) => f.id === id);
-  return { doc, win, fields, field, notesPrint, print, fire };
+  /** The brewer types in the notes: the value changes, then input fires. */
+  const typeNotes = (value) => {
+    field('notes').value = value;
+    fire('notes', 'input');
+    fire('sheet', 'input');
+  };
+  const shownRules = () => rules.filter((r) => !r.hidden).length;
+  return { doc, win, fields, field, notesPrint, print, fire, rules, shownRules, typeNotes };
 }
 
 describe('T35 tester: brew-day-page.js on a fresh load', () => {
@@ -344,6 +414,106 @@ describe('T35 tester: notesForPrint()', () => {
 
   test('never longer than what was typed', () => {
     for (const s of ['a\n\n\n\nb', '  x  \n', '\n\n', 'plain']) assert.ok(notesForPrint(s).length <= s.length, JSON.stringify(s));
+  });
+});
+
+// ==========================================================================
+// Review 2: typed lines take the place of ruled lines (ruledLines, 2d41580)
+// ==========================================================================
+
+describe('T35 tester, review 2: ruledLines()', () => {
+  const lines = (n) => Array.from({ length: n }, (_, i) => `Line ${i + 1}`).join('\n');
+
+  test('seven typed lines leave one ruled line', () => {
+    assert.equal(ruledLines(lines(7), 8), 1);
+  });
+
+  test('exactly eight typed lines leave no ruled line', () => {
+    assert.equal(ruledLines(lines(8), 8), 0);
+  });
+
+  test('more than eight typed lines leave no ruled line, up to the 1000-character limit in one-letter lines', () => {
+    assert.equal(ruledLines(lines(9), 8), 0);
+    const longest = notesForPrint(Array(600).fill('a').join('\n').slice(0, 1000));
+    assert.equal(longest.split('\n').length, 500);
+    assert.equal(ruledLines(longest, 8), 0);
+  });
+
+  test('never fewer than none, even with no ruled lines to give or a count below zero', () => {
+    for (const total of [0, -1, -8]) {
+      assert.equal(ruledLines('', total), 0, `empty notes, total ${total}`);
+      assert.equal(ruledLines(lines(3), total), 0, `three lines, total ${total}`);
+    }
+  });
+
+  test('for anything typed, the ruled lines left are eight less the printed lines, from 0 to 8, in whole lines', () => {
+    // The page passes ruledLines() what notesForPrint() makes of the
+    // textarea, so only its output needs to count right.
+    const typed = [
+      '', ' ', '\n\n\n', 'one', 'one\n', 'one\n\n\n\n', '\n\none', 'one\r\ntwo\r\n', 'one\rtwo', 'one\n\n\n\n\ntwo',
+      'one\n \n\t\ntwo', 'แมช 66 °C\r\n\r\nต้ม 60 นาที', lines(5), `${lines(7)}\n\n\n`, lines(8), lines(40), 'x'.repeat(1000),
+    ];
+    for (const t of typed) {
+      const printed = notesForPrint(t);
+      const left = ruledLines(printed, 8);
+      const printedLines = printed === '' ? 0 : printed.split('\n').length;
+      assert.equal(left, Math.max(0, 8 - printedLines), JSON.stringify(t));
+      assert.ok(Number.isInteger(left) && left >= 0 && left <= 8, `${JSON.stringify(t)} -> ${left}`);
+    }
+  });
+
+  test('presses of Enter at the end of the notes take no ruled line away', () => {
+    assert.equal(ruledLines(notesForPrint('Pitched at 24 °C.\n\n\n\n'), 8), ruledLines(notesForPrint('Pitched at 24 °C.'), 8));
+  });
+});
+
+describe('T35 tester, review 2: the page script hides one ruled line per typed line', () => {
+  test('the stand-in has the eight ruled lines of the page', () => {
+    assert.equal(standIn({ readyState: 'interactive' }).rules.length, 8);
+  });
+
+  test('each typed line hides one ruled line, from the bottom, and deleting lines brings them back', () => {
+    const p = standIn({ readyState: 'interactive' });
+    initPage(p.doc);
+    assert.equal(p.shownRules(), 8);
+    for (let n = 1; n <= 10; n += 1) {
+      p.typeNotes(Array.from({ length: n }, (_, i) => `Line ${i + 1}`).join('\n'));
+      assert.equal(p.shownRules(), Math.max(0, 8 - n), `${n} lines`);
+      assert.deepEqual(p.rules.map((r) => r.hidden), p.rules.map((_, i) => i >= Math.max(0, 8 - n)), `${n} lines: the top ones stay`);
+    }
+    p.typeNotes('One line');
+    assert.equal(p.shownRules(), 7);
+  });
+
+  test('notes typed with Windows line ends and spare blank lines hide as many ruled lines as they print', () => {
+    const p = standIn({ readyState: 'interactive' });
+    initPage(p.doc);
+    p.typeNotes('Mash 66 °C\r\n\r\n\r\n\r\nBoil 60 min\r\n\r\n');
+    assert.equal(p.notesPrint.textContent, 'Mash 66 °C\n\nBoil 60 min');
+    assert.equal(p.shownRules(), 5);
+  });
+
+  test('a fresh load that clears notes the browser put back brings every ruled line back', () => {
+    const p = standIn({ readyState: 'interactive' });
+    initPage(p.doc);
+    p.field('notes').value = Array(12).fill('old').join('\n');
+    p.fire('notes', 'input');
+    assert.equal(p.shownRules(), 0);
+    p.fire('window', 'pageshow', { persisted: false });
+    assert.equal(p.field('notes').value, '');
+    assert.equal(p.shownRules(), 8);
+  });
+
+  test('a page brought back from the back-forward cache keeps its notes and the ruled lines that match them', () => {
+    // The page no longer says that leaving it clears the sheet (review 1).
+    const p = standIn({ readyState: 'interactive' });
+    initPage(p.doc);
+    p.fire('window', 'pageshow', { persisted: false });
+    p.typeNotes('One\nTwo\nThree');
+    p.fire('window', 'pageshow', { persisted: true });
+    assert.equal(p.field('notes').value, 'One\nTwo\nThree');
+    assert.equal(p.notesPrint.textContent, 'One\nTwo\nThree');
+    assert.equal(p.shownRules(), 5);
   });
 });
 
