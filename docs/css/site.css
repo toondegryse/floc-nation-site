@@ -1007,7 +1007,14 @@ button[aria-disabled="true"]:hover,
   padding-block: var(--space-1);
 }
 
-.checklist > .log-row + .log-row {
+/* A line between the steps that show, none above the first (T42): a row
+   gets it when any row before it shows, not just the one right before it,
+   so the hidden steps of the other setups don't put a line above the first
+   step of yours. Every child of a .checklist is a .log-row. This selector
+   weighs the same (0,3,0) as ".checklist > .log-row + .log-row" in print
+   below, which comes later and so still takes the lines off on paper.
+   ".log-row:not([hidden]) ~ .log-row" weighs 0,4,0 and would print them. */
+.checklist > :not([hidden]) ~ .log-row {
   border-top: 1px solid var(--line);
 }
 
