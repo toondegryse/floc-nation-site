@@ -372,9 +372,15 @@ a:hover {
 
 /* The padding and the gap keep the badge's clear space (a quarter of its
    height) on every side. On a narrow phone the two nav links stack on the
-   right of the badge; when there is room they sit in one row. */
+   right of the badge; when there is room they sit in one row.
+   Large text (T41): with the phone's text at 200 %, not even one link fitted
+   beside the badge any more, and the links ran into its clear space. Now the
+   menu moves under the badge, still on the right, as soon as its widest link
+   no longer fits beside it. The gap keeps the clear space between them. At
+   the normal text size the widest link always fits, so nothing moves. */
 .site-header__inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--badge-clear);
@@ -397,8 +403,15 @@ a:hover {
   max-width: none;
 }
 
+/* T41: the menu counts as its widest link when the header decides whether it
+   fits beside the badge (flex-basis 0, and the automatic minimum width, which
+   is that link). It then takes the room it needs, never more than all its
+   links in one row (max-content): the same width as before. margin-left
+   keeps it on the right when it moves under the badge. */
 .site-nav {
-  min-width: 0;
+  flex: 1 1 0;
+  max-width: max-content;
+  margin-left: auto;
 }
 
 .site-nav ul {
@@ -586,6 +599,20 @@ a:hover {
   margin-bottom: var(--space-5);
 }
 
+/* Large text (T41). align-items: flex-start sizes a label, hint, message or
+   note to its text, and never narrower than its longest word. With the
+   phone's text at 200 % a long word ("fermentation", "ความถ่วงจำเพาะ") was
+   wider than the card, so the label or message ran past it. Now none is
+   wider than its field, and a word too long for a line breaks inside it, as
+   in a paragraph (body's overflow-wrap). At the normal text size every one
+   is already narrower than its field, so nothing moves. Boxes and menus
+   keep their own max-width (20rem). */
+.field > label,
+.field > p,
+.field > .note {
+  max-width: 100%;
+}
+
 label,
 legend {
   font-weight: var(--weight-strong);
@@ -668,14 +695,24 @@ legend {
   margin-bottom: var(--space-2);
 }
 
-/* A radio or checkbox with its label, e.g. dextrose / table sugar. */
+/* A radio or checkbox with its label, e.g. dextrose / table sugar.
+   Large text (T41): never wider than its line, and a word too long for the
+   room beside the button breaks inside it. With the phone's text at 200 %,
+   "Dextrose" or "(น้ำตาลข้าวโพด)" was wider than that room, and the label ran
+   past its card (on the Thai calculator its margin then made the page 1 px
+   too wide). overflow-wrap is set here, not left to body's, because the
+   label's words sit straight in the flex box, where only "anywhere" lets
+   them shrink. A word only breaks when it can't fit a line by itself, so at
+   the normal text size nothing moves. */
 .choice {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  max-width: 100%;
   min-height: 2.75rem;
   margin-right: var(--space-5);
   font-weight: var(--weight-body);
+  overflow-wrap: anywhere;
 }
 
 /* Input with a unit after it, e.g. "20" + "L". */
@@ -743,6 +780,21 @@ legend {
   flex-basis: calc(5ch + 1.5rem + 4px);
 }
 
+/* Large text (T41): the same for every box with a unit after it. On the
+   priming and keg calculators at 200 % on a 320 px phone, the target CO2 box
+   shrank to its padding and "volumes" ran past the card's text area. Now
+   the row may wrap: the box keeps room for five digits, and a unit that
+   doesn't fit beside it moves under it. At the normal text size every box
+   and its unit fit on one line, so nothing moves. These rules have no
+   :has(), so browsers without it get this on the converter's rows too. */
+.field > .input-unit {
+  flex-wrap: wrap;
+}
+
+.field > .input-unit > input {
+  flex-basis: calc(5ch + 1.5rem + 4px);
+}
+
 /* Invalid field. Stays on the brand palette: a heavier navy border plus the
    error text below, never colour alone. */
 [aria-invalid="true"] {
@@ -759,12 +811,17 @@ legend {
   color: var(--navy);
 }
 
+/* Large text (T41): like .choice, a button is never wider than its line, and
+   a word too long for it breaks inside it. With a wide font at 200 %, "Open
+   the calculator" on the home page ran past the page's text column. */
 .button,
 button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  max-width: 100%;
   min-height: 2.75rem;
+  overflow-wrap: anywhere;
   padding: 0.5rem 1.25rem;
   font-family: inherit;
   font-size: 1rem;
@@ -941,9 +998,14 @@ button[aria-disabled="true"]:hover,
 }
 
 /* The three ventures: pale cards, one column on phones, three in a row
-   on wide screens (see "Wider screens"). */
+   on wide screens (see "Wider screens"). The phone column may be narrower
+   than a card's longest word (T41): with large text on a small phone a word
+   like "dispenser" breaks inside the card instead of widening it past the
+   page's text column. At the normal text size every word fits, so nothing
+   moves. */
 .ventures {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -979,6 +1041,9 @@ button[aria-disabled="true"]:hover,
   display: grid;
   gap: var(--space-5);
   margin-top: var(--space-6);
+  /* For "Large text" below (T41); not on paper (see "print"). */
+  container-name: sheet;
+  container-type: inline-size;
 }
 
 /* T42: the steps of the setups not chosen, and a part with none of its
@@ -1182,6 +1247,61 @@ button[aria-disabled="true"]:hover,
 .sheet__setup .choice input {
   flex: none;
   margin-top: 0.25rem;
+}
+
+/* Large text (T41). With the phone's text at 150 or 200 %, the sheet's rows
+   no longer fit a card: the brew date box alone is 10rem, and a step's boxes
+   sit 1.625rem in. The cards grew past the screen, and the page scrolled
+   sideways (520 px wide at 200 % on a 320 px phone). Now, when the sheet is
+   narrower than 15em, every label sits on its own line above its box, as on
+   the steps; the step boxes start at the card's edge, not in line with the
+   step's name; the additions' boxes go under their tick box; no box is wider
+   than its card; and a unit that doesn't fit beside its box goes under it.
+   em here is the sheet's own text size, so the query follows the phone's
+   text size, which a min-width media query doesn't when only the page's
+   text grows. At the normal text size the sheet is 15em (240 px) wide on a
+   280 px screen and wider on any bigger one, so none of this applies and
+   nothing moves. Container queries need Safari 16 or Chrome 105; older
+   browsers keep the layout above. */
+@container sheet (width < 15em) {
+  /* A card is never wider than the sheet, and nothing in a row is wider
+     than the row (a gravity box is 6rem, a hint has long words). */
+  .sheet > *,
+  .log-row > * {
+    min-width: 0;
+  }
+
+  .log-row > .log-field {
+    flex-wrap: wrap;
+  }
+
+  .log-row__fields > .log-field {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .log-row > .log-field > label,
+  .log-row__fields > .log-field > label {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .log-field input[type="text"] {
+    max-width: 100%;
+  }
+
+  .log-row__fields,
+  .log-row__hint {
+    padding-left: 0;
+  }
+
+  .log-row--addition .log-row__fields {
+    flex-basis: 100%;
+  }
+
+  .log-row--addition > .choice {
+    margin-top: 0;
+  }
 }
 
 
@@ -1427,11 +1547,13 @@ button[aria-disabled="true"]:hover,
     margin-bottom: 0;
   }
 
+  /* T41: no container on paper, so the large-text layout never prints. */
   .sheet {
     --box-short: 4.5rem;
     display: block;
     margin: 0;
     font-size: 0.875rem;
+    container-type: normal;
   }
 
   .sheet__part {

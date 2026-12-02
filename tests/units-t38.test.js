@@ -179,9 +179,14 @@ describe('T38: the rules reach the converter\'s °C, °F and °P rows only', () 
 
   test('the shared .input-unit rules the other tools use are word for word as T37 left them', () => {
     const selectors = RULES.flatMap((r) => r.selectors).filter((s) => s.includes('input-unit')).sort();
+    // T41 added the two .field > .input-unit rules: with large text the
+    // priming and keg calculators' "volumes" ran past the card, so every
+    // box-and-unit row may now wrap like T38's. T37's rules below are unchanged.
     assert.deepEqual(selectors, [
       ROW,
       BOX,
+      '.field > .input-unit',
+      '.field > .input-unit > input',
       '.input-unit',
       '.input-unit input',
       '.input-unit__sign',
@@ -199,6 +204,9 @@ describe('T38: the rules reach the converter\'s °C, °F and °P rows only', () 
     });
     assert.deepEqual(only('.input-unit input').decls, { flex: '1 1 auto', 'min-width': '0' });
     assert.deepEqual(only('.input-unit__unit').decls, { flex: 'none', color: 'var(--muted)', 'font-weight': 'var(--weight-strong)' });
+    // T41: the same wrap and five-digit basis as T38's rows, and nothing else.
+    assert.deepEqual(only('.field > .input-unit').decls, { 'flex-wrap': 'wrap' });
+    assert.deepEqual(only('.field > .input-unit > input').decls, { 'flex-basis': only(BOX).decls['flex-basis'] });
   });
 
   test('the converter pages carry no inline styles (the CSP blocks them)', () => {

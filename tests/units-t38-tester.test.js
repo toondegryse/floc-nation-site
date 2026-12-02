@@ -252,7 +252,7 @@ describe('T38 tester: CSS a wrapped minus relies on', () => {
     assert.ok(gapPx > boxRing && gapPx > minusRing, `gap ${gapPx} px, box ring ${boxRing} px, minus ring ${minusRing} px`);
   });
 
-  test('browsers without :has() (before Safari 15.4, Chrome 105, Firefox 121) drop only the two T38 rules and keep T37\'s layout', () => {
+  test('browsers without :has() (before Safari 15.4, Chrome 105, Firefox 121) drop only the two T38 rules; the only wrap they keep is T41\'s, with T38\'s values', () => {
     // A selector a browser can't read drops its whole rule, and only that rule.
     const withHas = RULES.filter((r) => r.selectors.some((s) => s.includes(':has(')));
     assert.equal(withHas.length, 2);
@@ -261,7 +261,12 @@ describe('T38 tester: CSS a wrapped minus relies on', () => {
       assert.ok(Object.keys(r.decls).every((p) => p === 'flex-wrap' || p === 'flex-basis'), r.selectors[0]);
     }
     // Without them nothing makes a row wrap or gives its box a basis: T37's layout.
-    for (const r of RULES.filter((x) => !withHas.includes(x) && x.selectors.some((s) => s.includes('input-unit')))) {
+    // T41 added two rules without :has() that let every box-and-unit row wrap
+    // (large text on the priming and keg calculators). Browsers without :has()
+    // get those on the converter's rows too: the same wrap and basis as T38's.
+    const T41 = { '.field > .input-unit': { 'flex-wrap': 'wrap' }, '.field > .input-unit > input': { 'flex-basis': decl('.input-unit:has(> .input-unit__sign) > input', 'flex-basis') } };
+    for (const [sel, decls] of Object.entries(T41)) assert.deepEqual(RULES.filter((x) => x.selectors.includes(sel)).map((x) => x.decls), [decls], sel);
+    for (const r of RULES.filter((x) => !withHas.includes(x) && !x.selectors.every((s) => s in T41) && x.selectors.some((s) => s.includes('input-unit')))) {
       for (const prop of ['flex-wrap', 'flex-flow', 'flex-basis']) assert.ok(!(prop in r.decls), `${r.selectors.join(', ')} sets ${prop}`);
     }
     assert.equal(decl('.input-unit input', 'flex'), '1 1 auto');
