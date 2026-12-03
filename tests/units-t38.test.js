@@ -106,7 +106,9 @@ const basisParts = () => {
 
 describe('site.css: the T38 rules', () => {
   test('two rules, outside any @media so they hold at every width: the row with a minus button, and its box', () => {
-    const t38 = RULES.filter((r) => r.selectors.some((s) => s.includes(':has(')));
+    // T40: the brew day sheet's print rules use :has() too; only the
+    // converter's rows count here.
+    const t38 = RULES.filter((r) => r.selectors.some((s) => s.includes(':has(') && s.includes('input-unit')));
     assert.deepEqual(t38.map((r) => r.selectors), [[ROW], [BOX]]);
     for (const r of t38) assert.deepEqual(r.within, [], r.selectors[0]);
   });
