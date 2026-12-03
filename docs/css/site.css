@@ -1569,12 +1569,27 @@ button[aria-disabled="true"]:hover,
 
   /* The notes may run on to the next page, so long notes don't jump whole
      to page 3 and leave page 2 short. The heading keeps at least three
-     lines with it (break-after on h2 above, orphans below). Typed lines
-     take the place of ruled ones (brew-day-page.js), so ruled lines never
-     make a page of their own. */
+     lines with it (break-after on h2 above, and orphans), and the next
+     page starts with at least three (widows). Typed lines take the place
+     of ruled ones (brew-day-page.js), so long notes have none.
+     T40: the typed lines and the ruled lines share one run of lines (see
+     .sheet__lines below), so orphans and widows count both. */
   .sheet__part--notes {
     break-inside: auto;
     page-break-inside: auto;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* T40: notes that still have ruled lines are short, so they stay whole,
+     with their heading. Printed scaled up (125 to 200 % in the print
+     dialog), Chromium broke the ruled lines away from the rest and printed
+     one to eight of them alone on a page, even with break-before and
+     break-after: avoid on every line. Browsers without :has() keep the
+     T35 rules above. */
+  .sheet__part--notes:has(.sheet__lines span:not([hidden])) {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 
   .sheet .card__title {
@@ -1669,12 +1684,18 @@ button[aria-disabled="true"]:hover,
     display: none;
   }
 
+  /* T40: the copy is inline, so its lines and the ruled lines after it
+     (.sheet__lines below) are lines of one block, the notes part's. Clone
+     gives every line the copy's padding, as a block copy had. */
   .sheet__copy {
-    margin: var(--space-1) 0 0;
     padding: 0 var(--space-1);
     white-space: pre-wrap;
-    orphans: 3;
-    widows: 3;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .sheet__copy:not([hidden]) {
+    display: inline;
   }
 
   .sheet__copy:empty {
@@ -1706,15 +1727,14 @@ button[aria-disabled="true"]:hover,
     display: none;
   }
 
-  /* If the ruled lines ever split (a printout scaled up in the print
-     dialog), at least three go together on each page. */
-  .sheet__lines span:nth-child(-n+2) {
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  .sheet__lines span:nth-last-child(-n+2) {
-    break-before: avoid;
-    page-break-before: avoid;
+  /* T40: the ruled lines print as one unbreakable line, the last of the
+     notes part's lines. Notes too long to fit on one page (a few hundred
+     characters at 200 %) still break, but between typed lines: widows
+     keeps the ruled lines with at least two typed lines. With every ruled
+     line taken, .sheet__lines stays an empty block, not an empty line. */
+  .sheet__copy:not([hidden]) ~ .sheet__lines:has(span:not([hidden])) {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
   }
 }

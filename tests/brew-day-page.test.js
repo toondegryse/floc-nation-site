@@ -718,8 +718,10 @@ describe('site.css: the brew day sheet in print (T35)', () => {
     assert.equal(printDecl('.sheet__part--notes', 'page-break-inside'), 'auto');
     const at = (sel) => PRINT.findIndex((r) => r.selectors.includes(sel));
     assert.ok(at('.sheet__part--notes') > at('.sheet__part'), 'the notes rule comes after the one for every part');
-    assert.equal(printDecl('.sheet__copy', 'orphans'), '3');
-    assert.equal(printDecl('.sheet__copy', 'widows'), '3');
+    // T40: the copy prints inline, so its lines are the notes part's lines
+    // (with the ruled lines after them); orphans and widows moved there.
+    assert.equal(printDecl('.sheet__part--notes', 'orphans'), '3');
+    assert.equal(printDecl('.sheet__part--notes', 'widows'), '3');
     assert.ok(hiddenInPrint.has('.sheet__lines span[hidden]'), 'a typed line takes the place of a ruled one');
     assert.equal(printDecl('.site-main--sheet', 'padding-bottom'), '0');
     assert.equal(printDecl('.sheet__part:last-child', 'margin-bottom'), '0');

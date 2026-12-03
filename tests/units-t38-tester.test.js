@@ -254,7 +254,10 @@ describe('T38 tester: CSS a wrapped minus relies on', () => {
 
   test('browsers without :has() (before Safari 15.4, Chrome 105, Firefox 121) drop only the two T38 rules; the only wrap they keep is T41\'s, with T38\'s values', () => {
     // A selector a browser can't read drops its whole rule, and only that rule.
-    const withHas = RULES.filter((r) => r.selectors.some((s) => s.includes(':has(')));
+    // T40: the brew day sheet's print rules use :has() too; only the
+    // converter's rows (.input-unit) count here (brew-day-t40.test.js
+    // checks the sheet's).
+    const withHas = RULES.filter((r) => r.selectors.some((s) => s.includes(':has(') && s.includes('input-unit')));
     assert.equal(withHas.length, 2);
     for (const r of withHas) {
       assert.equal(r.selectors.length, 1, 'no other selector shares the rule');
