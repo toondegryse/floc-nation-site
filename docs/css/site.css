@@ -1262,8 +1262,19 @@ button[aria-disabled="true"]:hover,
    text grows. At the normal text size the sheet is 15em (240 px) wide on a
    280 px screen and wider on any bigger one, so none of this applies and
    nothing moves. Container queries need Safari 16 or Chrome 105; older
-   browsers keep the layout above. */
-@container sheet (width < 15em) {
+   browsers keep the layout above.
+   T43: the layout above needs a little more than 15em: the brew date row
+   is the label's first word, a 0.5rem gap and the 10rem box, in a card with
+   1rem padding and a 1px border each side. Just above 15em, with text above
+   100 %, "The batch" card ran into the page's right gutter (up to 1 px, and
+   12 px with a font wider than Manrope). So once the text is larger than the
+   browser's default (16px), the switch is at 16em: the extra 1em grows by
+   100px for each 1px of text above 16px, so all of it is there from about
+   101 %. At 100 % it adds nothing: the switch stays at 15em and nothing
+   moves on any screen (a plain 16em would: a 280 px screen gives a 15em
+   sheet). "(width < 15em) or" keeps the T41 switch in a browser that can't
+   work the calc() out. */
+@container sheet (width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em))) {
   /* A card is never wider than the sheet, and nothing in a row is wider
      than the row (a gravity box is 6rem, a hint has long words). */
   .sheet > *,

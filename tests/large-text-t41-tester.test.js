@@ -10,10 +10,13 @@
 //     and where the query switches on at 320 and 360 px;
 //   - the record of an independent run in Chromium, before and after.
 //
-// One spot outside the ticket's sizes is left as a todo: just above the
+// One spot outside the ticket's sizes was left as a todo: just above the
 // query's threshold (the sheet 15em to about 15.5em wide, so the query is
 // off) the English "The batch" card runs a little into the right gutter.
-// It was the same before T41, and never scrolls the page.
+// It was the same before T41, and never scrolls the page. T43 fixed it: the
+// query now switches at 16em once the text is larger than 100 % (15em at
+// 100 %). The tests below that read the query work with both parts; the ones
+// about the T41 run keep T41's 15em, which is what that run measured.
 //
 // The layout was checked in Chromium 158 (Playwright) on 3 Dec 2026 with
 // scripts outside the repo, serving docs/ at 2b86fcf and at 66dbc34 side by
@@ -201,11 +204,19 @@ describe('T41 tester: the new rules reach every element they are for, on all 16 
 // ==========================================================================
 describe('T41 tester: the brew day query follows the reader\'s text size', () => {
   const QUERY = RULES.map((r) => r.within.find((w) => w.startsWith('@container'))).find(Boolean);
-  const QUERY_EM = Number(/^@container sheet \(width < ([\d.]+)em\)$/.exec(QUERY)?.[1]);
+  // T43: "(width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em -
+  // 16px), 1em)))": 15em at 16px text, and up to 1em more above it.
+  const PARTS = /^@container sheet \(width < ([\d.]+)em\) or \(width < calc\(([\d.]+)em \+ clamp\(0px, ([\d.]+) \* \(1em - ([\d.]+)px\), ([\d.]+)em\)\)\)$/.exec(QUERY);
+  const QUERY_EM = Number(PARTS?.[1]);
+  const [RAMP, DEFAULT_PX, EXTRA_EM] = [3, 4, 5].map((i) => Number(PARTS?.[i]));
   const GUTTER_REM = Number(/^([\d.]+)rem$/.exec(top(':root', '--gutter'))[1]);
   /** The sheet's width on a phone (below 40em) with the root text at R px. */
   const sheetWidth = (V, R) => V - 2 * GUTTER_REM * R;
-  const queryOn = (V, R) => sheetWidth(V, R) < QUERY_EM * R;
+  /** Where the query switches, in px, with the sheet's text at R px (T43). */
+  const threshold = (R) => Math.max(QUERY_EM * R, QUERY_EM * R + Math.min(Math.max(0, RAMP * (R - DEFAULT_PX)), EXTRA_EM * R));
+  const queryOn = (V, R) => sheetWidth(V, R) < threshold(R);
+  /** The query as T41 left it (15em), which the T41 run below measured. */
+  const queryOnT41 = (V, R) => sheetWidth(V, R) < QUERY_EM * R;
 
   test('the sheet sits straight in the page column, in main, on both brew day pages', () => {
     for (const p of ['brew-day.html', 'th/brew-day.html']) {
@@ -226,22 +237,32 @@ describe('T41 tester: the brew day query follows the reader\'s text size', () =>
       }
     }
     assert.equal(QUERY_EM, 15);
+    assert.equal(Number(PARTS[2]), QUERY_EM, 'the calc() starts from the same 15em');
   });
 
-  test('the query switches on above 114.3 % text on a 320 px phone and above 128.6 % on 360 px, so it covers 150 % and 200 % on both', () => {
-    // sheet < 15em  <=>  V - 2.5R < 15R  <=>  R > V / 17.5
-    const threshold = (V) => V / (QUERY_EM + 2 * GUTTER_REM);
-    assert.equal((threshold(320) / 16 * 100).toFixed(1), '114.3');
-    assert.equal((threshold(360) / 16 * 100).toFixed(1), '128.6');
+  test('the query switches on above 108.1 % text on a 320 px phone and above 121.6 % on 360 px (114.3 and 128.6 % at T41), so it covers 150 % and 200 % on both', () => {
+    // T41: sheet < 15em  <=>  V - 2.5R < 15R  <=>  R > V / 17.5
+    const atT41 = (V) => V / (QUERY_EM + 2 * GUTTER_REM);
+    assert.equal((atT41(320) / 16 * 100).toFixed(1), '114.3');
+    assert.equal((atT41(360) / 16 * 100).toFixed(1), '128.6');
+    // T43: above 16px text the full extra 1em is there from 16 x 100 / 99
+    // px (101.0 %), so there: sheet < 16em  <=>  R > V / 18.5
+    const full = DEFAULT_PX * RAMP / (RAMP - EXTRA_EM);
+    assert.equal((full / 16 * 100).toFixed(1), '101.0');
+    const now = (V) => V / (QUERY_EM + EXTRA_EM + 2 * GUTTER_REM);
+    assert.equal((now(320) / 16 * 100).toFixed(1), '108.1');
+    assert.equal((now(360) / 16 * 100).toFixed(1), '121.6');
     for (const V of [320, 360]) {
+      assert.ok(now(V) > full);
+      assert.ok(!queryOn(V, now(V) - 0.001) && queryOn(V, now(V) + 0.001), `${V} px switches at ${now(V)} px text`);
       for (const pct of [150, 175, 200]) assert.ok(queryOn(V, 16 * pct / 100), `${V} px at ${pct} %`);
       assert.ok(!queryOn(V, 16), `${V} px at 100 %`);
     }
   });
 
   test('from 320 to 480 px and 100 to 200 % text no page scrolled sideways, and the only spot where anything ran past is the edge of the query', () => {
-    // Sizes where the query is off, so the T35 layout still has to fit.
-    const off = MEASURED.sweep.sizes.flatMap((pct) => MEASURED.sweep.widths.map((V) => [V, pct])).filter(([V, pct]) => pct > 100 && !queryOn(V, 16 * pct / 100));
+    // Sizes where the query was off (T41's 15em), so the T35 layout still had to fit.
+    const off = MEASURED.sweep.sizes.flatMap((pct) => MEASURED.sweep.widths.map((V) => [V, pct])).filter(([V, pct]) => pct > 100 && !queryOnT41(V, 16 * pct / 100));
     assert.ok(off.some(([V, pct]) => V === 360 && pct === 125), 'the sweep includes 125 % on 360 px, below the threshold');
     assert.ok(off.length > 50);
     assert.equal(MEASURED.sweep.after.sideways, 0);
@@ -252,15 +273,29 @@ describe('T41 tester: the brew day query follows the reader\'s text size', () =>
     for (const [V, pct] of MEASURED.sweep.after.at) {
       const R = 16 * pct / 100;
       assert.equal(sheetWidth(V, R), QUERY_EM * R);
-      assert.ok(!queryOn(V, R));
+      assert.ok(!queryOnT41(V, R));
+      // T43: there the query is on now (15em is less than 16em).
+      assert.ok(queryOn(V, R));
     }
   });
 
-  test('just above 15em, where the query is off, the English sheet\'s batch card stays inside the page column', {
-    todo: 'not met before or after T41 (T35 layout, outside the ticket\'s 150 and 200 %): the brew date row needs a little more than 15em, so "The batch" card runs into the right gutter, up to 1 px with the fallback font and 11.7 px with DejaVu Sans, at about 111.5 to 114.3 % text on 320 px and 125.6 to 128.6 % on 360 px; never past the screen',
-  }, () => {
+  // Was a todo until T43: the brew date row needs a little more than 15em, so
+  // "The batch" card ran into the right gutter, up to 1 px with the fallback
+  // font and 11.7 px with DejaVu Sans, at about 111.5 to 114.3 % text on
+  // 320 px and 125.6 to 128.6 % on 360 px; never past the screen. T43's run
+  // of the same edge (MEASURED.edge.t43) found nothing past the column.
+  test('just above 15em, where the T41 query was off, the English sheet\'s batch card stays inside the page column', () => {
     for (const font of ['fallback', 'wider']) {
-      assert.ok(MEASURED.edge.after[font].maxOver <= 0.5, `${font}: ${MEASURED.edge.after[font].maxOver} px past the column`);
+      for (const lang of ['en', 'th']) {
+        const run = MEASURED.edge.t43[lang][font];
+        assert.ok(run.measured > 1000, `${lang} ${font}: ${run.measured} points`);
+        assert.equal(run.points, 0, `${lang} ${font}: ${run.points} points with a card past the column`);
+        assert.ok(run.maxOver <= 0.5, `${lang} ${font}: ${run.maxOver} px past the column`);
+        assert.equal(run.sideways, 0, `${lang} ${font}`);
+      }
+      // The same edge at 56d1509 (before T43), in the same run: the English
+      // card ran past, as the T41 run found.
+      assert.ok(MEASURED.edge.t43.before[font].maxOver > 0.5, font);
     }
   });
 
@@ -329,6 +364,17 @@ const MEASURED = {
   edge: {
     before: { fallback: { points: 55, maxOver: 1.01, sideways: 0, thai: 0 }, wider: { points: 1119, maxOver: 11.71, sideways: 0, thai: 0 } },
     after: { fallback: { points: 52, maxOver: 1.01, sideways: 0, thai: 0 }, wider: { points: 1116, maxOver: 11.71, sideways: 0, thai: 0 } },
+    // T43's run (4 Dec 2026, Chromium 158, same fonts): the English and Thai
+    // sheet (three-vessel, every box filled in) at 320 to 480 px (8 px steps)
+    // and every text size, in 0.1 % steps, that makes the sheet 14.9em to
+    // 16.1em wide: 1957 points (measured) per language and font. points and
+    // maxOver as above. before: 56d1509, the English sheet (the Thai one had
+    // nothing past, either font).
+    t43: {
+      before: { fallback: { measured: 1957, points: 59, maxOver: 0.91 }, wider: { measured: 1957, points: 739, maxOver: 11.61 } },
+      en: { fallback: { measured: 1957, points: 0, maxOver: 0, sideways: 0 }, wider: { measured: 1957, points: 0, maxOver: 0, sideways: 0 } },
+      th: { fallback: { measured: 1957, points: 0, maxOver: 0, sideways: 0 }, wider: { measured: 1957, points: 0, maxOver: 0, sideways: 0 } },
+    },
   },
   // The ticket's sizes again with DejaVu Sans for every page (wider than
   // Manrope): initial, bad input, results and notes, style guides, setups.

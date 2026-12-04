@@ -100,7 +100,10 @@ const rem = (v) => {
 
 const WIDE = '@media (min-width: 40em)';
 const PRINT = '@media print';
-const QUERY = '@container sheet (width < 15em)';
+// T43: the switch moves to 16em once the text is larger than the browser's
+// default (16px); at 100 % it stays at 15em. tests/large-text-t43.test.js
+// pins the new part.
+const QUERY = '@container sheet (width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))';
 
 // --------------------------------------------------------------------------
 // Sizes from the stylesheet, in px, for a root text size R and a screen V.
@@ -267,7 +270,7 @@ describe('T41: the brew day sheet with large text', () => {
     assert.equal(decl('.sheet', 'container-type', [PRINT]), 'normal');
   });
 
-  test('one container query, @container sheet (width < 15em), with exactly these rules', () => {
+  test('one container query, @container sheet (width < 15em) or (T43) the 16em switch above 100 % text, with exactly these rules', () => {
     const queries = [...new Set(RULES.flatMap((r) => r.within).filter((w) => w.startsWith('@container')))];
     assert.deepEqual(queries, [QUERY]);
     const inQuery = RULES.filter((r) => same(r.within, [QUERY])).map((r) => ({ selectors: r.selectors, decls: r.decls }));
@@ -301,6 +304,7 @@ describe('T41: the brew day sheet with large text', () => {
     assert.equal(decl('.log-row__fields', 'padding-left'), '1.625rem');
   });
 
+  // The 15em part. T43's part adds nothing at 16px text, and only adds above it.
   const QUERY_EM = Number(/width < ([\d.]+)em/.exec(QUERY)[1]);
 
   test('at the normal text size the sheet is never narrower than 15em from 280 to 1920 px, so the query never applies', () => {
