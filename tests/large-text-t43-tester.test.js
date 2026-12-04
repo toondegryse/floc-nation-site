@@ -35,12 +35,12 @@
 // print grid again; and the ticket's grid with the calc() rule made
 // unreadable four ways in a copy of docs/ (MEASURED.fallback).
 //
-// One todo records what is left, outside the ticket's done-when (ticket
+// One todo recorded what was left, outside the ticket's done-when (ticket
 // T45): at 100 % on 280 to 287 px (and up to 100.4 % on 281 to 288 px, or
-// the same sheet width under page zoom) the English batch card still runs
-// into the right gutter, as it did before T43. The other todo of review 1
-// (a browser that can't read the calc() lost the large-text layout
-// altogether) is met since f7007eb.
+// the same sheet width under page zoom) the English batch card still ran
+// into the right gutter, as it did before T43. Met since T45
+// (MEASURED.t45). The other todo of review 1 (a browser that can't read the
+// calc() lost the large-text layout altogether) is met since f7007eb.
 //
 // Node's built-in runner only, no packages.
 
@@ -342,6 +342,27 @@ const MEASURED = {
     // review 1. --compare "1248 the same"; facts matched by case key.
     print: { printouts: 1248, problems: { before: 0, after: 0 }, different: 0, factsDifferent: 0 },
   },
+  // T45 (the T45 builder, 4 Dec 2026, same browser): --mode ramp again, on
+  // a git archive 588c93c docs copy (before T45) and on T45's docs/. past:
+  // points with a card past the content edge; above100: the points above
+  // 100 % still past, as in ramp.after. samePoints: before T45 every point
+  // past and how far were those of at100 and ramp.after.above100 above.
+  // at100: points at exactly 100 % with a card past, in this run and in the
+  // T45 builder's runs at 100 % (every setup, blank and filled; root size,
+  // the browser's own text size at 16 px, and page zoom leaving 279 to 291
+  // CSS px; large-text-t45.test.js).
+  t45: {
+    ramp: {
+      points: 2091,
+      before: { on: 409, past: { 'en fallback': 10, 'en wider': 116, 'th fallback': 0, 'th wider': 0 }, samePoints: true },
+      on: 409,
+      past: { 'en fallback': 0, 'en wider': 0, 'th fallback': 0, 'th wider': 0 },
+      above100: { 'en fallback': [], 'en wider': [] },
+      inCard: 0.031,
+      sideways: 0,
+    },
+    at100: { 'en fallback': [], 'en wider': [] },
+  },
 };
 
 const LANG_FONTS = ['en fallback', 'en wider', 'th fallback', 'th wider'];
@@ -604,12 +625,28 @@ describe('T43 tester: left over, outside the ticket\'s done-when', () => {
     }
   });
 
-  test('at 100 % (and up to 100.4 %) on 280 to 288 px, the English batch card stays inside the page\'s content edge', {
-    todo: 'not met, before or after T43 (outside the ticket: its widths are 320, 360 and 414 px and its sizes 1 % steps): the sheet is 15em to 15.4em, the query is off, and the T35 brew date row needs 14.95em + 2 px (Inter) or 15.36em + 2 px (DejaVu Sans). Up to 1.2 px past with the fallback font, 7.7 px with DejaVu Sans; also with page zoom wherever the zoomed screen is 280 to 288 CSS px wide. Never scrolls the page.',
-  }, () => {
+  // Was a todo until T45: not met, before or after T43 (outside T43's
+  // ticket: its widths were 320, 360 and 414 px and its sizes 1 % steps).
+  // The sheet is 15em to 15.4em there, the query is off, and the T35 brew
+  // date row needs 14.95em + 2 px (Inter) or 15.36em + 2 px (DejaVu Sans):
+  // up to 1.2 px past with the fallback font, 7.7 px with DejaVu Sans, also
+  // with page zoom wherever the zoomed screen is 280 to 288 CSS px wide
+  // (MEASURED.at100, MEASURED.ramp.after.above100). T45 lets the brew date
+  // box go under its label where the two don't fit side by side (screen
+  // only, no query); this run again on T45's docs/ is MEASURED.t45.
+  test('at 100 % (and up to 100.4 %) on 280 to 288 px, the English batch card stays inside the page\'s content edge', () => {
+    const t = MEASURED.t45;
     for (const k of ['en fallback', 'en wider']) {
-      assert.deepEqual(MEASURED.at100[k], [], `${k} at 100 %: ${MEASURED.at100[k].join(' ')}`);
-      assert.deepEqual(MEASURED.ramp.after.above100[k], [], `${k} just above 100 %`);
+      assert.deepEqual(t.at100[k], [], `${k} at 100 %: ${t.at100[k].join(' ')}`);
+      assert.deepEqual(t.ramp.above100[k], [], `${k} just above 100 %`);
     }
+    for (const k of LANG_FONTS) assert.equal(t.ramp.past[k], 0, k);
+    assert.ok(t.ramp.inCard < 0.05);
+    assert.equal(t.ramp.sideways, 0);
+    // The same points as the T43 run, with the query on at the same ones;
+    // and before T45 the run found what it found after T43.
+    assert.equal(t.ramp.points, MEASURED.ramp.points);
+    assert.equal(t.ramp.on, MEASURED.ramp.after.on);
+    assert.deepEqual(t.ramp.before, { on: MEASURED.ramp.after.on, past: MEASURED.ramp.after.past, samePoints: true });
   });
 });

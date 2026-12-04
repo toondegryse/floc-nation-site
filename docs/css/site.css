@@ -1249,6 +1249,34 @@ button[aria-disabled="true"]:hover,
   margin-top: 0.25rem;
 }
 
+/* T45: the brew date row on a 280 to 288 px screen. Out of the large-text
+   layout (below), the row is the label's first word, a 0.5rem gap and the
+   10rem box, side by side: 14.95em and 2px across the card with the
+   fallback font, 15.36em and 2px with a font wider than Manrope. At 100 %
+   text on a 280 to 288 px screen, or a bigger phone zoomed to that width,
+   the sheet is 15em to 15.5em, so "The batch" card ran up to 8px into the
+   page's right gutter. Now the box goes on the line under its label where
+   the two don't fit side by side, and only there: the browser starts a new
+   line only when the label's longest word, the gap and the box are wider
+   than the row, and when they fit the label takes the room the box leaves,
+   as before. No query, so it holds at any text size and with any font.
+   The same goes for Batch size and Boil length, which always fit at
+   100 %. In the large-text layout every label is on its own line already:
+   its flex-basis of 100% there still wins, as :where() adds no weight.
+   Both rules start with the same :where(), so a browser too old to read
+   it drops both and keeps the row as it was (one rule without the other
+   would put the box under "Brew date" on wider screens too). Screen only:
+   on paper the rows always fit, and print stays as it was. */
+@media screen {
+  :where(.log-row > .log-field:not(.log-field--grow)) {
+    flex-wrap: wrap;
+  }
+
+  :where(.log-row > .log-field:not(.log-field--grow)) > label {
+    flex: 1 1 0;
+  }
+}
+
 /* Large text (T41). With the phone's text at 150 or 200 %, the sheet's rows
    no longer fit a card: the brew date box alone is 10rem, and a step's boxes
    sit 1.625rem in. The cards grew past the screen, and the page scrolled
