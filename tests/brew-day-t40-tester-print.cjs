@@ -512,7 +512,13 @@ async function main() {
   process.exitCode = bad.length ? 1 : 0;
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exitCode = 2;
-});
+// T44 tester: run by hand as before; required (brew-day-t44-tester-print.cjs),
+// it only hands over its fills and checks.
+if (require.main === module) {
+  main().catch((err) => {
+    console.error(err);
+    process.exitCode = 2;
+  });
+}
+
+module.exports = { POOL, SHORT, BOX, HEADING, fill, words, lines96, toLines, check, printStyles, expectedPrint };
