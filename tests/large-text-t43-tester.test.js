@@ -1,9 +1,18 @@
 // T43 tester checks: the brew day sheet's cards stay inside the page at
-// in-between text sizes (docs/css/site.css at 693ab6a, against 56d1509).
+// in-between text sizes (docs/css/site.css at 693ab6a and, after review 1,
+// at f7007eb, against 56d1509).
 //
-// The builder's tests (large-text-t43.test.js) pin the query's text and
-// model it with a regular expression. These tests:
-//   - read the query out of site.css and work it out with a small calc()
+// 693ab6a had one query, "(width < 15em) or (width < calc(...))". f7007eb
+// splits it into T41's "(width < 15em)" rule and a "(width < calc(...))"
+// rule, both holding the same eight rules, so a browser that can't read the
+// calc() still has T41's switch. The large-text layout is on wherever either
+// rule is on; for a browser that reads both that is the same switch as
+// 693ab6a's, and Chromium gave the same results on every run repeated
+// (MEASURED.review2).
+//
+// The builder's tests (large-text-t43.test.js) pin the queries' text and
+// model them with a regular expression. These tests:
+//   - read the queries out of site.css and work them out with a small calc()
 //     reader (calc, clamp, min, max; + - * /; em and px), so they hold for
 //     any way of writing the same switch and fail for a different one;
 //   - check that the model agrees with Chromium, point for point counts,
@@ -20,14 +29,18 @@
 // three ways: the root font size, the browser's own text size (CDP
 // Page.setFontSizes) and page zoom at 100 % text (CSS zoom on the root).
 //
-// Two todos record what is left, both outside the ticket's done-when:
-//   - in a browser that can't read the calc() part, the large-text layout
-//     is lost, not kept at 15em: in Chromium a container query with any
-//     part it can't read never matches, even when another part of its "or"
-//     is true (MEASURED.query);
-//   - at 100 % on 280 to 287 px (and up to 100.4 % on 281 to 288 px, or the
-//     same sheet width under page zoom) the English batch card still runs
-//     into the right gutter, as it did before T43.
+// Review 2 (f7007eb), same browser: the query probe (--mode query) with
+// site.css's two rules and with its calc() rule made unreadable five ways;
+// the ticket's grid, the browser's own text size, the 100 % compare and the
+// print grid again; and the ticket's grid with the calc() rule made
+// unreadable four ways in a copy of docs/ (MEASURED.fallback).
+//
+// One todo records what is left, outside the ticket's done-when (ticket
+// T45): at 100 % on 280 to 287 px (and up to 100.4 % on 281 to 288 px, or
+// the same sheet width under page zoom) the English batch card still runs
+// into the right gutter, as it did before T43. The other todo of review 1
+// (a browser that can't read the calc() lost the large-text layout
+// altogether) is met since f7007eb.
 //
 // Node's built-in runner only, no packages.
 
@@ -56,8 +69,11 @@ function containerRules(css) {
       i += 1;
     }
     const body = css.slice(re.lastIndex, i - 1);
-    const rules = [...body.matchAll(/([^{}]+)\{[^{}]*\}/g)].map((r) => r[1].trim().replace(/\s+/g, ' '));
-    out.push({ prelude: m[1].replace(/\s+/g, ' '), rules });
+    const found = [...body.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    const rules = found.map((r) => r[1].trim().replace(/\s+/g, ' '));
+    // Each rule whole, selector and declarations, spaces made even.
+    const texts = found.map((r) => `${r[1]}{${r[2]}}`.replace(/\s+/g, ' ').replace(/\s*([{};:,])\s*/g, '$1').trim());
+    out.push({ prelude: m[1].replace(/\s+/g, ' '), rules, texts });
   }
   return out;
 }
@@ -146,32 +162,25 @@ function queryOn(prelude, W, R) {
   return joins.every((j) => j === 'or') ? each.some(Boolean) : each.every(Boolean);
 }
 
-// The large-text layout is on when any of the sheet's queries is (T43 has
-// one; a T41 rule beside a calc() one would be two, with the same rules).
+// The large-text layout is on when any of the sheet's queries is (since
+// f7007eb two: T41's rule and the calc() one, with the same rules inside).
 const T41 = 'sheet (width < 15em)';
 const on = (W, R) => QUERIES.some((q) => queryOn(q.prelude, W, R));
 const onT41 = (W, R) => queryOn(T41, W, R);
-/** The switch: the narrowest sheet, in px, where a query is off. */
-const switchOf = (prelude, R) => {
+/** The switch: the narrowest sheet, in px, where onAt(W) is off. */
+const switchBy = (onAt, R) => {
   let lo = 0;
   let hi = 100 * R;
   for (let k = 0; k < 80; k += 1) {
     const mid = (lo + hi) / 2;
-    if (queryOn(prelude, mid, R)) lo = mid;
+    if (onAt(mid)) lo = mid;
     else hi = mid;
   }
   return hi;
 };
-const switchPx = (R) => {
-  let lo = 0;
-  let hi = 100 * R;
-  for (let k = 0; k < 80; k += 1) {
-    const mid = (lo + hi) / 2;
-    if (on(mid, R)) lo = mid;
-    else hi = mid;
-  }
-  return hi;
-};
+/** Where any of the preludes is on (Chromium's own reading of them). */
+const switchOf = (preludes, R) => switchBy((W) => preludes.some((p) => queryOn(p, W, R)), R);
+const switchPx = (R) => switchBy((W) => on(W, R), R);
 
 // The sheet on a phone (below 40em): the screen less two 1.25rem gutters,
 // both in Chromium's 1/64 px layout units.
@@ -269,29 +278,69 @@ const MEASURED = {
   // fact it keeps per printout (pages, heading page, run-on, ruled lines'
   // page, problems) matched case by case.
   print: { printouts: 1248, problems: { before: 0, after: 0 }, different: 0, factsDifferent: 0 },
-  // --mode query: the query in a bare page, against the model, at 11 text
-  // sizes (12 to 32 px) and widths around each switch (175 points each).
-  // wrong: points where Chromium differs from the model. For the parts an
-  // older browser might not read, the model is T41's 15em (what the comment
-  // in site.css says happens); Chromium instead never matches them.
+  // --mode query (review 2, on f7007eb): the queries in a bare page, against
+  // the model, at 11 text sizes (12 to 32 px) and widths around each switch
+  // (175 points each). Each variant is one or more rules marking the same
+  // child; kept: rules Chromium kept, of rules. wrong: points where Chromium
+  // differs from the model. Where the calc() can't be read the model is
+  // T41's 15em (what the site.css comment says happens).
   query: {
-    conditionText: 'sheet (width < 15em) or (width < calc(15em + clamp(0px, 100em - 1600px, 1em)))',
-    rulesInside: 8,
+    // Chromium's conditionText for each @container rule in site.css.
+    conditionTexts: ['sheet (width < 15em)', 'sheet (width < calc(15em + clamp(0px, 100em - 1600px, 1em)))'],
+    rulesInside: [8, 8],
+    // The rules inside, as Chromium serialises them, the same in both.
+    insideSame: true,
     variants: {
-      site: { kept: true, wrong: 0 },
-      calcOnly: { kept: true, wrong: 0 },
-      t41: { kept: true, wrong: 0 },
-      orTrue: { kept: true, wrong: 0 },
-      noCalc: { kept: true, wrong: 36, onWhereModelOff: 0 },
-      noClamp: { kept: true, wrong: 36, onWhereModelOff: 0 },
-      badFeature: { kept: true, wrong: 36, onWhereModelOff: 0 },
-      badTokens: { kept: true, wrong: 36, onWhereModelOff: 0 },
-      unknownFirst: { kept: true, wrong: 36, onWhereModelOff: 0 },
-      noOr: { kept: false, wrong: 0 },
+      // site.css's rules (two since f7007eb).
+      site: { rules: 2, kept: 2, wrong: 0 },
+      calcOnly: { rules: 1, kept: 1, wrong: 0 },
+      t41: { rules: 1, kept: 1, wrong: 0 },
+      // site.css's two rules with the calc() rule unreadable: "kalc(",
+      // "klamp(", "(wydth <", "(width < 15em +)", and a prelude so wrong
+      // the rule is dropped. T41's switch every time.
+      twoNoCalc: { rules: 2, kept: 2, wrong: 0 },
+      twoNoClamp: { rules: 2, kept: 2, wrong: 0 },
+      twoBadFeature: { rules: 2, kept: 2, wrong: 0 },
+      twoBadTokens: { rules: 2, kept: 2, wrong: 0 },
+      twoDropped: { rules: 2, kept: 1, wrong: 0 },
+      // 693ab6a's one query, and review 1's variants of it (the same counts
+      // as in review 1): any part it can't read and the rule never matches.
+      one: { rules: 1, kept: 1, wrong: 0 },
+      orTrue: { rules: 1, kept: 1, wrong: 0 },
+      noCalc: { rules: 1, kept: 1, wrong: 36, onWhereModelOff: 0 },
+      noClamp: { rules: 1, kept: 1, wrong: 36, onWhereModelOff: 0 },
+      badFeature: { rules: 1, kept: 1, wrong: 36, onWhereModelOff: 0 },
+      badTokens: { rules: 1, kept: 1, wrong: 36, onWhereModelOff: 0 },
+      unknownFirst: { rules: 1, kept: 1, wrong: 36, onWhereModelOff: 0 },
+      noOr: { rules: 1, kept: 0, wrong: 0 },
     },
     // Points (of 175) where T41's 15em alone is on: all 36 are off when the
     // rule has a part Chromium can't read.
     t41On: 36,
+  },
+  // Review 2: --mode grid on copies of f7007eb's docs/ with the calc() rule
+  // made unreadable ("kalc(", "klamp(", "(wydth <", "(width < 15em +)"),
+  // the ticket's whole grid (8 states). on: points with the large-text
+  // layout on; past: points with a card past the content edge. All four
+  // gave every number of the 56d1509 run (MEASURED.grid.before), point for
+  // point: T41's layout, as it was before T43.
+  fallback: Object.fromEntries(['kalc', 'klamp', 'wydth', 'badTokens'].map((k) => [k, {
+    'en fallback': { on: 1688, past: 8 }, 'en wider': { on: 1688, past: 72 }, 'th fallback': { on: 1688, past: 0 }, 'th wider': { on: 1688, past: 0 },
+  }])),
+  // Review 2: runs repeated on f7007eb (two rules), each set beside the
+  // same run on 693ab6a (one query) above. same: every number the run keeps
+  // (per language and font: points, on, cards past and where, the most past,
+  // inside cards, sideways, the worst points) is equal. Not repeated, as the
+  // CSS is the same for a browser that reads both rules and the runs below
+  // were the same: edge, ramp, zoom.
+  review2: {
+    commit: 'f7007eb',
+    grid: { points: 2424, on: 1856, past: 0, same: true },
+    browserText: { grid: { on: 304, same: true }, fine: { on: 2386, same: true } },
+    normal: { pages: 16, widths: 301, states: 46, compared: 13846, boxes: 4516806, differ: 0, sideways: 0 },
+    // brew-day-t40-tester-print.cjs on f7007eb; before: the 56d1509 run of
+    // review 1. --compare "1248 the same"; facts matched by case key.
+    print: { printouts: 1248, problems: { before: 0, after: 0 }, different: 0, factsDifferent: 0 },
   },
 };
 
@@ -299,7 +348,7 @@ const LANG_FONTS = ['en fallback', 'en wider', 'th fallback', 'th wider'];
 
 // ==========================================================================
 describe('T43 tester: the query, worked out from site.css', () => {
-  test('every container query in site.css is on the sheet, made of (width < length) parts joined by "or", and holds the same eight rules', () => {
+  test('every container query in site.css is on the sheet, made of (width < length) parts joined by "or", and holds the same eight rules, declaration for declaration', () => {
     assert.ok(QUERIES.length >= 1);
     for (const q of QUERIES) {
       const { name, parts, joins } = splitQuery(q.prelude);
@@ -308,6 +357,7 @@ describe('T43 tester: the query, worked out from site.css', () => {
       for (const p of parts) assert.match(p, /^\(width < .+\)$/);
       assert.equal(q.rules.length, 8, q.prelude);
       assert.deepEqual(q.rules, QUERIES[0].rules);
+      assert.deepEqual(q.texts, QUERIES[0].texts, q.prelude);
     }
     // The model reads T41's query too.
     assert.equal(onT41(239.98, 16), true);
@@ -419,7 +469,7 @@ describe('T43 tester: what the query can reach', () => {
 });
 
 // ==========================================================================
-describe('T43 tester: measured in Chromium, 56d1509 against 693ab6a', () => {
+describe('T43 tester: measured in Chromium, 56d1509 against 693ab6a and f7007eb', () => {
   test('on the ticket\'s grid no card runs past the page\'s content edge after T43, in English or Thai, with either font, in any setup, blank or filled; before, the English batch card did', () => {
     for (const k of LANG_FONTS) assert.deepEqual(MEASURED.grid.after.past[k], [0, 0], k);
     assert.ok(MEASURED.grid.before.past['en fallback'][0] > 0 && MEASURED.grid.before.past['en wider'][1] > 7);
@@ -476,42 +526,80 @@ describe('T43 tester: measured in Chromium, 56d1509 against 693ab6a', () => {
     assert.equal(MEASURED.print.problems.after, MEASURED.print.problems.before);
   });
 
-  test('Chromium keeps the query with its eight rules, and its own reading of it switches where site.css\'s does at every text size', () => {
-    assert.equal(MEASURED.query.rulesInside, 8);
-    for (const q of QUERIES) assert.equal(q.rules.length, MEASURED.query.rulesInside);
+  test('after review 1 (f7007eb, two rules) Chromium gives what it gave at 693ab6a (one query): the ticket\'s grid, the browser\'s own text size, every page at 100 %, and print', () => {
+    const r = MEASURED.review2;
+    assert.equal(r.grid.same, true);
+    assert.equal(r.grid.points, MEASURED.grid.points);
+    assert.equal(r.grid.on, MEASURED.grid.after.on * MEASURED.grid.states);
+    assert.equal(r.grid.past, 0);
+    for (const k of ['grid', 'fine']) assert.equal(r.browserText[k].same, true, k);
+    assert.equal(r.browserText.grid.on, MEASURED.browserText.grid.after.on * MEASURED.grid.states);
+    assert.equal(r.browserText.fine.on, MEASURED.browserText.fine.after.on);
+    assert.deepEqual(r.normal, MEASURED.normal);
+    assert.deepEqual(r.print, MEASURED.print);
+  });
+
+  test('Chromium keeps both queries with their eight rules each, and its own reading of them switches where site.css\'s does at every text size', () => {
+    assert.equal(MEASURED.query.conditionTexts.length, QUERIES.length);
+    assert.deepEqual(MEASURED.query.rulesInside, QUERIES.map((q) => q.rules.length));
+    assert.equal(MEASURED.query.insideSame, true);
     for (let R = 8; R <= 64; R += 0.01) {
-      const [a, b] = [switchOf(MEASURED.query.conditionText, R), switchPx(R)];
+      const [a, b] = [switchOf(MEASURED.query.conditionTexts, R), switchPx(R)];
       assert.ok(Math.abs(a - b) < 1e-6, `${R} px: ${a} against ${b}`);
     }
-    for (const k of ['site', 'calcOnly', 't41', 'orTrue']) assert.deepEqual(MEASURED.query.variants[k], { kept: true, wrong: 0 }, k);
+    assert.deepEqual(MEASURED.query.variants.site, { rules: QUERIES.length, kept: QUERIES.length, wrong: 0 });
+    for (const k of ['calcOnly', 't41', 'one', 'orTrue']) assert.deepEqual(MEASURED.query.variants[k], { rules: 1, kept: 1, wrong: 0 }, k);
   });
 
   test('in Chromium a container query with a part it can\'t read is kept but never matches, even where the other part of its "or" is true', () => {
     for (const k of ['noCalc', 'noClamp', 'badFeature', 'badTokens', 'unknownFirst']) {
       const v = MEASURED.query.variants[k];
-      assert.equal(v.kept, true, k);
+      assert.equal(v.kept, 1, k);
       assert.equal(v.wrong, MEASURED.query.t41On, `${k}: off at every point where 15em alone is on`);
       assert.equal(v.onWhereModelOff, 0, k);
     }
-    assert.equal(MEASURED.query.variants.noOr.kept, false, 'a prelude it can\'t read at all is dropped');
+    assert.equal(MEASURED.query.variants.noOr.kept, 0, 'a prelude it can\'t read at all is dropped');
   });
 });
 
 // ==========================================================================
 describe('T43 tester: left over, outside the ticket\'s done-when', () => {
-  test('in a browser that can\'t read the calc() part, the large-text layout still switches on at T41\'s 15em', {
-    todo: 'not met: site.css says "(width < 15em) or" keeps the T41 switch in a browser that can\'t work the calc() out, but in Chromium 158 a container query with any part it can\'t read never matches (CSS Containment 3: a query with unknown features selects no container), so such a browser would lose the large-text layout at 150 and 200 % too. Only Chromium was tested; no browser that can\'t read this calc() is known.',
-  }, () => {
-    // Such a browser reads only the queries with no calc(); the others never
-    // match (MEASURED.query). The eight rules must still apply where T41's
-    // query was on.
+  // Was a todo until T43 review 2: at 693ab6a the one query's "(width <
+  // 15em) or" never matched in a browser that can't read the calc(), so the
+  // large-text layout was lost there. f7007eb gives the calc() a rule of its
+  // own and keeps T41's rule as it was.
+  test('in a browser that can\'t read the calc() part, the large-text layout still switches on at T41\'s 15em', () => {
+    // Such a browser reads only the queries with no function in them; the
+    // others never match (MEASURED.query). All eight rules must apply
+    // wherever T41's query is on, and only there.
     const readable = QUERIES.filter((q) => !/[a-z]+\(/.test(q.prelude));
-    for (const V of [320, 360]) {
-      for (const pct of [150, 200]) {
+    assert.ok(readable.length >= 1);
+    for (const R of [8, 12, R_OF(99), 16, R_OF(100.5), R_OF(101), R_OF(150), R_OF(200), 64]) {
+      const W = switchBy((w) => readable.some((q) => queryOn(q.prelude, w, R)), R);
+      assert.ok(Math.abs(W - 15 * R) < 1e-6, `${R} px: switches at ${W / R}em`);
+    }
+    for (const V of [320, 360, 414]) {
+      for (const pct of steps(100, 200, 1)) {
         const R = R_OF(pct);
-        assert.ok(onT41(sheetPx(V, R), R));
-        const applied = readable.filter((q) => queryOn(q.prelude, sheetPx(V, R), R)).flatMap((q) => q.rules);
-        assert.equal(applied.length, 8, `${V} px at ${pct} %: ${applied.length} of the 8 rules apply`);
+        const applied = readable.filter((q) => queryOn(q.prelude, sheetPx(V, R), R)).flatMap((q) => q.texts);
+        assert.equal(applied.length, onT41(sheetPx(V, R), R) ? 8 : 0, `${V} px at ${pct} %`);
+        if (applied.length) assert.deepEqual(applied, QUERIES[0].texts);
+      }
+    }
+    // Chromium, with the calc() rule made unreadable five ways in a bare
+    // page: T41's switch at every point.
+    for (const k of ['twoNoCalc', 'twoNoClamp', 'twoBadFeature', 'twoBadTokens', 'twoDropped']) {
+      assert.equal(MEASURED.query.variants[k].wrong, 0, k);
+    }
+    // And on the brew day sheet, four ways, on the ticket's grid: on at
+    // T41's points in every state, so the cards are where they were at
+    // 56d1509 (the batch card runs past only where it did then).
+    const points = [320, 360, 414].flatMap((V) => steps(100, 200, 1).map((pct) => [V, R_OF(pct)]));
+    const t41Points = points.filter(([V, R]) => onT41(sheetPx(V, R), R)).length;
+    for (const [k, f] of Object.entries(MEASURED.fallback)) {
+      for (const lf of LANG_FONTS) {
+        assert.equal(f[lf].on, t41Points * MEASURED.grid.states, `${k} ${lf}`);
+        assert.equal(f[lf].past, MEASURED.grid.before.past[lf][0], `${k} ${lf}`);
       }
     }
   });

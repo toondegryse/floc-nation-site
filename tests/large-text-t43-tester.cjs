@@ -28,9 +28,12 @@
 //                   element's box: 280 to 480 px (1 px steps) and 488 to
 //                   1280 px (8 px steps); the brew day pages in every setup,
 //                   blank and filled, both fonts; the others as they load
-//   --mode query    how Chromium reads the query: the rule in the CSSOM, the
-//                   query against a model at the switch, and variants with
-//                   a part an older browser might not understand
+//   --mode query    how Chromium reads the queries: every @container rule in
+//                   site.css in the CSSOM, the rules against a model at the
+//                   switch (on where any of them is on), and variants with a
+//                   part an older browser might not understand: site.css's
+//                   rules with the calc() rule made unreadable, and 693ab6a's
+//                   one query with the same parts unreadable
 //
 //   filters: --langs en  --fonts wider  --widths 320  --setups biab
 //            --fills blank  --base DIR (zoom, normal: the copy to compare)
@@ -47,6 +50,11 @@
 // docs/ made with git archive 56d1509 docs and git archive 693ab6a docs;
 // grid, edge, ramp and browser once on each (--docs), zoom and normal with
 // --base the 56d1509 copy and --docs the 693ab6a one, query on 693ab6a.
+// Review 2 (f7007eb): a git archive f7007eb docs copy; query, grid and
+// browser on it, normal with --base the 56d1509 copy; grid again on four
+// copies of it with the calc() rule made unreadable (calc( to kalc(,
+// clamp( to klamp(, (width < to (wydth <, and the prelude made
+// "sheet (width < 15em +)"): the fallback.
 
 'use strict';
 
@@ -374,23 +382,39 @@ async function query() {
   const server = await serve(DOCS);
   const origin = `http://127.0.0.1:${server.address().port}`;
   const css = fs.readFileSync(path.join(DOCS, 'css', 'site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const site = /@container\s+([^{]+?)\s*\{/.exec(css)[1].replace(/\s+/g, ' ');
+  // Every @container rule in site.css (T43 after review 1: T41's 15em rule
+  // and a calc() rule, with the same rules inside).
+  const SITE = [...css.matchAll(/@container\s+([^{]+?)\s*\{/g)].map((m) => m[1].replace(/\s+/g, ' '));
+  const T41 = 'sheet (width < 15em)';
+  const CALC = 'calc(15em + clamp(0px, 100 * (1em - 16px), 1em))';
+  const CALC_RULE = SITE.find((q) => q.includes('calc(')) ?? '';
+  // Each variant is a list of preludes; every rule in it marks the same
+  // child, as site.css's rules all hold the same eight rules.
   const VARIANTS = {
-    site,
-    t41: 'sheet (width < 15em)',
-    calcOnly: 'sheet (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))',
-    // What a browser that can't read part two would see, short of dropping it.
-    noCalc: 'sheet (width < 15em) or (width < kalc(15em + clamp(0px, 100 * (1em - 16px), 1em)))',
-    noClamp: 'sheet (width < 15em) or (width < calc(15em + klamp(0px, 100 * (1em - 16px), 1em)))',
-    badFeature: 'sheet (width < 15em) or (wydth < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))',
-    badTokens: 'sheet (width < 15em) or (width < 15em +)',
+    site: SITE,
+    t41: [T41],
+    calcOnly: [`sheet (width < ${CALC})`],
+    // site.css's rules with its calc() rule made unreadable in each way a
+    // browser might fail to read it: the T41 rule must still switch at 15em.
+    twoNoCalc: SITE.map((q) => (q === CALC_RULE ? q.replace('calc(', 'kalc(') : q)),
+    twoNoClamp: SITE.map((q) => (q === CALC_RULE ? q.replace('clamp(', 'klamp(') : q)),
+    twoBadFeature: SITE.map((q) => (q === CALC_RULE ? q.replace('(width <', '(wydth <') : q)),
+    twoBadTokens: SITE.map((q) => (q === CALC_RULE ? 'sheet (width < 15em +)' : q)),
+    twoDropped: SITE.map((q) => (q === CALC_RULE ? 'sheet (width < 15em) oder (width < 16em)' : q)),
+    // 693ab6a's single query (review 1), and what a browser that can't read
+    // its part two would see, short of dropping it.
+    one: [`sheet (width < 15em) or (width < ${CALC})`],
+    noCalc: [`sheet (width < 15em) or (width < ${CALC.replace('calc(', 'kalc(')})`],
+    noClamp: [`sheet (width < 15em) or (width < ${CALC.replace('clamp(', 'klamp(')})`],
+    badFeature: [`sheet (width < 15em) or (wydth < ${CALC})`],
+    badTokens: ['sheet (width < 15em) or (width < 15em +)'],
     // Checks on the check: a known part that is always true, and the
     // unknown part first.
-    orTrue: 'sheet (width < 15em) or (width > 0px)',
-    unknownFirst: 'sheet (wydth < 1em) or (width < 15em)',
+    orTrue: ['sheet (width < 15em) or (width > 0px)'],
+    unknownFirst: ['sheet (wydth < 1em) or (width < 15em)'],
     // An engine that doesn't know "or" at all (not in parentheses): the
     // prelude itself is wrong, so the whole rule goes.
-    noOr: 'sheet (width < 15em) oder (width < 16em)',
+    noOr: ['sheet (width < 15em) oder (width < 16em)'],
   };
   const browserVersion = browser.version();
   const { context, page } = await open(origin, 400, 'fallback');
@@ -398,30 +422,40 @@ async function query() {
   const cssom = await page.evaluate(() => {
     const sheet = [...document.styleSheets].find((s) => s.href?.endsWith('site.css'));
     const rules = [...sheet.cssRules].filter((r) => r instanceof CSSContainerRule);
-    return rules.map((r) => ({ conditionText: r.conditionText, containerName: r.containerName, containerQuery: r.containerQuery, rules: r.cssRules.length }));
+    return rules.map((r) => ({ conditionText: r.conditionText, containerName: r.containerName, containerQuery: r.containerQuery, rules: r.cssRules.length, inside: [...r.cssRules].map((x) => x.cssText) }));
   });
   // A bare page: one container per variant and text size, the sheet's
-  // name and type, and a rule that marks the child when the query is on.
+  // name and type, and rules that mark the child when a query is on.
   const FONT_PX = [12, 15.5, 16, 16.04, 16.08, 16.16, 17, 18, 20, 24, 32];
-  const html = `<!doctype html><style>${Object.entries(VARIANTS).map(([k, q]) => `@container ${q} { .${k} > p { --on: 1; } }`).join('\n')}
+  const html = `<!doctype html><style>${Object.entries(VARIANTS).flatMap(([k, qs]) => qs.map((q) => `@container ${q} { .${k} > p { --on: 1; } }`)).join('\n')}
     div { container-name: sheet; container-type: inline-size; } p { --on: 0; margin: 0; }</style><body>${Object.keys(VARIANTS).map((k) => `<div class="${k}"><p>x</p></div>`).join('')}</body>`;
   await page.goto('about:blank'); // no CSP there, so the <style> applies
   await page.setContent(html);
   // Which rules Chromium kept, by the class their rule inside is for.
-  const kept = await page.evaluate(() => Object.fromEntries([...document.styleSheets[0].cssRules].filter((r) => r instanceof CSSContainerRule)
-    .map((r) => [r.cssRules[0].selectorText.split(' ')[0].slice(1), r.conditionText])));
+  const kept = await page.evaluate(() => {
+    const out = {};
+    for (const r of [...document.styleSheets[0].cssRules].filter((x) => x instanceof CSSContainerRule)) {
+      const k = r.cssRules[0].selectorText.split(' ')[0].slice(1);
+      (out[k] ??= []).push(r.conditionText);
+    }
+    return out;
+  });
   // The div's width as Chromium lays it out: whole 1/64 px (LayoutUnit).
   const lu = (W) => Math.floor(W * 64) / 64;
   const model = {
     site: (W, F) => W < Math.max(15 * F, 15 * F + Math.min(Math.max(0, 100 * (F - 16)), F)),
     t41: (W, F) => W < 15 * F,
   };
+  model.one = model.site;
   model.calcOnly = (W, F) => W < 15 * F + Math.min(Math.max(0, 100 * (F - 16)), F);
-  // As the builder meant it: the T41 switch kept where part two can't be read.
+  // Where the calc() can't be read: T41's switch, as the site.css comment
+  // says (true for the two rules; for 693ab6a's one query Chromium never
+  // matches instead, review 1).
+  for (const k of ['twoNoCalc', 'twoNoClamp', 'twoBadFeature', 'twoBadTokens', 'twoDropped']) model[k] = model.t41;
   for (const k of ['noCalc', 'noClamp', 'badFeature', 'badTokens', 'unknownFirst']) model[k] = model.t41;
   model.orTrue = () => true;
   model.noOr = () => false;
-  const results = Object.fromEntries(Object.keys(VARIANTS).map((k) => [k, { query: VARIANTS[k], kept: k in kept, conditionText: kept[k] ?? null, checked: 0, wrong: [] }]));
+  const results = Object.fromEntries(Object.keys(VARIANTS).map((k) => [k, { query: VARIANTS[k], rules: VARIANTS[k].length, kept: kept[k]?.length ?? 0, conditionText: kept[k] ?? [], checked: 0, wrong: [] }]));
   for (const F of FONT_PX) {
     const switches = [15 * F, 15 * F + Math.min(Math.max(0, 100 * (F - 16)), F), 16 * F];
     const Ws = [...new Set(switches.flatMap((s) => [s - 1, s - 0.25, s - 1 / 64, s, s + 1 / 64, s + 0.25, s + 1]))];
@@ -455,7 +489,7 @@ async function query() {
   }
   await context.close();
   server.close();
-  for (const [k, r] of Object.entries(results)) console.log(`${k}: kept ${r.kept} (${r.conditionText}), ${r.checked} checked, ${r.wrong.length} not as the model${r.wrong.length ? `:\n    ${r.wrong.join('\n    ')}` : ''}`);
+  for (const [k, r] of Object.entries(results)) console.log(`${k}: kept ${r.kept} of ${r.rules} (${r.conditionText.join(' | ')}), ${r.checked} checked, ${r.wrong.length} not as the model${r.wrong.length ? `:\n    ${r.wrong.join('\n    ')}` : ''}`);
   console.log(JSON.stringify({ browserVersion, cssom, fonts }, null, 1));
   return { browserVersion, cssom, kept, results, fonts };
 }
