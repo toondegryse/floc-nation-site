@@ -714,10 +714,13 @@ describe('site.css: the brew day sheet in print (T35)', () => {
     // left page 2 short. Measured in Chromium: 0 to 46 typed lines print
     // on two pages, or three once the typed lines need it, in both
     // languages on A4 and Letter; page 3 always has typed lines on it.
-    assert.equal(printDecl('.sheet__part--notes', 'break-inside'), 'auto');
-    assert.equal(printDecl('.sheet__part--notes', 'page-break-inside'), 'auto');
+    // T44: the script marks the notes that may run on (long notes, or no
+    // ruled lines left); short notes with ruled lines stay whole (T40).
+    const RUN_ON = '.sheet__part--notes.sheet__part--run-on';
+    assert.equal(printDecl(RUN_ON, 'break-inside'), 'auto');
+    assert.equal(printDecl(RUN_ON, 'page-break-inside'), 'auto');
     const at = (sel) => PRINT.findIndex((r) => r.selectors.includes(sel));
-    assert.ok(at('.sheet__part--notes') > at('.sheet__part'), 'the notes rule comes after the one for every part');
+    assert.ok(at(RUN_ON) > at('.sheet__part'), 'the run-on rule comes after the one for every part');
     // T40: the copy prints inline, so its lines are the notes part's lines
     // (with the ruled lines after them); orphans and widows moved there.
     assert.equal(printDecl('.sheet__part--notes', 'orphans'), '3');

@@ -16,6 +16,12 @@
  *      notes take eight lines on paper: each typed line takes the place of
  *      a ruled one (ruledLines() below), so long notes run on to a third
  *      page with their words, never with empty ruled lines alone.
+ *      T44: short notes with ruled lines left stay whole on paper. Long
+ *      notes (LONG_NOTES characters or more) and notes with no ruled lines
+ *      left may run on to the next page: the notes part gets the class
+ *      RUN_ON (notesRunOn() below), and the lines' box is hidden once every
+ *      ruled line is taken. Only that class and the hidden attribute
+ *      change; nothing shows on screen.
  *   3. An empty sheet on every fresh load. The text boxes have
  *      autocomplete="off", so browsers don't put them back after a reload
  *      or Back, but some put ticked boxes back. When the page is shown
@@ -54,6 +60,12 @@ export const IDS = Object.freeze({
   setupPart: 'setup-part',
   setupName: 'setup-name',
 });
+
+/** The notes part, around #notes-lines on both pages. */
+export const NOTES_PART = '.sheet__part--notes';
+
+/** The class the notes part gets when it may run on to the next page (T44). */
+export const RUN_ON = 'sheet__part--run-on';
 
 /**
  * The brewing setups (T42), in the order the page lists them, and the steps
@@ -159,6 +171,25 @@ export function notesForPrint(text) {
 export function ruledLines(printed, total) {
   const typed = printed === '' ? 0 : String(printed).split('\n').length;
   return Math.max(0, total - typed);
+}
+
+/**
+ * Long notes (T44): notes this many characters long or longer, as they go
+ * on the printout, run on to the next page even with ruled lines left
+ * under them.
+ */
+export const LONG_NOTES = 400;
+
+/**
+ * Whether the notes may run on to the next page on paper (T44), given the
+ * notes as they go on the printout (notesForPrint) and how many ruled lines
+ * print under them (ruledLines). Short notes with ruled lines left stay
+ * whole, so the ruled lines never print alone on a page (T40). Long notes,
+ * and notes with no ruled lines left, run on, so they don't jump whole to
+ * the next page and leave the page before half empty (T35). Pure.
+ */
+export function notesRunOn(printed, ruled) {
+  return ruled === 0 || String(printed ?? '').length >= LONG_NOTES;
 }
 
 /**
@@ -278,6 +309,7 @@ export function initPage(doc) {
   const notesPrint = doc.getElementById(IDS.notesPrint);
   const notesLines = doc.getElementById(IDS.notesLines);
   const rules = notesLines ? Array.from(notesLines.children) : [];
+  const notesPart = notesLines && typeof notesLines.closest === 'function' ? notesLines.closest(NOTES_PART) : null;
   const printButton = doc.getElementById(IDS.print);
 
   // 4. How do you brew? First, so the sheet shows the right steps from the start.
@@ -285,6 +317,9 @@ export function initPage(doc) {
 
   // 2. The notes on the printout. Empty notes leave #notes-print empty, and
   // all the ruled lines print; typed lines take the place of ruled ones.
+  // With every ruled line taken, the lines' box is hidden too, so it adds no
+  // empty line on paper. The notes part is marked when it may run on to the
+  // next page (T44); site.css keeps it whole otherwise.
   const copyNotes = () => {
     if (!notes || !notesPrint) return;
     const text = notesForPrint(notes.value);
@@ -293,6 +328,8 @@ export function initPage(doc) {
     rules.forEach((rule, i) => {
       rule.hidden = i >= keep;
     });
+    if (notesLines) setHidden(notesLines, keep === 0);
+    if (notesPart?.classList) notesPart.classList.toggle(RUN_ON, notesRunOn(text, keep));
   };
   if (notes && notesPrint) {
     copyNotes();

@@ -37,6 +37,11 @@
 //
 // The tests below keep what those runs relied on from changing unseen.
 // Node's built-in runner only; no packages.
+//
+// T44 (Fri 4 Dec) took out T40's two :has() rules (brew-day-page.js marks
+// the notes that may run on with a class, and hides the ruled lines' box
+// once every line is taken) and the grid above was run again; the lists
+// below are brought up to date and marked T44 (see brew-day-t44.test.js).
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -82,7 +87,7 @@ const RULES = cssRules(CSS);
 const PRINT = RULES.filter((r) => r.within.length === 1 && r.within[0] === '@media print');
 
 describe('T40 tester: what browsers without :has() drop', () => {
-  test('site.css has four :has() rules, T38\'s two for the converter\'s rows on screen and T40\'s two for the printed notes, so narrowing the T38 checks to .input-unit hides none', () => {
+  test('site.css has two :has() rules, T38\'s two for the converter\'s rows on screen (T44 took out T40\'s two for the printed notes), so narrowing the T38 checks to .input-unit hides none', () => {
     // The T38 checks (units-t38.test.js, units-t38-tester.test.js) used to
     // count every :has() rule; T40 narrowed them to the converter's rows.
     // This keeps the whole list, so a new :has() rule anywhere shows here.
@@ -90,24 +95,20 @@ describe('T40 tester: what browsers without :has() drop', () => {
     assert.deepEqual(withHas.map((r) => [r.within.join(' '), r.selectors]), [
       ['', ['.input-unit:has(> .input-unit__sign)']],
       ['', ['.input-unit:has(> .input-unit__sign) > input']],
-      ['@media print', ['.sheet__part--notes:has(.sheet__lines span:not([hidden]))']],
-      ['@media print', ['.sheet__copy:not([hidden]) ~ .sheet__lines:has(span:not([hidden]))']],
     ]);
   });
 
-  test('T40\'s :has() rules only keep the notes whole and lay the ruled lines out: nothing in them that a browser without :has() would need to show the notes', () => {
-    for (const r of PRINT.filter((x) => x.selectors.some((s) => s.includes(':has(') && s.includes('sheet')))) {
-      for (const [prop] of r.decls) assert.ok(['break-inside', 'page-break-inside', 'display', 'width', 'vertical-align'].includes(prop), `${r.selectors[0]} sets ${prop}`);
-    }
+  test('T44: no print rule for the sheet uses :has(), so a browser without :has() prints the notes as Chromium does', () => {
+    assert.deepEqual(PRINT.filter((x) => x.selectors.some((s) => s.includes(':has(') && s.includes('sheet'))).map((r) => r.selectors), []);
   });
 });
 
 describe('T40 tester: the print rules the Chromium runs checked', () => {
-  test('every print rule for the notes part, the notes copy and the ruled lines is the set checked on 3 Dec 2026 (if this changes, run tests/brew-day-t40-tester-print.cjs again and update the list)', () => {
+  test('every print rule for the notes part, the notes copy and the ruled lines is the set checked on 3 Dec 2026, as T44 changed it on 4 Dec (if this changes, run tests/brew-day-t40-tester-print.cjs again and update the list)', () => {
     const notesRules = PRINT.filter((r) => r.selectors.some((s) => /sheet__part--notes|sheet__copy|sheet__lines|sheet__textarea/.test(s)));
     assert.deepEqual(notesRules.map((r) => `${r.selectors.join(', ')} { ${r.decls.map(([p, v]) => `${p}: ${v}`).join('; ')} }`), [
-      '.sheet__part--notes { break-inside: auto; page-break-inside: auto; orphans: 3; widows: 3 }',
-      '.sheet__part--notes:has(.sheet__lines span:not([hidden])) { break-inside: avoid; page-break-inside: avoid }',
+      '.sheet__part--notes { orphans: 3; widows: 3 }',
+      '.sheet__part--notes.sheet__part--run-on { break-inside: auto; page-break-inside: auto }',
       '.sheet__copy:not([hidden]) + .sheet__textarea { display: none }',
       '.sheet__copy { padding: 0 var(--space-1); white-space: pre-wrap; -webkit-box-decoration-break: clone; box-decoration-break: clone }',
       '.sheet__copy:not([hidden]) { display: inline }',
@@ -116,7 +117,7 @@ describe('T40 tester: the print rules the Chromium runs checked', () => {
       '.sheet__lines span { display: block; height: 1.75rem; border-bottom: 1px solid var(--teal) }',
       '.sheet__lines span[hidden] { display: none }',
       '.sheet__copy[hidden] ~ .sheet__lines { display: none }',
-      '.sheet__copy:not([hidden]) ~ .sheet__lines:has(span:not([hidden])) { display: inline-block; width: 100%; vertical-align: top }',
+      '.sheet__copy:not([hidden]) ~ .sheet__lines:not([hidden]) { display: inline-block; width: 100%; vertical-align: top }',
     ]);
   });
 

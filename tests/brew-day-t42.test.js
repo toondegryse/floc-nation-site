@@ -430,7 +430,11 @@ for (const lang of LANGS) {
 
     test('the steps use the hidden attribute, never a style attribute or a class to hide them', () => {
       assert.doesNotMatch(html, /\sstyle=/);
-      assert.doesNotMatch(SCRIPT, /\.style\b|classList|className|setAttribute\(/);
+      assert.doesNotMatch(SCRIPT, /\.style\b|className|setAttribute\(/);
+      // T44: the one class the script sets is the notes part's run-on mark,
+      // for print only (it hides nothing); no step gets a class.
+      assert.deepEqual([...SCRIPT.matchAll(/classList\.\w+\([^;]*;/g)].map((m) => m[0]), ['classList.toggle(RUN_ON, notesRunOn(text, keep));']);
+      assert.equal(SCRIPT.match(/classList/g).length, 2, 'the toggle, and the guard before it');
     });
 
     test('every box in a setup step has its own visible label, tied to it, its name starting with the label (label in name)', () => {

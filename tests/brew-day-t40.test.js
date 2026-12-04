@@ -16,6 +16,12 @@
 // tests/brew-day-print-check.cjs (run by hand: every setup, blank to long
 // notes, A4 and Letter, both languages, at 100, 125, 150 and 200 %).
 // Node's built-in runner only; no packages.
+//
+// T44 (Fri 4 Dec) replaced T40's two :has() rules: brew-day-page.js now
+// marks the notes that may run on (long notes, or no ruled lines left) with
+// a class, and hides the ruled lines' box once every line is taken. The
+// checks below that named the :has() selectors are brought up to date and
+// marked T44; the new behaviour is tested in brew-day-t44.test.js.
 
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,24 +73,31 @@ const PRINT = RULES.filter((r) => r.media === 'print');
 const printRules = (selector) => PRINT.filter((r) => r.selectors.includes(selector));
 const printDecl = (selector, prop) => printRules(selector).filter((r) => r.decls[prop] !== undefined).at(-1)?.decls[prop];
 
-const NOTES_SHORT = '.sheet__part--notes:has(.sheet__lines span:not([hidden]))';
+// T44: no :has(). The notes part stays whole unless the script marks it to
+// run on, and the script hides the ruled lines' box once every line is taken.
+const NOTES = '.sheet__part--notes';
+const RUN_ON = '.sheet__part--notes.sheet__part--run-on';
 const COPY_SHOWN = '.sheet__copy:not([hidden])';
-const LINES_SHOWN = '.sheet__copy:not([hidden]) ~ .sheet__lines:has(span:not([hidden]))';
+const LINES_SHOWN = '.sheet__copy:not([hidden]) ~ .sheet__lines:not([hidden])';
 
 describe('T40: no page of ruled lines alone, printed at any scale', () => {
   test('notes that still have ruled lines stay whole on paper, with their heading', () => {
-    assert.equal(printDecl(NOTES_SHORT, 'break-inside'), 'avoid');
-    assert.equal(printDecl(NOTES_SHORT, 'page-break-inside'), 'avoid');
+    // T44: like every part (.sheet__part), unless the script marks them.
+    assert.equal(printDecl('.sheet__part', 'break-inside'), 'avoid');
+    assert.equal(printDecl('.sheet__part', 'page-break-inside'), 'avoid');
+    assert.equal(printDecl(NOTES, 'break-inside'), undefined);
+    assert.equal(printDecl(NOTES, 'page-break-inside'), undefined);
   });
 
   test('long notes, with every ruled line taken, still run on to the next page (T35)', () => {
-    assert.equal(printDecl('.sheet__part--notes', 'break-inside'), 'auto');
-    assert.equal(printDecl('.sheet__part--notes', 'page-break-inside'), 'auto');
+    // T44: the script marks them (and long notes with ruled lines left).
+    assert.equal(printDecl(RUN_ON, 'break-inside'), 'auto');
+    assert.equal(printDecl(RUN_ON, 'page-break-inside'), 'auto');
   });
 
   test('the heading keeps three lines with it, and a page the notes run on to starts with at least three', () => {
-    assert.equal(printDecl('.sheet__part--notes', 'orphans'), '3');
-    assert.equal(printDecl('.sheet__part--notes', 'widows'), '3');
+    assert.equal(printDecl(NOTES, 'orphans'), '3');
+    assert.equal(printDecl(NOTES, 'widows'), '3');
     assert.equal(printDecl('h2', 'break-after'), 'avoid', 'the heading stays with the lines under it');
   });
 
@@ -113,8 +126,10 @@ describe('T40: no page of ruled lines alone, printed at any scale', () => {
   });
 
   test('with every ruled line taken, the lines stay an empty block, not an empty line at the end of the notes', () => {
+    // T44: the script hides the lines' box then (brew-day-t44.test.js), so
+    // the inline-block rule, which needs it shown, leaves it alone.
     const inline = PRINT.filter((r) => r.decls.display === 'inline-block' && r.selectors.some((s) => s.includes('sheet__lines')));
-    assert.deepEqual(inline.map((r) => r.selectors), [[LINES_SHOWN]], 'only while a ruled line shows');
+    assert.deepEqual(inline.map((r) => r.selectors), [[LINES_SHOWN]], 'only while the lines\' box shows');
   });
 
   test('without JavaScript the textarea prints as the notes box and the ruled lines stay off', () => {
@@ -128,17 +143,13 @@ describe('T40: no page of ruled lines alone, printed at any scale', () => {
     }
   });
 
-  test('the sheet\'s :has() rules are print only, one selector each, so browsers without :has() drop just them and print as T35 did', () => {
+  test('T44: the sheet has no :has() rules left, so browsers without :has() print the notes as Chromium does', () => {
     const withHas = RULES.filter((r) => r.selectors.some((s) => s.includes(':has(') && /sheet/.test(s)));
-    assert.deepEqual(withHas.map((r) => r.selectors), [[NOTES_SHORT], [LINES_SHOWN]]);
-    for (const r of withHas) {
-      assert.equal(r.media, 'print', r.selectors[0]);
-      for (const p of Object.keys(r.decls)) assert.ok(['break-inside', 'page-break-inside', 'display', 'width', 'vertical-align'].includes(p), `${r.selectors[0]} { ${p} }`);
-    }
+    assert.deepEqual(withHas.map((r) => r.selectors), []);
   });
 
   test('nothing T40 adds reaches the screen', () => {
-    for (const sel of [NOTES_SHORT, COPY_SHOWN, LINES_SHOWN]) {
+    for (const sel of [RUN_ON, COPY_SHOWN, LINES_SHOWN]) {
       for (const r of RULES.filter((x) => x.selectors.includes(sel))) {
         if (sel === COPY_SHOWN && r.decls.display === undefined) continue;
         assert.equal(r.media, 'print', sel);
