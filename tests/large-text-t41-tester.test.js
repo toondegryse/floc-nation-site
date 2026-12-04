@@ -203,12 +203,13 @@ describe('T41 tester: the new rules reach every element they are for, on all 16 
 
 // ==========================================================================
 describe('T41 tester: the brew day query follows the reader\'s text size', () => {
-  const QUERY = RULES.map((r) => r.within.find((w) => w.startsWith('@container'))).find(Boolean);
-  // T43: "(width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em -
-  // 16px), 1em)))": 15em at 16px text, and up to 1em more above it.
-  const PARTS = /^@container sheet \(width < ([\d.]+)em\) or \(width < calc\(([\d.]+)em \+ clamp\(0px, ([\d.]+) \* \(1em - ([\d.]+)px\), ([\d.]+)em\)\)\)$/.exec(QUERY);
-  const QUERY_EM = Number(PARTS?.[1]);
-  const [RAMP, DEFAULT_PX, EXTRA_EM] = [3, 4, 5].map((i) => Number(PARTS?.[i]));
+  // T43: two rules with the same rules inside, T41's "(width < 15em)" and
+  // "(width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))": 15em at
+  // 16px text, and up to 1em more above it. On where either is.
+  const QUERIES = [...new Set(RULES.flatMap((r) => r.within).filter((w) => w.startsWith('@container')))];
+  const QUERY_EM = Number(/^@container sheet \(width < ([\d.]+)em\)$/.exec(QUERIES[0])?.[1]);
+  const PARTS = /^@container sheet \(width < calc\(([\d.]+)em \+ clamp\(0px, ([\d.]+) \* \(1em - ([\d.]+)px\), ([\d.]+)em\)\)\)$/.exec(QUERIES[1] ?? '');
+  const [RAMP, DEFAULT_PX, EXTRA_EM] = [2, 3, 4].map((i) => Number(PARTS?.[i]));
   const GUTTER_REM = Number(/^([\d.]+)rem$/.exec(top(':root', '--gutter'))[1]);
   /** The sheet's width on a phone (below 40em) with the root text at R px. */
   const sheetWidth = (V, R) => V - 2 * GUTTER_REM * R;
@@ -237,7 +238,8 @@ describe('T41 tester: the brew day query follows the reader\'s text size', () =>
       }
     }
     assert.equal(QUERY_EM, 15);
-    assert.equal(Number(PARTS[2]), QUERY_EM, 'the calc() starts from the same 15em');
+    assert.equal(QUERIES.length, 2);
+    assert.equal(Number(PARTS[1]), QUERY_EM, 'the calc() starts from the same 15em');
   });
 
   test('the query switches on above 108.1 % text on a 320 px phone and above 121.6 % on 360 px (114.3 and 128.6 % at T41), so it covers 150 % and 200 % on both', () => {

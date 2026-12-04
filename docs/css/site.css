@@ -1272,11 +1272,58 @@ button[aria-disabled="true"]:hover,
    100px for each 1px of text above 16px, so all of it is there from about
    101 %. At 100 % it adds nothing: the switch stays at 15em and nothing
    moves on any screen (a plain 16em would: a 280 px screen gives a 15em
-   sheet). "(width < 15em) or" keeps the T41 switch in a browser that can't
-   work the calc() out. */
-@container sheet (width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em))) {
+   sheet). That is the second rule below.
+   Why two rules with the same eight rules inside: a browser that can't read
+   one part of a container query doesn't skip that part, it never matches the
+   whole query. So the calc() has a rule of its own, and T41's 15em rule
+   stays as it was: a browser that can't read the calc() still switches at
+   15em. A browser that reads both gets the same eight rules from either;
+   the calc() is never below 15em, so the second rule only adds 15em to 16em.
+   Change both together (tests/large-text-t43.test.js checks they match). */
+@container sheet (width < 15em) {
   /* A card is never wider than the sheet, and nothing in a row is wider
      than the row (a gravity box is 6rem, a hint has long words). */
+  .sheet > *,
+  .log-row > * {
+    min-width: 0;
+  }
+
+  .log-row > .log-field {
+    flex-wrap: wrap;
+  }
+
+  .log-row__fields > .log-field {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .log-row > .log-field > label,
+  .log-row__fields > .log-field > label {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .log-field input[type="text"] {
+    max-width: 100%;
+  }
+
+  .log-row__fields,
+  .log-row__hint {
+    padding-left: 0;
+  }
+
+  .log-row--addition .log-row__fields {
+    flex-basis: 100%;
+  }
+
+  .log-row--addition > .choice {
+    margin-top: 0;
+  }
+}
+
+/* T43: the same eight rules, from 15em up to 16em when the text is above
+   100 % (see above). */
+@container sheet (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em))) {
   .sheet > *,
   .log-row > * {
     min-width: 0;

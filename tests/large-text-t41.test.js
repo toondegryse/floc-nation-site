@@ -100,10 +100,11 @@ const rem = (v) => {
 
 const WIDE = '@media (min-width: 40em)';
 const PRINT = '@media print';
-// T43: the switch moves to 16em once the text is larger than the browser's
-// default (16px); at 100 % it stays at 15em. tests/large-text-t43.test.js
-// pins the new part.
-const QUERY = '@container sheet (width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))';
+const QUERY = '@container sheet (width < 15em)';
+// T43: a second rule with the same eight rules inside switches at 16em once
+// the text is larger than the browser's default (16px); at 100 % it is 15em
+// too. tests/large-text-t43.test.js pins it.
+const QUERY_T43 = '@container sheet (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))';
 
 // --------------------------------------------------------------------------
 // Sizes from the stylesheet, in px, for a root text size R and a screen V.
@@ -270,24 +271,26 @@ describe('T41: the brew day sheet with large text', () => {
     assert.equal(decl('.sheet', 'container-type', [PRINT]), 'normal');
   });
 
-  test('one container query, @container sheet (width < 15em) or (T43) the 16em switch above 100 % text, with exactly these rules', () => {
+  test('the container query @container sheet (width < 15em), and (T43) its 16em twin above 100 % text, each with exactly these rules', () => {
     const queries = [...new Set(RULES.flatMap((r) => r.within).filter((w) => w.startsWith('@container')))];
-    assert.deepEqual(queries, [QUERY]);
-    const inQuery = RULES.filter((r) => same(r.within, [QUERY])).map((r) => ({ selectors: r.selectors, decls: r.decls }));
-    assert.deepEqual(inQuery, [
-      { selectors: ['.sheet > *', '.log-row > *'], decls: { 'min-width': '0' } },
-      { selectors: ['.log-row > .log-field'], decls: { 'flex-wrap': 'wrap' } },
-      { selectors: ['.log-row__fields > .log-field'], decls: { display: 'flex', 'flex-wrap': 'wrap' } },
-      { selectors: ['.log-row > .log-field > label', '.log-row__fields > .log-field > label'], decls: { 'flex-basis': '100%', 'min-width': '0' } },
-      { selectors: ['.log-field input[type="text"]'], decls: { 'max-width': '100%' } },
-      { selectors: ['.log-row__fields', '.log-row__hint'], decls: { 'padding-left': '0' } },
-      { selectors: ['.log-row--addition .log-row__fields'], decls: { 'flex-basis': '100%' } },
-      { selectors: ['.log-row--addition > .choice'], decls: { 'margin-top': '0' } },
-    ]);
+    assert.deepEqual(queries, [QUERY, QUERY_T43]);
+    for (const q of queries) {
+      const inQuery = RULES.filter((r) => same(r.within, [q])).map((r) => ({ selectors: r.selectors, decls: r.decls }));
+      assert.deepEqual(inQuery, [
+        { selectors: ['.sheet > *', '.log-row > *'], decls: { 'min-width': '0' } },
+        { selectors: ['.log-row > .log-field'], decls: { 'flex-wrap': 'wrap' } },
+        { selectors: ['.log-row__fields > .log-field'], decls: { display: 'flex', 'flex-wrap': 'wrap' } },
+        { selectors: ['.log-row > .log-field > label', '.log-row__fields > .log-field > label'], decls: { 'flex-basis': '100%', 'min-width': '0' } },
+        { selectors: ['.log-field input[type="text"]'], decls: { 'max-width': '100%' } },
+        { selectors: ['.log-row__fields', '.log-row__hint'], decls: { 'padding-left': '0' } },
+        { selectors: ['.log-row--addition .log-row__fields'], decls: { 'flex-basis': '100%' } },
+        { selectors: ['.log-row--addition > .choice'], decls: { 'margin-top': '0' } },
+      ], q);
+    }
   });
 
   test('the query changes layout only: no colour, border, background, text size, hiding or page breaks', () => {
-    for (const r of RULES.filter((x) => same(x.within, [QUERY]))) {
+    for (const r of RULES.filter((x) => same(x.within, [QUERY]) || same(x.within, [QUERY_T43]))) {
       for (const [prop, value] of Object.entries(r.decls)) {
         assert.doesNotMatch(prop, /color|background|border|outline|font|break|visibility|opacity|order/, `${r.selectors.join(', ')} { ${prop} }`);
         assert.notEqual(value, 'none', `${r.selectors.join(', ')} { ${prop}: ${value} }`);
@@ -304,7 +307,7 @@ describe('T41: the brew day sheet with large text', () => {
     assert.equal(decl('.log-row__fields', 'padding-left'), '1.625rem');
   });
 
-  // The 15em part. T43's part adds nothing at 16px text, and only adds above it.
+  // T41's 15em. T43's rule adds nothing at 16px text, and only adds above it.
   const QUERY_EM = Number(/width < ([\d.]+)em/.exec(QUERY)[1]);
 
   test('at the normal text size the sheet is never narrower than 15em from 280 to 1920 px, so the query never applies', () => {

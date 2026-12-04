@@ -12,24 +12,38 @@
 // Sans. The Thai label's first word is narrower, so the Thai card fitted.
 //
 // The fix: once the text is larger than the browser's default (16px), the
-// switch is at 16em. The query is
-//   @container sheet (width < 15em)
-//     or (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))
-// At 16px text the calc() part adds nothing, so at 100 % the query is
-// exactly T41's, and nothing moves on any screen. That has to be so: at
-// 100 % on a 280 px screen the sheet is exactly 15em, the same shape as the
-// in-between sizes, and the ticket keeps 100 % as it is. Above 16px the
-// extra grows by 100px per px of text, so the full 1em is there from about
-// 101 %. "(width < 15em) or" keeps T41's switch in a browser that can't work
-// the calc() out. em in a container query is the sheet's own text size,
-// which is the reader's (large-text-t41-tester.test.js checks that nothing
-// between the root and the sheet sets a text size but body's 1rem).
+// switch is at 16em. site.css has two container rules, one after the other,
+// with the same eight rules inside:
+//   @container sheet (width < 15em)                      T41's, as it was
+//   @container sheet (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))
+// The large-text layout is on wherever either is. At 16px text the calc()
+// adds nothing, so at 100 % the switch is exactly T41's, and nothing moves
+// on any screen. That has to be so: at 100 % on a 280 px screen the sheet
+// is exactly 15em, the same shape as the in-between sizes, and the ticket
+// keeps 100 % as it is. Above 16px the extra grows by 100px per px of text,
+// so the full 1em is there from about 101 %.
+// Why two rules: the calc() is never below 15em, so in a browser that reads
+// it, T41's rule adds nothing. It is there for a browser that can't read the
+// calc(): such a browser doesn't skip the part it can't read, it never
+// matches that whole query (CSS Containment 3: a query with unknown features
+// selects no container; Chromium 158 does the same with a misspelt calc()).
+// So the calc() can't sit after an "or" in T41's query (the first build did
+// that, and review 1 found it would lose the large-text layout altogether);
+// T41's rule keeps the 15em switch on its own.
+// em in a container query is the sheet's own text size, which is the
+// reader's (large-text-t41-tester.test.js checks that nothing between the
+// root and the sheet sets a text size but body's 1rem).
 //
 // npm test has no browser, so these tests pin the query, work out from the
 // CSS values where it switches, and check that wherever it is off the sheet
 // is wide enough for the batch card (the word widths measured in Chromium).
 // MEASURED below is the run in Chromium 158 (Playwright), 4 Dec 2026, with
-// scripts outside the repo: 56d1509 (before) and this commit, side by side.
+// scripts outside the repo: 56d1509 (before) and the first build (693ab6a,
+// one query with "or"), side by side. After review 1 (two rules) the
+// tester's large-text-t43-tester.cjs found the same on the ticket's grid:
+// the query on at the same 232 points, no card past (MEASURED.sweep), and a
+// copy with the calc() made unreadable still switching at 15em
+// (MEASURED.unreadable).
 // Fonts were the fallbacks (network off): Inter for Latin, Loma for Thai;
 // DejaVu Sans for "wider". Text size: the root font size in 1 % steps, and
 // the browser's own text size (CDP Page.setFontSizes) at 16 to 32 px.
@@ -87,14 +101,20 @@ const rem = (v) => {
 };
 const SPACE = (n) => rem(top(':root', `--space-${n}`));
 
-const QUERY = '@container sheet (width < 15em) or (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))';
+const QUERY_T41 = '@container sheet (width < 15em)';
+const QUERY_T43 = '@container sheet (width < calc(15em + clamp(0px, 100 * (1em - 16px), 1em)))';
 const QUERIES = [...new Set(RULES.flatMap((r) => r.within).filter((w) => w.startsWith('@container')))];
-const PARTS = /^@container sheet \(width < ([\d.]+)em\) or \(width < calc\(([\d.]+)em \+ clamp\(([\d.]+)px, ([\d.]+) \* \(1em - ([\d.]+)px\), ([\d.]+)em\)\)\)$/.exec(QUERIES[0] ?? '');
-const [BASE_EM, CALC_EM, FLOOR_PX, RAMP, DEFAULT_PX, EXTRA_EM] = (PARTS ?? []).slice(1).map(Number);
+const BASE_EM = Number(/^@container sheet \(width < ([\d.]+)em\)$/.exec(QUERIES[0] ?? '')?.[1]);
+const PARTS = /^@container sheet \(width < calc\(([\d.]+)em \+ clamp\(([\d.]+)px, ([\d.]+) \* \(1em - ([\d.]+)px\), ([\d.]+)em\)\)\)$/.exec(QUERIES[1] ?? '');
+const [CALC_EM, FLOOR_PX, RAMP, DEFAULT_PX, EXTRA_EM] = (PARTS ?? []).slice(1).map(Number);
+/** The rules inside a container rule: selectors and declarations, in order. */
+const rulesIn = (query) => RULES.filter((r) => r.within.length === 1 && r.within[0] === query).map((r) => ({ selectors: r.selectors, decls: r.decls }));
 
-/** Where the query switches, in px, with the sheet's text at R px. */
-const threshold = (R) => Math.max(BASE_EM * R, CALC_EM * R + Math.min(Math.max(FLOOR_PX, RAMP * (R - DEFAULT_PX)), EXTRA_EM * R));
+/** Where each rule switches, in px, with the sheet's text at R px. */
 const thresholdT41 = (R) => BASE_EM * R;
+const thresholdCalc = (R) => CALC_EM * R + Math.min(Math.max(FLOOR_PX, RAMP * (R - DEFAULT_PX)), EXTRA_EM * R);
+/** The large-text layout is on below the larger of the two. */
+const threshold = (R) => Math.max(thresholdT41(R), thresholdCalc(R));
 const GUTTER = rem(top(':root', '--gutter'));
 /** The sheet on a phone (below 40em): the screen less two gutters. */
 const sheetWidth = (V, R) => V - 2 * GUTTER * R;
@@ -124,9 +144,9 @@ const need = (wordEm, R) => (wordEm + ROW.gap + ROW.box + 2 * ROW.padding) * R +
 
 // ==========================================================================
 describe('T43: the brew day query switches at 16em above 100 % text, and at 15em at 100 %', () => {
-  test('there is one container query, and it is T41\'s 15em or T43\'s calc()', () => {
-    assert.deepEqual(QUERIES, [QUERY]);
-    assert.ok(PARTS, QUERIES[0]);
+  test('there are two container queries: T41\'s 15em as it was, and T43\'s calc() in a rule of its own', () => {
+    assert.deepEqual(QUERIES, [QUERY_T41, QUERY_T43]);
+    assert.ok(PARTS, QUERIES[1]);
     assert.equal(BASE_EM, 15);
     assert.equal(CALC_EM, BASE_EM, 'the calc() starts from the same 15em');
     assert.equal(FLOOR_PX, 0, 'never below 15em');
@@ -135,12 +155,47 @@ describe('T43: the brew day query switches at 16em above 100 % text, and at 15em
     assert.equal(RAMP, 100);
   });
 
-  test('the query\'s rules are T41\'s eight, on screen only (on paper the sheet is no container)', () => {
-    const inQuery = RULES.filter((r) => r.within.length === 1 && r.within[0] === QUERY);
-    assert.equal(inQuery.length, 8);
-    for (const r of RULES.filter((x) => x.within.some((w) => w.startsWith('@container')))) assert.deepEqual(r.within, [QUERY]);
+  test('both hold the same eight rules, T41\'s, in the same order, on screen only (on paper the sheet is no container)', () => {
+    assert.equal(rulesIn(QUERY_T41).length, 8);
+    assert.deepEqual(rulesIn(QUERY_T43), rulesIn(QUERY_T41));
+    for (const r of RULES.filter((x) => x.within.some((w) => w.startsWith('@container')))) {
+      assert.equal(r.within.length, 1, r.selectors.join(', '));
+      assert.ok(QUERIES.includes(r.within[0]), r.selectors.join(', '));
+    }
     const print = RULES.filter((r) => r.within.length === 1 && r.within[0] === '@media print' && r.selectors.includes('.sheet'));
     assert.equal(print.map((r) => r.decls['container-type']).filter(Boolean).at(-1), 'normal');
+  });
+
+  test('the calc() rule comes straight after T41\'s, with nothing between, so where either one is on the eight rules sit at the same place in the cascade', () => {
+    const plain = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+    const start = plain.indexOf('@container sheet (width < 15em) {');
+    const second = plain.indexOf('@container sheet (width < calc(');
+    assert.ok(start > 0 && second > start);
+    // The end of T41's rule: its closing brace.
+    let depth = 0;
+    let end = plain.indexOf('{', start);
+    do {
+      if (plain[end] === '{') depth += 1;
+      if (plain[end] === '}') depth -= 1;
+      end += 1;
+    } while (depth > 0);
+    assert.equal(plain.slice(end, second).trim(), '');
+  });
+
+  test('T41\'s rule has no calc() or other function in it, so a browser that can\'t read the calc() still switches at 15em, on at 150 % and 200 % on 320 and 360 px with all eight rules', () => {
+    assert.doesNotMatch(QUERY_T41, /[a-z]\(/);
+    assert.doesNotMatch(QUERY_T43, / or | and /, 'the calc() rule has one part: nothing else is lost if it is not read');
+    for (const V of [320, 360]) {
+      for (const pct of [150, 200]) assert.ok(onT41(V, R_OF(pct)), `${V} px, ${pct} %`);
+    }
+    assert.equal(rulesIn(QUERY_T41).length, 8);
+  });
+
+  test('the calc() is never below 15em, so where a browser reads both the switch is the calc()\'s and T41\'s rule adds nothing', () => {
+    for (let R = 8; R <= 64; R += 0.01) {
+      assert.ok(thresholdCalc(R) >= thresholdT41(R), `${R} px`);
+      assert.equal(threshold(R), thresholdCalc(R), `${R} px`);
+    }
   });
 
   test('the sheet is still the container the query names', () => {
@@ -286,6 +341,17 @@ const MEASURED = {
   // What the T35 batch card needed across, in em of the text, less its 2px
   // of border: (sheet + overhang - 2) / em at every edge point it ran past.
   need: { en: { fallback: [14.9453, 14.9495], wider: [15.3505, 15.3576] } },
+  // After review 1: large-text-t43-tester.cjs --mode grid (320, 360, 414 px,
+  // 100 to 200 % in 1 % steps, three-vessel, filled) on a copy of site.css
+  // with the second rule's calc( spelt kalc(, as a browser that can't read
+  // it would see it. Chromium kept both rules (8 rules each); the large-text
+  // layout came on at T41's 15em, at the same points as at 56d1509, and the
+  // cards past were 56d1509's (count, most px).
+  unreadable: {
+    points: 303,
+    queryOn: 211,
+    cardPast: { en: { fallback: [1, 0.234], wider: [9, 7.953] }, th: { fallback: [0, 0], wider: [0, 0] } },
+  },
 };
 
 describe('T43: measured in Chromium, before and after', () => {
@@ -302,6 +368,16 @@ describe('T43: measured in Chromium, before and after', () => {
         assert.equal(MEASURED.browserText.after[lang][font], 0, `${lang} ${font}`);
       }
     }
+  });
+
+  test('with the calc() unreadable, Chromium still switched at T41\'s 15em, on at the same points as before T43, as worked out from T41\'s rule', () => {
+    const points = [320, 360, 414].flatMap((V) => PCTS.map((pct) => [V, pct]));
+    assert.equal(MEASURED.unreadable.points, points.length);
+    assert.equal(MEASURED.unreadable.queryOn, MEASURED.sweep.queryOn.before);
+    assert.equal(points.filter(([V, pct]) => onT41(V, R_OF(pct))).length, MEASURED.unreadable.queryOn);
+    // What ran past is what ran past at 56d1509: the in-between sizes only.
+    assert.ok(MEASURED.unreadable.cardPast.en.wider[0] > 0);
+    for (const font of ['fallback', 'wider']) assert.deepEqual(MEASURED.unreadable.cardPast.th[font], [0, 0]);
   });
 
   test('the Thai sheet was clean before and still is', () => {
