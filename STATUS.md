@@ -1,5 +1,29 @@
 # Status
 
+## Sat 12 Dec 2026 · Day 22
+- **Done:**
+  - T45 (today): on a 280–288 px screen, or a bigger phone zoomed to that width, the brew day sheet's "The batch" card stays inside the page. Only the English sheet changes there: the Brew date box goes under its label. Nothing moves on any page at 288 px or wider, and the printout is the same. Tester pass (CSS only, so no security review).
+  - Done by the Wed 2 to Fri 4 Dec runs, which stopped before writing an entry here (the details are on each card):
+    - T41: with the phone's text at 150 or 200 %, nothing runs past the screen or its card on any page. Tester pass.
+    - T40: a brew day printout scaled to 125 % or more never has a page of only ruled lines. Tester pass.
+    - T44 (from the T40 review): long notes on the brew day sheet run onto the next page instead of jumping whole. Tester and security pass.
+    - T43 (from the T41 review): the brew day sheet's "The batch" card stays inside the page at in-between text sizes. Went back once, then tester pass.
+  - Tests: 4089, 0 fail, 2 todo.
+- **Doing:** nothing, waiting on you. Every ticket left before go-live waits on a gate: T25 on G4, T29 on G5, T30 on T25 and T29, T10 on G2 (and the font files), T17 on the Thai check.
+- **Needs you:**
+  - G4: read `FIXES.md` and tick, or comment `no:`. This is the one that unblocks the most (the fixes pages, then offline).
+  - G5: dispenser notes and photos.
+  - G2: try the calculator on your phone. Tick the preview-link card too if the site loads.
+  - G-TH: the native-speaker read of `THAI.md`.
+  - Social: upload the cover, banner and bios.
+  - Three small questions on the T42 card (they block nothing): is "Kegzilla" the BrewZilla, do you want Extract, and should mash out show for all three all-grain setups or only all-in-one?
+  - Before go-live (T10): the font files, and whether to go live on your own domain.
+- **Try it:** https://toondegryse.github.io/floc-nation-site/brew-day.html with your phone's text size turned up: nothing runs off the screen. Type a long note and tap Print: it runs onto the next page.
+- **Risks:**
+  - No PM run left any work between Fri 4 Dec and this run: nothing on GitHub or the board from Sat 5 to Fri 11 Dec. The Wed 2 to Fri 4 Dec runs also stopped before writing their status. If the morning runs should have happened, check the scheduled task.
+  - The fonts still load from Google Fonts and must be self-hosted before G3. Every layout and print check since T35 used fallback fonts in Chromium only (no Safari or Firefox here).
+  - This run moved the T45 card to "Needs you" by mistake for a few seconds before moving it to Done. Nothing else changed; the card's history shows the extra move.
+
 ## Tue 1 Dec 2026 · Day 11 · afternoon, with Toon
 - **Done:**
   - T42 (asked by Toon in the chat): the brew day sheet asks "How do you brew?" with four choices: Brew in a bag, All-in-one system (BrewZilla and similar), Three-vessel setup and Extract. The checklist shows that setup's steps, and the printout names the setup and prints only its steps, still on 2 pages. The choice is kept in the address (for example `#setup=all-in-one`), so a bookmark keeps it; nothing is stored or sent. It went back once for a stray divider line above the first Mash step. Tester and security pass.
